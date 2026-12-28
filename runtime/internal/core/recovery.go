@@ -233,7 +233,7 @@ func (e *Engine) recoverRun(ctx context.Context, id, action string) (Recovery, e
 	if err != nil {
 		return zero, err
 	}
-	defer lock.Close()
+	defer releaseWorkerLock(lock)
 	if err = e.current(); err != nil {
 		return zero, err
 	}

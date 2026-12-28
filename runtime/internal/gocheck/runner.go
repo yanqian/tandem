@@ -65,6 +65,10 @@ func (r Runner) sandbox(ctx context.Context, network, exe string, args ...string
 // Check uses a positive control and requires the OS to reject reads of known
 // readable files, plus a write in an otherwise writable directory.
 func (r Runner) Check(ctx context.Context) error {
+	if fixtureEndpoint != "" {
+		_, err := relayFixture(ctx, fixtureRequest{Op: "check"})
+		return err
+	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	dir, err := os.MkdirTemp(r.State, ".canary-")
@@ -161,6 +165,9 @@ func (r Runner) compile(ctx context.Context, log *output, work string, argv ...s
 func (r Runner) Run(ctx context.Context, files map[string]string, probe string) (string, error) {
 	if probe != "" {
 		return r.RunHTTP(ctx, files, probe)
+	}
+	if fixtureEndpoint != "" {
+		return relayFixture(ctx, fixtureRequest{Op: "run", Files: files})
 	}
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()

@@ -131,7 +131,7 @@ func open(project, state string, readOnly bool) (*Engine, error) {
 	}
 	engine := &Engine{acquireAwake: awake.Acquire, db: db, dbInfo: info, runtimeID: hash(binary), state: state, policy: p, fingerprint: h, repo: gitstore.Repo{Dir: project, Workspace: p.CLI != ""}, agent: codex.Client{Project: project, State: state, Model: p.Model}, tests: gocheck.Runner{Project: project, State: state}}
 	if p.CLI != "" {
-		engine.tests = gocheck.Workspace{Runner: gocheck.Runner{Project: project, State: state}, Entry: p.CLI, Target: p.Target, Base: p.Baseline, Allow: p.Allow}
+		engine.tests = gocheck.Workspace{SelfHost: p.SelfHost, Runner: gocheck.Runner{Project: project, State: state}, Entry: p.CLI, Target: p.Target, Base: p.Baseline, Allow: p.Allow}
 	}
 	if err = engine.current(); err != nil {
 		db.Close()
@@ -186,6 +186,9 @@ func (e *Engine) Add(ctx context.Context, c Contract, priority int) error {
 		return err
 	}
 	defer tx.Rollback()
+	if err := checkTestReservations(ctx, tx, []Contract{c}); err != nil {
+		return err
+	}
 	if err := e.insertContract(tx, c, priority, now); err != nil {
 		return err
 	}

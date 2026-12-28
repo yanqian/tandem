@@ -17,6 +17,7 @@ import (
 )
 
 type Policy struct {
+	SelfHost bool     `yaml:"self_host,omitempty" json:"self_host,omitempty"`
 	CLI      string   `yaml:"cli,omitempty" json:"cli,omitempty"`
 	Target   string   `yaml:"check_target,omitempty" json:"check_target,omitempty"`
 	Baseline string   `yaml:"trusted_head,omitempty" json:"trusted_head,omitempty"`
@@ -85,7 +86,7 @@ func readYAML(path string, value any) ([]byte, error) {
 	return b, nil
 }
 func noAliases(n *yaml.Node, policy bool) error {
-	if n.Kind == yaml.ScalarNode && n.Tag != "!!str" && !(policy && n.Tag == "!!int" && n.Value == "1") {
+	if n.Kind == yaml.ScalarNode && n.Tag != "!!str" && !(policy && (n.Tag == "!!int" && n.Value == "1" || n.Tag == "!!bool" && n.Value == "true")) {
 		return errors.New("text fields must be YAML strings")
 	}
 	if n.Kind == yaml.AliasNode || n.Anchor != "" || n.Tag == "!!merge" {
@@ -133,7 +134,14 @@ func (c Contract) validate() error {
 	}
 	return nil
 }
+func (p Policy) allowsDirectory(name string) bool {
+	return p.Target == "" || filepath.Dir(name) == p.CLI || p.SelfHost && filepath.Dir(name) == "runtime/internal/core"
+}
+
 func (p Policy) validate(project string) error {
+	if p.SelfHost && (p.CLI != "runtime/cmd/tandem" || p.Target != "check") {
+		return errors.New("self-host requires the Tandem CLI and trusted check recipe")
+	}
 	if p.Project != project || p.Version != 1 || !modelName.MatchString(p.Model) {
 		return errors.New("policy must specify this project, version 1, a model and exact permitted Go filenames")
 	}
@@ -151,7 +159,7 @@ func (p Policy) validate(project string) error {
 			return errors.New("invalid project execution policy")
 		}
 		for _, s := range p.Allow {
-			if p.Target != "" && filepath.Dir(s) != p.CLI {
+			if !p.allowsDirectory(s) {
 				return errors.New("trusted Make target may only modify the CLI package")
 			}
 		}
@@ -217,10 +225,10 @@ func privateDir(dir string) error {
 	return nil
 }
 func Init(project, state, model string, allow []string) error {
-	return InitProject(project, state, model, allow, "", "", "")
+	return InitProject(project, state, model, allow, "", "", "", false)
 }
-func InitProject(project, state, model string, allow []string, entry, target, base string) error {
-	p := Policy{Version: 1, Project: project, Model: model, Allow: allow, CLI: entry, Target: target, Baseline: base}
+func InitProject(project, state, model string, allow []string, entry, target, base string, selfHost bool) error {
+	p := Policy{SelfHost: selfHost, Version: 1, Project: project, Model: model, Allow: allow, CLI: entry, Target: target, Baseline: base}
 	if err := p.validate(project); err != nil {
 		return err
 	}

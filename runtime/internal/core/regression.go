@@ -122,3 +122,12 @@ func lockRegressionWorker(file *os.File) error {
 	}
 	return nil
 }
+
+// A concurrent fork can retain a duplicate of the open file description
+// until exec. Closing the parent's descriptor alone can therefore leave a
+// completed --once worker looking active to its immediate successor.
+// Only the owner calls this after ALL work under the lock has finished.
+func releaseWorkerLock(file *os.File) error {
+	err := syscall.Flock(int(file.Fd()), syscall.LOCK_UN)
+	return errors.Join(err, file.Close())
+}

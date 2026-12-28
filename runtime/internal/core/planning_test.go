@@ -35,6 +35,9 @@ func (a *planningRoles) Call(ctx context.Context, request, schema []byte) ([]byt
 	if !json.Valid(schema) || !bytes.Contains(request, []byte(planningTaskText)) || bytes.Contains(request, []byte("private-event-marker")) {
 		a.t.Fatal("missing public request, invalid schema, or private adapter event leaked into a role")
 	}
+	if !bytes.Contains(request, []byte("explicitly replaces an interface")) || !bytes.Contains(request, []byte("conflict with protected tests")) {
+		a.t.Fatal("planner and auditor must distinguish requested interface changes from protected tests")
+	}
 	a.calls = append(a.calls, p.Role)
 	thread := "019afe9c-89a0-721f-a3c9-111111111111"
 	var answer []byte
@@ -42,7 +45,11 @@ func (a *planningRoles) Call(ctx context.Context, request, schema []byte) ([]byt
 	case "feature_planner":
 		a.started = time.Now().UnixMilli()
 		time.Sleep(2 * time.Millisecond)
-		answer = encode(obj{"features": a.features})
+		impact := []planImpact{}
+		for _, c := range a.features {
+			impact = append(impact, planImpact{c.ID, "Version is defined by app.go", []string{"R1"}})
+		}
+		answer = encode(obj{"features": a.features, "impact": impact})
 	case "plan_auditor":
 		if a.fault != "same_thread" {
 			thread = "019afe9c-89a0-721f-a3c9-222222222222"
@@ -96,7 +103,7 @@ func planningFixture(t *testing.T) (*Engine, *planningRoles) {
 func (a *planningRoles) approveAll() {
 	items := []obj{}
 	for _, c := range a.features {
-		items = append(items, obj{"id": c.ID, "decision": "PASS", "reason": "Covers the requested behavior and has a distinct regression test."})
+		items = append(items, obj{"id": c.ID, "decision": "PASS", "evidence": []string{"R1"}, "reason": "Covers the requested behavior and has a distinct regression test."})
 	}
 	a.audit = obj{"coverage": "PASS", "items": items}
 }

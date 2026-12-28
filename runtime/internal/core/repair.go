@@ -173,7 +173,7 @@ func (r *run) repair(ctx context.Context, round int, base, files map[string]stri
 	if scopeErr != nil {
 		return nil, proposal{}, scopeErr
 	}
-	inputs := obj{"base": projectView(base, r.s.Policy, allow), "candidate": projectView(files, r.s.Policy, allow), "allowed": allow, "counterexamples": issues}
+	inputs := obj{"base": projectView(base, r.s.Policy, allow), "candidate": candidateView(base, files, r.s.Policy, allow), "allowed": allow, "counterexamples": issues}
 	if round < maxRepairs {
 		inputs["coding_history"] = history
 		inputs["original_instructions"] = codeInstructions
@@ -268,7 +268,7 @@ func (r *run) assessCandidate(ctx context.Context, round int, base, files map[st
 	if err != nil {
 		return result, err
 	}
-	materials := obj{"baseline": projectView(base, r.s.Policy, allowed), "candidate": projectView(files, r.s.Policy, allowed), "full": full, "independent_test": private, "independent_result": observed}
+	materials := obj{"baseline": projectView(base, r.s.Policy, allowed), "candidate": candidateView(base, files, r.s.Policy, allowed), "full": full, "independent_test": private, "independent_result": observed}
 	if result.amendment != nil {
 		materials["amendment"] = *result.amendment
 	}

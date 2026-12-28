@@ -53,6 +53,9 @@ func (r Runner) buildProbe(ctx context.Context, log *output, private string) err
 // CompileProbe validates and compiles a standalone private suite. No service
 // or probe executable is started, and the binary is discarded with the module.
 func (r Runner) CompileProbe(ctx context.Context, probe string) (string, error) {
+	if fixtureEndpoint != "" {
+		return relayFixture(ctx, fixtureRequest{Op: "compile", Probe: probe})
+	}
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	private, err := os.MkdirTemp("/private/tmp", "tandem-go-")
@@ -109,7 +112,13 @@ func (r Runner) RunHTTP(ctx context.Context, files map[string]string, probe stri
 	}
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
-	private, err := os.MkdirTemp("/private/tmp", "tandem-go-")
+	tmp := "/private/tmp"
+	if fixtureEndpoint != "" {
+		// Preserve local staging, including the original filesystem errors
+		// for absent or moved collector roots, in the test's own scratch.
+		tmp = os.TempDir()
+	}
+	private, err := os.MkdirTemp(tmp, "tandem-go-")
 	if err != nil {
 		return "", err
 	}
@@ -118,7 +127,7 @@ func (r Runner) RunHTTP(ctx context.Context, files map[string]string, probe stri
 	if err != nil {
 		return "", err
 	}
-	service, err := os.MkdirTemp("/private/tmp", "tandem-go-")
+	service, err := os.MkdirTemp(tmp, "tandem-go-")
 	if err != nil {
 		return "", err
 	}
@@ -131,6 +140,9 @@ func (r Runner) RunHTTP(ctx context.Context, files map[string]string, probe stri
 			}
 		}
 		return "", err
+	}
+	if fixtureEndpoint != "" {
+		return relayFixture(ctx, fixtureRequest{Op: "run", Files: files, Probe: probe})
 	}
 	var log output
 	if err := r.compile(ctx, &log, service, "build", "-o", "service", "."); err != nil {

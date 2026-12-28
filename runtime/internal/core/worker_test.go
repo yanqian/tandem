@@ -136,8 +136,13 @@ func git(t *testing.T, dir string, args ...string) string {
 	cmd := exec.Command("git", args...)
 	cmd.Dir = dir
 	cmd.Env = []string{"PATH=/usr/bin:/bin", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_AUTHOR_NAME=Test", "GIT_AUTHOR_EMAIL=test@localhost", "GIT_COMMITTER_NAME=Test", "GIT_COMMITTER_EMAIL=test@localhost"}
-	b, err := cmd.CombinedOutput()
+	// git rev-parse emits the object ID on stdout. Apple's git shim can
+	// emit unrelated xcrun cache diagnostics on stderr inside a sandbox.
+	b, err := cmd.Output()
 	if err != nil {
+		if exit, ok := err.(*exec.ExitError); ok {
+			t.Fatalf("%v %s %s", err, b, exit.Stderr)
+		}
 		t.Fatalf("%v %s", err, b)
 	}
 	return strings.TrimSpace(string(b))

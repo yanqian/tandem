@@ -163,10 +163,11 @@ func (e *Engine) RegressionWorker(ctx context.Context, once bool) error {
 	if err != nil {
 		return err
 	}
-	defer lock.Close()
 	if err = lockRegressionWorker(lock); err != nil {
+		lock.Close()
 		return err
 	}
+	defer releaseWorkerLock(lock)
 	// While idle, observe only the append-only receipt sequence. Do not
 	// deserialize historical logs or hold the publication lock on each tick.
 	var idleAt int64 = -1

@@ -94,7 +94,7 @@ func (e *Engine) Verify(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer lock.Close()
+	defer releaseWorkerLock(lock)
 	if _, err = e.active(); err == nil {
 		return errors.New("active job must be reconciled before verification")
 	} else if err != sql.ErrNoRows {
@@ -346,7 +346,7 @@ func (e *Engine) Work(ctx context.Context, once bool) error {
 	if err != nil {
 		return err
 	}
-	defer lock.Close()
+	defer releaseWorkerLock(lock)
 
 	var ahead *lookahead
 	if !once {

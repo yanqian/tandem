@@ -1,0 +1,602 @@
+{
+  "blocked_lookup": {
+    "feature": "Lookup",
+    "base": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+    "plan_sha256": "5a141ca705ab7b04e0b0ce31fd1e564d436a8afdf4f046bf99b6c0ab0956370f",
+    "reason": "independent verdict: INCONCLUSIVE",
+    "delivered": false,
+    "promoted": false,
+    "steps_ms": [
+      [
+        "feature_planner",
+        "ok",
+        19619
+      ],
+      [
+        "plan_auditor",
+        "ok",
+        8857
+      ],
+      [
+        "plan",
+        "ok",
+        40133
+      ],
+      [
+        "preflight",
+        "ok",
+        3612
+      ],
+      [
+        "code",
+        "ok",
+        103720
+      ],
+      [
+        "full",
+        "ok",
+        171282
+      ],
+      [
+        "private",
+        "ok",
+        3373
+      ],
+      [
+        "review",
+        "ok",
+        39300
+      ],
+      [
+        "supplement",
+        "ok",
+        3000
+      ],
+      [
+        "reassess",
+        "ok",
+        19273
+      ]
+    ],
+    "elapsed_to_final_review_ms": 418373,
+    "receipts": 0,
+    "failed_positive_fixture": "files listed a production file only",
+    "supplement": "passed",
+    "reassess": "INCONCLUSIVE"
+  },
+  "rejected_lookup": {
+    "feature": "Lookup",
+    "base": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+    "plan_sha256": "84239cec116309efd34a262c8f96953c97cd6d5d7f72a0f714bfbbafbdf9262f",
+    "reason": "independent rejection after three repairs; inspect retained evidence",
+    "delivered": false,
+    "promoted": false,
+    "steps_ms": [
+      [
+        "feature_planner",
+        "ok",
+        19389
+      ],
+      [
+        "plan_auditor",
+        "ok",
+        7696
+      ],
+      [
+        "plan",
+        "ok",
+        46828
+      ],
+      [
+        "preflight",
+        "ok",
+        3404
+      ],
+      [
+        "code",
+        "ok",
+        106091
+      ],
+      [
+        "full",
+        "ok",
+        160139
+      ],
+      [
+        "private",
+        "ok",
+        3486
+      ],
+      [
+        "review",
+        "ok",
+        19635
+      ],
+      [
+        "repair.1",
+        "ok",
+        78075
+      ],
+      [
+        "full.1",
+        "ok",
+        151339
+      ],
+      [
+        "private.1",
+        "ok",
+        3511
+      ],
+      [
+        "review.1",
+        "ok",
+        18399
+      ],
+      [
+        "repair.2",
+        "ok",
+        78835
+      ],
+      [
+        "full.2",
+        "ok",
+        147811
+      ],
+      [
+        "private.2",
+        "ok",
+        3532
+      ],
+      [
+        "review.2",
+        "ok",
+        18403
+      ],
+      [
+        "repair.3",
+        "ok",
+        78746
+      ],
+      [
+        "full.3",
+        "ok",
+        146868
+      ],
+      [
+        "private.3",
+        "ok",
+        3631
+      ],
+      [
+        "review.3",
+        "ok",
+        18251
+      ]
+    ],
+    "observed_checks": {
+      "full": "failed",
+      "private": "passed",
+      "full.1": "passed",
+      "private.1": "passed",
+      "full.2": "passed",
+      "private.2": "passed",
+      "full.3": "passed",
+      "private.3": "passed"
+    },
+    "reviews": {
+      "review": {
+        "code": "REJECT",
+        "tests": "PASS"
+      },
+      "review.1": {
+        "code": "REJECT",
+        "tests": "PASS"
+      },
+      "review.2": {
+        "code": "REJECT",
+        "tests": "PASS"
+      },
+      "review.3": {
+        "code": "REJECT",
+        "tests": "PASS"
+      }
+    },
+    "elapsed_to_final_review_ms": 1120386,
+    "receipts": 0
+  },
+  "platform": "darwin/arm64",
+  "model": "gpt-6.2-astra",
+  "clock": "public plan start through local delivery, milliseconds. Separate post-delivery regression.",
+  "runs": [
+    {
+      "feature": "ConstraintIDs",
+      "base": "7b09c0f96ad44432af36b2b0ad8524f63bf09587",
+      "plan_sha256": "25f2d5dfc0c3a98678aa23cde384a94b76db1baac2adea5d189d0de40fce15b6",
+      "repository_sha256": "92cbb64f305d6fe3ba6a8997eae31c344f8cc32e5d4a6495ba56c88ebf0f1bda",
+      "planner_refs": 6,
+      "auditor_refs": 7,
+      "separate_sessions": 5,
+      "calls_with_session": 5,
+      "steps_ms": [
+        [
+          "feature_planner",
+          "ok",
+          19653
+        ],
+        [
+          "plan_auditor",
+          "ok",
+          8817
+        ],
+        [
+          "plan",
+          "ok",
+          42361
+        ],
+        [
+          "preflight",
+          "ok",
+          3917
+        ],
+        [
+          "code",
+          "ok",
+          102193
+        ],
+        [
+          "full",
+          "ok",
+          182434
+        ],
+        [
+          "private",
+          "ok",
+          3555
+        ],
+        [
+          "review",
+          "ok",
+          17052
+        ]
+      ],
+      "planning_ms": 28672,
+      "queue_including_plan_ms": 41175,
+      "worker_ms": 354976,
+      "elapsed_ms": 396151,
+      "revision": "3c49415e71d4b125b3508984beeb22659efb093b",
+      "receipt_sha256": "88ef33e2d8f81f4e86edf7a6cad0f4c753670c03a08e68a72cbf28786e5338b0",
+      "regression": "failed",
+      "regression_ms": 193459,
+      "regression_suites": [
+        "failed",
+        "passed"
+      ],
+      "regression_seal": "09a15f842e699111ebe8913997f09e01f8f2973ecd1684887b25f083674c4f2b",
+      "observed_checks": {
+        "full": "passed",
+        "private": "passed"
+      },
+      "reviews": {
+        "review": {
+          "code": "PASS",
+          "tests": "PASS"
+        }
+      },
+      "go": "1.26.1",
+      "promoted": false,
+      "external_cli": {
+        "passed": 30,
+        "total": 30,
+        "suite_freeze_sha256": "70e9ab08c68caf958922f36a76714ea3881235cf6b1dddfef25b0e4017dac3b8",
+        "observations_sha256": "cba8b8cd718a0dc299ef54d749d756bd5dcbe1bcdc7847e754bfedec62ab8f63",
+        "binary_sha256": "c500abc02a4fa1be1bca87f837b9b6eb9324b9debc845a0f201bcee166f94f70"
+      },
+      "offline_replay": {
+        "inputs_matched": 30,
+        "verdicts_matched": 30,
+        "reject_targets_matched": 20,
+        "observations_sha256": "a2f9d265463360b6d26006da39153cbe46f97237d4208c62e7f693ec60139731"
+      },
+      "failure": "macOS arm64 fork pre-exec SIGSEGV in the race runtime while launching git"
+    },
+    {
+      "feature": "Constraints",
+      "base": "a79baa2410c16c303362564354bdf1a529c29dde",
+      "plan_sha256": "3c4254b7a515c4ca73dca23979737cfe8f92f412f8bd698c0a6452763f9340a2",
+      "repository_sha256": "c51f0cee85013786e2c5aa5c66f90aaadf6c3cf4f698094934c88971be53e913",
+      "planner_refs": 6,
+      "auditor_refs": 6,
+      "separate_sessions": 5,
+      "calls_with_session": 5,
+      "steps_ms": [
+        [
+          "feature_planner",
+          "ok",
+          19037
+        ],
+        [
+          "plan_auditor",
+          "ok",
+          9820
+        ],
+        [
+          "plan",
+          "ok",
+          43965
+        ],
+        [
+          "preflight",
+          "ok",
+          3843
+        ],
+        [
+          "code",
+          "ok",
+          104015
+        ],
+        [
+          "full",
+          "ok",
+          172455
+        ],
+        [
+          "private",
+          "ok",
+          3587
+        ],
+        [
+          "review",
+          "ok",
+          18320
+        ]
+      ],
+      "planning_ms": 29020,
+      "queue_including_plan_ms": 35419,
+      "worker_ms": 348863,
+      "elapsed_ms": 384282,
+      "revision": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+      "receipt_sha256": "fe43c1c5f4162cb5101015875f635b874baed383ea3e1640506193eadc7f3e13",
+      "regression": "passed",
+      "regression_ms": 178529,
+      "regression_suites": [
+        "passed",
+        "passed"
+      ],
+      "regression_seal": "5037af02c95f54c90dea9576432c23e94f432f1c99fdb3177fc5e7d99e36a53c",
+      "observed_checks": {
+        "full": "passed",
+        "private": "passed"
+      },
+      "reviews": {
+        "review": {
+          "code": "PASS",
+          "tests": "PASS"
+        }
+      },
+      "go": "1.26.10",
+      "promoted": true,
+      "external_cli": {
+        "passed": 30,
+        "total": 30,
+        "suite_freeze_sha256": "70e9ab08c68caf958922f36a76714ea3881235cf6b1dddfef25b0e4017dac3b8",
+        "observations_sha256": "0d2375726d7b6a53420749ad06e1dbf58b37fe01ef91460ae65465443e095481",
+        "binary_sha256": "3eeb96e7b85e7197bb54ba1d18b256f62e33d1ab41c0fadfe9d62016e604f068"
+      },
+      "offline_replay": {
+        "inputs_matched": 30,
+        "verdicts_matched": 30,
+        "reject_targets_matched": 20,
+        "observations_sha256": "f356e4d54bfe48b16b97a53da5fce773c5157fab3a07698dcbc5f41ad2514d50"
+      }
+    },
+    {
+      "feature": "ConstraintLookup",
+      "base": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+      "plan_sha256": "27dc52fc4a9c4b30f37eeb869cc9795904adcaf822b84d253ef6fdb60ec2323b",
+      "repository_sha256": "3bd5bcc3e1640a2145988b250b40c5fe6ca621a22a60e2da5612a94a19d4f6e6",
+      "planner_refs": 4,
+      "auditor_refs": 4,
+      "separate_sessions": 5,
+      "calls_with_session": 5,
+      "steps_ms": [
+        [
+          "feature_planner",
+          "ok",
+          22448
+        ],
+        [
+          "plan_auditor",
+          "ok",
+          8444
+        ],
+        [
+          "plan",
+          "ok",
+          46765
+        ],
+        [
+          "preflight",
+          "ok",
+          3375
+        ],
+        [
+          "code",
+          "ok",
+          105383
+        ],
+        [
+          "full",
+          "ok",
+          168948
+        ],
+        [
+          "private",
+          "ok",
+          3675
+        ],
+        [
+          "review",
+          "ok",
+          23272
+        ]
+      ],
+      "planning_ms": 31035,
+      "queue_including_plan_ms": 37581,
+      "worker_ms": 354046,
+      "elapsed_ms": 391627,
+      "revision": "58fa0fb1fcd25f5fb9d482200f34319b91d223e9",
+      "receipt_sha256": "795e7dd6116727394a7decfc70ea9b60b0cc29bfc7e49efdb898a48c5e80bcdb",
+      "regression": "passed",
+      "regression_ms": 200826,
+      "regression_suites": [
+        "passed",
+        "passed"
+      ],
+      "regression_seal": "bb52694828cbdbaf1821a933dc585f7dcefca180cb27b7dc2298f1ddc4037996",
+      "observed_checks": {
+        "full": "passed",
+        "private": "passed"
+      },
+      "reviews": {
+        "review": {
+          "code": "PASS",
+          "tests": "PASS"
+        }
+      },
+      "go": "1.26.10",
+      "promoted": true,
+      "external_cli": {
+        "passed": 90,
+        "total": 90,
+        "suite_freeze_sha256": "b991870485f4f69eb4435d9eebdc8eec24901247f617e5339c2ad619d97a9004",
+        "observations_sha256": "4fb3e1b05b802878f2dd89827e83fe1b3831ccd56e8cfa490cd8a75f561ffec5",
+        "binary_sha256": "be25c8658da167dce003d54a8d342b7d4b682045f79b955ba3124d7d574db7ee"
+      },
+      "offline_replay": {
+        "inputs_matched": 30,
+        "verdicts_matched": 30,
+        "reject_targets_matched": 20,
+        "observations_sha256": "5125f256059a4b0501e4814e1b9599cde90f1bda4aa874f6a25e004dd843b8be"
+      }
+    }
+  ],
+  "controller_sha256": "2ecee2e088a55155faf19b1ccce4711caa9f829f2e59f8202008fdf50cf2c02d",
+  "verified_history": {
+    "current": "3eeb96e7b85e7197bb54ba1d18b256f62e33d1ab41c0fadfe9d62016e604f068",
+    "history": [
+      {
+        "Action": "bootstrap",
+        "Version": "d738bdefecc21c4d1cd08ab55ed977f5affc1fecdffb6cce2b2716253c4b7584",
+        "Base": "",
+        "Revision": "",
+        "Receipt": "",
+        "Regression": "",
+        "Interrupted": "",
+        "Seal": "2fc535cbf84ca57f5405aa0ee1dff1aaf26ccb2630dbaff6bda499ed0361bf09"
+      },
+      {
+        "Action": "init",
+        "Version": "d738bdefecc21c4d1cd08ab55ed977f5affc1fecdffb6cce2b2716253c4b7584",
+        "Base": "a79baa2410c16c303362564354bdf1a529c29dde",
+        "Revision": "",
+        "Receipt": "",
+        "Regression": "",
+        "Interrupted": "",
+        "Seal": "21ed9f137b89ee08dc7f90e782b7d6da950dcaf66e7508db09b335d01cde71d3"
+      },
+      {
+        "Action": "promote",
+        "Version": "3eeb96e7b85e7197bb54ba1d18b256f62e33d1ab41c0fadfe9d62016e604f068",
+        "Base": "a79baa2410c16c303362564354bdf1a529c29dde",
+        "Revision": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+        "Receipt": "fe43c1c5f4162cb5101015875f635b874baed383ea3e1640506193eadc7f3e13",
+        "Regression": "5037af02c95f54c90dea9576432c23e94f432f1c99fdb3177fc5e7d99e36a53c",
+        "Interrupted": "",
+        "Seal": "e7254d0df88a07deca5ccd340b6f8aa10f4c4e2b34eff8d9dce931ab9d68e5b8"
+      },
+      {
+        "Action": "init",
+        "Version": "3eeb96e7b85e7197bb54ba1d18b256f62e33d1ab41c0fadfe9d62016e604f068",
+        "Base": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+        "Revision": "",
+        "Receipt": "",
+        "Regression": "",
+        "Interrupted": "",
+        "Seal": "8f8859f8f76387480e5a03dcc78ddeb56c4d16ee24bc18552fbdd5d54860ba94"
+      },
+      {
+        "Action": "retire",
+        "Version": "3eeb96e7b85e7197bb54ba1d18b256f62e33d1ab41c0fadfe9d62016e604f068",
+        "Base": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+        "Revision": "",
+        "Receipt": "",
+        "Regression": "",
+        "Interrupted": "",
+        "Seal": "12f1dafe05f66cf03ee345059886f881d4fc66558f8645b1dbffafa653736731"
+      },
+      {
+        "Action": "init",
+        "Version": "3eeb96e7b85e7197bb54ba1d18b256f62e33d1ab41c0fadfe9d62016e604f068",
+        "Base": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+        "Revision": "",
+        "Receipt": "",
+        "Regression": "",
+        "Interrupted": "",
+        "Seal": "22f4daae8783057d048a530d6bbf017aceb494b0a0a6f057a0ea8c40a9e6af7e"
+      },
+      {
+        "Action": "retire",
+        "Version": "3eeb96e7b85e7197bb54ba1d18b256f62e33d1ab41c0fadfe9d62016e604f068",
+        "Base": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+        "Revision": "",
+        "Receipt": "",
+        "Regression": "",
+        "Interrupted": "",
+        "Seal": "50b47fbf49f178c62ac1ae993e0abdc63c91894d2f736a837f0c4a47cef8ab50"
+      },
+      {
+        "Action": "init",
+        "Version": "3eeb96e7b85e7197bb54ba1d18b256f62e33d1ab41c0fadfe9d62016e604f068",
+        "Base": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+        "Revision": "",
+        "Receipt": "",
+        "Regression": "",
+        "Interrupted": "",
+        "Seal": "b2e266aff69eddfc3e2f2b4faf08264e34e548e68504d22ae09dad206b517ee0"
+      },
+      {
+        "Action": "promote",
+        "Version": "be25c8658da167dce003d54a8d342b7d4b682045f79b955ba3124d7d574db7ee",
+        "Base": "52bf0b7726b642980c3c15f1546b2cc9ffd07ad1",
+        "Revision": "58fa0fb1fcd25f5fb9d482200f34319b91d223e9",
+        "Receipt": "795e7dd6116727394a7decfc70ea9b60b0cc29bfc7e49efdb898a48c5e80bcdb",
+        "Regression": "bb52694828cbdbaf1821a933dc585f7dcefca180cb27b7dc2298f1ddc4037996",
+        "Interrupted": "",
+        "Seal": "ca6a7c38c1720223b24c7d5878ddd589c08011306fa63ec5cc35e1d257dccfe2"
+      },
+      {
+        "Action": "rollback",
+        "Version": "3eeb96e7b85e7197bb54ba1d18b256f62e33d1ab41c0fadfe9d62016e604f068",
+        "Base": "",
+        "Revision": "",
+        "Receipt": "",
+        "Regression": "",
+        "Interrupted": "",
+        "Seal": "094e63932c7550aa088d7fb0c0a6dfc79d6a4cf3ec421a4cc986d032d68c5e35"
+      }
+    ],
+    "open": false
+  },
+  "integrated": {
+    "verification_snapshot": "1267e3405c58853ea7ce0f167e6fad194d9ea4c7",
+    "external_cli_passed": 90,
+    "external_cli_total": 90,
+    "observations_sha256": "6be61074df564d981a4eed1b2c3c623ba51d08ce59bf3275f2e2a8106eecfaa2",
+    "binary_sha256": "a39b3a11b7961edca04d941c798336a5ec05c394de39cd8eb233392a4d62ff39",
+    "replay_sha256": "73df5cd3a9c4e03fff61b73b30f3b00929eaddd7b5e7ef0a0a7840638c3bbbaf",
+    "verdicts_matched": 30,
+    "reject_targets_matched": 20,
+    "unchanged_command_suffix_bytes": 6081,
+    "unchanged_command_suffix_sha256": "c31072fadc9448dced7b07e6f67b7d7b23f53948bd10665bafe55fde4abb194d"
+  }
+}

@@ -6,6 +6,21 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Milestones 19–21 — Developing Tandem with Tandem
+
+An external controller keeps a verified version of Tandem outside the checkout. In self-host mode, Tandem can work on approved CLI and core files together. Tests that link either package run in isolation. A delivery remains local until a separate operator action, and selecting a new runtime requires a verified receipt and a full regression of that exact commit. A fresh clone starts the next generation.
+
+Before coding, `plan` now shows which Go declarations, tests and entry points informed the proposed file scope. An independent reviewer checks the breakdown against the same frozen repository. The projection is bounded. Check the public contracts and file references before confirming a plan.
+
+[Core package isolation](docs/M19.md) · [Build, promote and roll back](docs/M20.md) · [Repository-aware planning](docs/M21.md) · [Trial and timing (中文)](docs/M19-M21-report.md)
+
+Try the read-only command developed in the two rounds from the repository root. It needs no initialization or subscription. The first invocation lists engineering constraint IDs in order. The second checks for an exact, case-sensitive match. Both keep requirement text out of the output.
+
+```sh
+(cd runtime && go run ./cmd/tandem constraints examples/inspect.yaml)
+(cd runtime && go run ./cmd/tandem constraints examples/inspect.yaml --id EC02)
+```
+
 ## Milestone 16 — Missing evidence and repair instructions
 
 When the HTTP collector loses its input directory before observing a candidate, Tandem retries that check once. A second confirmed absence blocks delivery with a recorded `INCONCLUSIVE`. An assertion failure still requires evidence review. A missing reviewer response still counts as no verdict.

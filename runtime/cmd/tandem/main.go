@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"os/signal"
@@ -28,12 +29,15 @@ type diagnostic string
 
 func (d diagnostic) Error() string { return string(d) }
 
+const invalidArguments diagnostic = "invalid arguments, see tandem --help"
+
 type options struct {
-	project, model, entry, target string
-	replace, retry, regOnce       bool
-	allow                         []string
-	priority                      int
-	once, keepAwake               bool
+	project, model, entry, target     string
+	selfHost, replace, retry, regOnce bool
+	allow                             []string
+	priority                          int
+	once, keepAwake                   bool
+	constraintID                      *string
 }
 
 func run(ctx context.Context, args []string, out, stderr io.Writer) int {
@@ -65,6 +69,7 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		return cmd
 	}
 	initCmd := addCommand("init", "Create private project configuration", 0)
+	initCmd.Flags().BoolVar(&o.selfHost, "self-host", false, "isolate the Tandem CLI, core and all packages linking them during trusted checks")
 	initCmd.Flags().StringArrayVar(&o.allow, "allow", nil, "permitted Go filename (repeat for source and test files)")
 	initCmd.Flags().StringVar(&o.model, "model", "gpt-6-astra", "Codex model")
 	initCmd.Flags().StringVar(&o.entry, "cli", "", "Go CLI package directory in a trusted multi-module checkout")
@@ -82,6 +87,13 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	confirm := addCommand("enqueue-plan PLAN_ID", "Confirm all reviewed contracts in one transaction", 1)
 	confirm.Flags().IntVar(&o.priority, "priority", 0, "initial priority for the whole plan")
 	addCommand("inspect CONTRACT.yaml", "Preview a public contract", 1)
+	constraints := addCommand("constraints CONTRACT.yaml", "List engineering constraint IDs or check one ID", 1)
+	id := constraints.Flags().String("id", "", "check whether this engineering constraint ID exists")
+	constraints.PreRun = func(cmd *cobra.Command, args []string) {
+		if cmd.Flags().Changed("id") {
+			o.constraintID = id
+		}
+	}
 	addCmd := addCommand("add CONTRACT.yaml", "Confirm and enqueue a public contract", 1)
 	addCmd.Flags().IntVar(&o.priority, "priority", 0, "higher priority runs first among ready jobs")
 	priorityCmd := addCommand("prioritize ID PRIORITY", "Change the priority of a queued contract", 2)
@@ -108,7 +120,7 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	if err := root.ExecuteContext(ctx); err != nil {
 		message, ok := err.(diagnostic)
 		if !ok {
-			message = "invalid arguments, see tandem --help"
+			message = invalidArguments
 		}
 		if ctx.Err() != nil {
 			message = "interrupted"
@@ -120,8 +132,11 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 }
 
 func (o options) execute(ctx context.Context, command string, args []string) (result any, err error) {
-	if command == "inspect" {
+	switch command {
+	case "inspect":
 		return inspectContract(args[0])
+	case "constraints":
+		return queryConstraints(args[0], o.constraintID)
 	}
 	project, state, e := core.Locations(o.project)
 	if e != nil {
@@ -141,11 +156,11 @@ func (o options) execute(ctx context.Context, command string, args []string) (re
 		base := ""
 		if o.entry != "" {
 			base = head
-			if core.ValidateWorkspace(files, o.entry, o.target, o.allow) != nil {
+			if core.ValidateWorkspace(files, o.entry, o.target, o.allow, o.selfHost) != nil {
 				return nil, diagnostic("invalid CLI project, package scope or check target")
 			}
 		}
-		if core.InitProject(project, state, o.model, o.allow, o.entry, o.target, base) != nil {
+		if core.InitProject(project, state, o.model, o.allow, o.entry, o.target, base, o.selfHost) != nil {
 			return nil, diagnostic("cannot initialize project, check existing configuration, permissions, model and allowed Go source and test filenames")
 		}
 		// Initialize the journal here so the very first queue query is read-only.
@@ -236,12 +251,24 @@ func (o options) execute(ctx context.Context, command string, args []string) (re
 			return nil, diagnostic("cannot read planning request")
 		}
 		draft, err := engine.PlanFeatures(ctx, string(data))
+		if errors.Is(err, core.ErrPlanningScope) {
+			return nil, diagnostic("planning needs repository context and authorized source and new test paths")
+		}
+		if errors.Is(err, core.ErrPlanningSnapshot) {
+			return nil, diagnostic("repository snapshot unavailable or changed, verify the baseline and plan again")
+		}
 		if err != nil {
 			return nil, diagnostic("cannot produce a verified feature plan, check request and scope")
 		}
 		return draft, nil
 	case "enqueue-plan":
-		if engine.EnqueuePlan(ctx, args[0], o.priority) != nil {
+		if err := engine.EnqueuePlan(ctx, args[0], o.priority); err != nil {
+			if errors.Is(err, core.ErrTestPathReserved) {
+				return nil, diagnostic("new test path reserved by an unfinished job, select a different test file")
+			}
+			if errors.Is(err, core.ErrPlanningSnapshot) {
+				return nil, diagnostic("repository snapshot changed, plan again")
+			}
 			return nil, diagnostic("plan unavailable, changed, rejected or already confirmed")
 		}
 	case "add":
@@ -249,7 +276,10 @@ func (o options) execute(ctx context.Context, command string, args []string) (re
 		if e != nil {
 			return nil, diagnostic("cannot read a valid contract, check the YAML schema and unique criterion IDs")
 		}
-		if engine.Add(ctx, c, o.priority) != nil {
+		if err := engine.Add(ctx, c, o.priority); err != nil {
+			if errors.Is(err, core.ErrTestPathReserved) {
+				return nil, diagnostic("new test path reserved by an unfinished job, select a different test file")
+			}
 			return nil, diagnostic("cannot enqueue contract, check its ID, dependencies and project configuration")
 		}
 	case "prioritize":

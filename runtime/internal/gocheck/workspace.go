@@ -22,6 +22,7 @@ import (
 // trusted tool inputs and immutable module files. Only Go source can change.
 type Workspace struct {
 	Runner
+	SelfHost            bool
 	Entry, Target, Base string
 	Allow               []string
 }
@@ -59,7 +60,7 @@ func (w Workspace) stageCLI(ctx context.Context, root string, files map[string]s
 		}
 		old, exists := base[name]
 		if !exists || old != data {
-			if !slices.Contains(w.Allow, name) || !goName.MatchString(filepath.Base(name)) || w.Target != "" && dir != w.Entry {
+			if !slices.Contains(w.Allow, name) || !goName.MatchString(filepath.Base(name)) || !w.editable(name) {
 				return nil, nil, invalid
 			}
 			f, err := parser.ParseFile(token.NewFileSet(), name, data, parser.ParseComments)
@@ -122,22 +123,52 @@ func (w Workspace) stageCLI(ctx context.Context, root string, files map[string]s
 // runs with the worker's login, state, build cache, or home mounted.
 // A trusted baseline Make target can exercise host integration tests (which
 // may themselves require sandbox-exec) only for immutable packages. In that
-// mode every mutable file must belong to the same non-importable main package.
+// mode the only exception to the CLI-only rule is a self-host enrollment.
+// Every test linked to core or the entry package must then run isolated.
 const testWrapper = `#!/bin/sh
 set -eu
-if [ -n "$TRUSTED_ENTRY" ] && [ "$(pwd -P)" != "$TRUSTED_ENTRY" ]; then
+dir=$(pwd -P)
+relay=""
+extra=""
+goroot="/dev/null"
+toolparents=""
+exe=$1
+if [ -f "$WORK/trusted" ]; then
+  if /usr/bin/grep -Fxq "$dir" "$WORK/trusted"; then
+    unset TANDEM_FIXTURE_RELAY
+    export PATH="${TOOL%/*}:/usr/bin:/bin"
+    exec "$@"
+  fi
+  if [ "$dir" = "$SRC/runtime/internal/core" ]; then
+    relay=$TANDEM_FIXTURE_RELAY
+    goroot=${TOOL%/bin/go}
+    extra=":$goroot/bin"
+    # EvalSymlinks inspects each directory on the path to the Go binary.
+    # Bind paths as data, never interpolate their contents into the profile.
+    parent=$goroot
+    n=0
+    while [ -n "$parent" ] && [ "$parent" != "/" ]; do
+      parent=${parent%/*}
+      [ -n "$parent" ] || break
+      n=$((n+1))
+      set -- -D "TOOL_PARENT$n=$parent" "$@"
+      toolparents="$toolparents (literal (param \"TOOL_PARENT$n\"))"
+    done
+  fi
+elif [ -n "$TRUSTED_ENTRY" ] && [ "$dir" != "$TRUSTED_ENTRY" ]; then
   export PATH="${TOOL%/*}:/usr/bin:/bin"
   exec "$@"
 fi
 printf 'isolated %s\n' "$(pwd -P)" >> "$WORK/checks"
 tmp=$(/usr/bin/mktemp -d "$WORK/scratch.XXXXXXXX")
-exec /usr/bin/env -i PATH=/usr/bin:/bin HOME="$tmp" TMPDIR="$tmp" GOMAXPROCS=3 \
- /usr/bin/sandbox-exec -D "WORK=$WORK" -D "SRC=$SRC" -D "EXE=$1" -D "SCRATCH=$tmp" -p '
+exec /usr/bin/env -i PATH="/usr/bin:/bin$extra" HOME="$tmp" TMPDIR="$tmp" GOMAXPROCS=3 TANDEM_FIXTURE_RELAY="$relay" \
+ /usr/bin/sandbox-exec -D "WORK=$WORK" -D "TOOLROOT=$goroot" -D "SRC=$SRC" -D "EXE=$exe" -D "SCRATCH=$tmp" -p '
 (version 1)
 (allow default)
 (deny network* file-write* process-exec)
 (deny file-read* (subpath "/Users") (subpath "/Volumes") (subpath "/private") (subpath "/opt") (subpath "/usr/local"))
-(allow file-read-metadata (literal "/private") (literal "/private/tmp") (literal (param "WORK")))
+(allow file-read-metadata (literal "/private") (literal "/private/tmp") (literal (param "WORK")) '"$toolparents"')
+(allow file-read* (subpath (param "TOOLROOT")))
 (allow file-read* (literal "/private/var/select/developer_dir") (subpath (param "SRC")) (literal (param "EXE")))
 (allow file-read* file-write* (subpath (param "SCRATCH")) (literal "/dev/null"))
 (allow process-exec (literal (param "EXE")) (subpath "/usr/bin") (subpath "/Library/Developer/CommandLineTools") (subpath "/Applications/Xcode.app"))
@@ -195,10 +226,26 @@ func (w Workspace) Run(ctx context.Context, files map[string]string, probe strin
 		}
 	}
 	var log output
+	env := []string{"PATH=" + work + ":" + filepath.Dir(tool) + ":/usr/bin:/bin", "HOME=" + work, "TMPDIR=/private/tmp", "GOMODCACHE=" + cache, "GOCACHE=" + filepath.Join(w.State, "go-build"), "GOMAXPROCS=4", "GOFLAGS=-mod=readonly -buildvcs=false", "GOWORK=off", "GOTOOLCHAIN=local", "GOENV=off", "GOTELEMETRY=off", "GOPROXY=off", "GOSUMDB=off", "CGO_ENABLED=1", "WORK=" + work, "SRC=" + root, "TRUSTED_ENTRY=" + trusted, "TOOL=" + tool, "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1"}
+	var required []string
+	var finish func() error
+	if w.SelfHost && probe == "" {
+		required, err = prepareIsolation(ctx, tool, root, work, modules, env)
+		if err != nil {
+			return "", err
+		}
+		var endpoint string
+		endpoint, finish, err = startFixtureRelay(ctx)
+		if err != nil {
+			return "", err
+		}
+		defer finish()
+		env = append(env, "TANDEM_FIXTURE_RELAY="+endpoint)
+	}
 	run := func(dir, program string, args ...string) error {
 		cmd := exec.CommandContext(ctx, program, args...)
 		cmd.Dir = dir
-		cmd.Env = []string{"PATH=" + work + ":" + filepath.Dir(tool) + ":/usr/bin:/bin", "HOME=" + work, "TMPDIR=/private/tmp", "GOMODCACHE=" + cache, "GOCACHE=" + filepath.Join(w.State, "go-build"), "GOMAXPROCS=4", "GOFLAGS=-mod=readonly -buildvcs=false", "GOWORK=off", "GOTOOLCHAIN=local", "GOENV=off", "GOTELEMETRY=off", "GOPROXY=off", "GOSUMDB=off", "CGO_ENABLED=1", "WORK=" + work, "SRC=" + root, "TRUSTED_ENTRY=" + trusted, "TOOL=" + tool, "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1"}
+		cmd.Env = env
 		rel, _ := filepath.Rel(root, dir)
 		fmt.Fprintf(&log, "$ %s [%s] %s\n", filepath.Base(program), rel, strings.Join(args, " "))
 		return log.run(ctx, cmd)
@@ -251,6 +298,16 @@ func (w Workspace) Run(ctx context.Context, files map[string]string, probe strin
 	}
 	if w.Target != "" && !slices.Contains(lines, "isolated "+entry) {
 		return text, errors.New("no isolated tests in CLI package")
+	}
+	if w.SelfHost {
+		for _, d := range required {
+			if !slices.Contains(lines, "isolated "+d) {
+				return text, errors.New("missing isolated dependent test")
+			}
+		}
+		if err := finish(); err != nil {
+			return text, err
+		}
 	}
 	for _, test := range tests {
 		if !strings.Contains(text, "=== RUN   "+test+"\n") || !strings.Contains(text, "--- PASS: "+test+" (") || strings.Contains(text, "--- SKIP: "+test) {
