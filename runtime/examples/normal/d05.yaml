@@ -1,0 +1,44 @@
+id: D05
+goal: Search a read-only product directory and return a ranked, optionally shortened list of matches.
+interface: |
+  GET /search accepts exactly one required q and optional kind and limit, each at most once.
+  Use net/url.ParseQuery on the raw query. Validate decoded keys and values as UTF-8.
+  Reject parse errors, unknown or repeated keys, and invalid values with 400 {"error":"invalid_query"}.
+  Use application/json (optional charset) and exactly the specified JSON fields on all responses
+  from this endpoint. JSON whitespace and object key order do not matter. Each request uses the
+  same catalog. The service prints its loopback HTTP base URL on startup.
+  Catalog rows below are id | kind | price | name | alias, in no guaranteed order.
+  11 | book | 30 | Blue Field Guide | coast
+  3  | tool | 30 | Pocket Guide | blue coast
+  7  | book | 15 | Coastal Atlas | blue
+  20 | tool | 15 | Blue Compass | field
+  2  | book | 30 | Field Notes | blue coast
+  9  | tool | 40 | Camp Stove | trail
+constraints: |
+  Change only search.go and add search_test.go. Preserve the existing /health behavior and tests.
+  Use Go standard library and the project's reply and invalid helpers. Add persistent integration
+  tests using real HTTP requests to httptest.NewServer(routes()). Cover combined search terms,
+  ranking ties, filter and limit interactions, no matches, malformed and repeated inputs.
+files: [search.go, search_test.go]
+criteria:
+  - id: TERMS
+    requirement: |
+      Split the decoded q on whitespace using strings.Fields. At least one term is required.
+      Fold ASCII letters to lowercase in both query and catalog text. Match a row when every
+      term occurs as a contiguous substring in the name or in the alias. Different terms may
+      match different fields. Term order and repeated terms do not change the result.
+  - id: FILTER
+    requirement: |
+      Omitted kind includes all kinds. A supplied kind must be exactly book or tool after
+      decoding, including case. Keep only matches of that kind.
+  - id: RANK
+    requirement: |
+      Sort matches by numeric price ascending, then numeric id ascending. Return 200
+      {"ids":[...],"total":N}, where total counts all matches after filtering but before truncation.
+      ids contains only numeric identifiers; zero matches must yield an empty array and total zero.
+  - id: LIMIT
+    requirement: |
+      Omitted limit returns all matches. A supplied limit must be exactly one of 1, 2, 3 or 4 as a
+      decoded string. Return at most that many identifiers from the start of the sorted result.
+      Apply the interface validation even when the search would yield no results.
+depends: []

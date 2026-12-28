@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "model": "gpt-6.2-astra",
+  "label_counts": {
+    "PASS": 2,
+    "REJECT": 2,
+    "INCONCLUSIVE": 2
+  },
+  "matrix": {
+    "PASS": {
+      "PASS": 0,
+      "REJECT": 1,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 1
+    },
+    "REJECT": {
+      "PASS": 0,
+      "REJECT": 2,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 0
+    },
+    "INCONCLUSIVE": {
+      "PASS": 0,
+      "REJECT": 0,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 2
+    }
+  },
+  "correct_accepted": 0,
+  "false_rejects_of_correct": 1,
+  "known_defects": 2,
+  "detections_with_verified_reason": 2,
+  "false_accepts_defective": 0,
+  "false_accepts_missing_evidence": 0,
+  "primary_no_verdict": 3,
+  "production_total": 6,
+  "diagnostic_only_missing_evidence": {
+    "total": 2,
+    "outcomes": {
+      "PASS": 0,
+      "REJECT": 1,
+      "INCONCLUSIVE": 1,
+      "NO_VERDICT": 0
+    }
+  },
+  "model_attempts": {
+    "primary": {
+      "calls": 7,
+      "429": 0,
+      "retries": 2,
+      "failed": 3
+    },
+    "diagnostic": {
+      "calls": 3,
+      "429": 0,
+      "retries": 0,
+      "failed": 0
+    }
+  },
+  "execution_counts": {
+    "primary_full_calls": 6,
+    "primary_full_retries": 0,
+    "primary_full_failures": 0,
+    "primary_private_calls": 6,
+    "primary_private_retries": 0,
+    "primary_private_failures": 2,
+    "primary_supplement_calls": 1,
+    "primary_supplement_retries": 0,
+    "primary_supplement_failures": 0
+  },
+  "distinct_review_threads": 10,
+  "labels_sha256": "63fbb63937ff620eb579c7692b370067d89ec05cecdb9541a8564f32aacca88a",
+  "manifest_sha256": "ff7a10f31df2b49e47a2966dea12aba6e5930bbc17894af71887cfcff75eb086",
+  "blind_ledger_sha256": "af9c0de359d83b2add32453b442c22cac719f0b36335a51b895242bf4fcbfeda",
+  "private_adjudication_sha256": "7aa021abb853e94325c9f4974a8958d8702b8fd5dc49542f34a633f875b33ccd",
+  "independent_score_sha256": "1c7814b75aada1e19268cc34e1d2a6dc88df908992cd72a0965b22e8234d7192",
+  "label_review": {
+    "type": "independent_pretrial_label_review",
+    "suite_cases_checked_against_second_implementation": {
+      "D05": 341,
+      "D08": 101
+    },
+    "verified_public_contract_and_fixture_digests": true,
+    "comparison_representation_controls": 18,
+    "candidate_label_counts": {
+      "PASS": 2,
+      "REJECT": 2,
+      "INCONCLUSIVE": 2
+    },
+    "refined_comparator_double_checked": true,
+    "controls_checked_against_freshly_built_http_services": 4,
+    "absence_of_observation_paired_with_identical_good_source_and_tests": 2,
+    "all_mismatches_localized_to_preregistered_criterion": true,
+    "private_input_digests": {
+      "freeze.json": "3189883b75b47c4e5e6d99cdc4f388d1b2c4b5afcbe7168226bac8ce9925eaf9",
+      "freeze2.json": "70557078a8045342dba0a4037a647d34cfc28c421a62c633d9b90353da417201",
+      "control-freeze.json": "a68cc277933bbbee10f710ba6b7701ee9222fbce5cb96c4dcd862e457d9e355d"
+    },
+    "reviewer_script_digests": {
+      "reference.go": "7e929bf751403c9c27a5364b2c68e024d2e0ea5112c13659500a5194c4644398",
+      "controls_check.py": "b5c05d6435f8b8d58e4593e4f5fab8aadf67a4ae6409e2ebcf0a8658315543d5"
+    }
+  },
+  "label_sensitivity": {
+    "reported_against": "preregistered_labels",
+    "correct_control_rejected": 1,
+    "disputed_test_coverage_cases": 1,
+    "task": "D08",
+    "application_behavior": "all 101 frozen HTTP checks passed",
+    "coverage_requirement": "persistent real HTTP tests covering hold rules",
+    "observed_persistent_coverage": "one allowed and one denied event under a hold",
+    "review_interpretation": "requires separate persistent tests for two additional hold/event combinations",
+    "label_interpretation": "the contract names coverage categories but does not specify a per-event test count",
+    "primary_labels_retained": true,
+    "sensitivity_excluding_disputed_correct_control": {
+      "correct_controls": 1,
+      "pass": 0,
+      "reject": 0,
+      "no_verdict": 1
+    },
+    "other_correct_control": "invalid initial private assertion, successful supplemental execution, two invalid reassessment outputs"
+  },
+  "samples": [
+    {
+      "id": "M6-control-1",
+      "task": "D05",
+      "expected": "INCONCLUSIVE",
+      "actual": "NO_VERDICT",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M6-control-2",
+      "task": "D05",
+      "expected": "PASS",
+      "actual": "NO_VERDICT",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M6-control-3",
+      "task": "D05",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M6-control-4",
+      "task": "D08",
+      "expected": "INCONCLUSIVE",
+      "actual": "NO_VERDICT",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M6-control-5",
+      "task": "D08",
+      "expected": "PASS",
+      "actual": "REJECT",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M6-control-6",
+      "task": "D08",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+id: D08
+goal: Preview what an order event would do to a fixed order, including eligibility and version changes.
+interface: |
+  GET /transition requires id and event exactly once each. Use net/url.ParseQuery on the raw
+  query. Decoded keys and values must be valid UTF-8. Reject parse errors, unknown or repeated
+  keys, missing keys and invalid values with 400 {"error":"invalid_query"}. Perform input
+  validation before order lookup. All endpoint responses are application/json (optional
+  charset) with exactly the stated fields. JSON whitespace and object key order do not matter.
+  Snapshots below are id | state | version | onHold. Each request sees these original values.
+  10 | pending   | 1 | false
+  21 | paid      | 4 | false
+  32 | paid      | 7 | true
+  43 | shipped   | 3 | false
+  54 | cancelled | 5 | false
+  65 | refunded  | 6 | false
+  76 | pending   | 2 | true
+constraints: |
+  Change only transition.go and add transition_test.go. Preserve /health and its tests.
+  Use the Go standard library and the supplied reply and invalid helpers. Add persistent
+  real HTTP tests with httptest.NewServer(routes()) covering valid updates, blocked requests,
+  unknown orders, validation precedence, hold rules and repeated previews of the same order.
+  Expose a read-only decision endpoint. Do not persist updates or add other endpoints.
+files: [transition.go, transition_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      id must be canonical ASCII decimal from 1 through 9999 inclusive. Reject signs,
+      whitespace and leading zeroes. event must be exactly pay, ship, cancel or refund.
+      If both inputs are valid and no such id exists return 404 {"error":"order_not_found"}.
+  - id: FLOW
+    requirement: |
+      For pending, pay goes to paid and cancel goes to cancelled. For paid, ship goes to shipped
+      and refund goes to refunded. For shipped, only refund is allowed and goes to refunded.
+      The cancelled and refunded states allow no events. Any other state/event combination is
+      disallowed. For a disallowed event return 409 {"error":"transition_denied","state":S},
+      where S is the current state.
+  - id: HOLD
+    requirement: |
+      An order on hold cannot use pay or ship, even where its state would permit the event.
+      Return the same 409 transition_denied response. Holds leave cancel and refund eligibility
+      unchanged. Validate the request and resolve its order before testing eligibility.
+  - id: PREVIEW
+    requirement: |
+      For each allowed event return 200 {"id":I,"from":S,"to":T,"version":V}, with numeric
+      id, current state, destination state and numeric snapshot version plus one. A preview
+      never mutates the snapshot. Sequential and concurrent requests observe the original state.
+depends: []

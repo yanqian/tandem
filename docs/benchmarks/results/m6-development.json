@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "trials": [
+    {
+      "registration": {
+        "base": "e22467a79a960df0f5f821753c98e5beb36410f2",
+        "contract_sha256": "409e9690e5c59c4aad6f9100f944a9eba2c0487594530512dce7ea545160020a",
+        "id": "D05",
+        "model": "gpt-6.2-astra",
+        "tree": "46acf68eddd4d73fd5a415087ddd30645f98d328"
+      },
+      "trial": "d05.148108470",
+      "receipt": null,
+      "timing": {
+        "id": "D05",
+        "state": "blocked",
+        "run": "bfff6fc31c46441423fdd1372fd93bb0",
+        "benchmark": "unverified",
+        "policy_changed": false,
+        "confirmed_ms": 1798444177374,
+        "claimed_ms": 1798444177520,
+        "candidate_frozen_ms": 1798444261341,
+        "verdict_ms": null,
+        "delivered_ms": null,
+        "observed_ms": 1798444294801,
+        "queue_overlap_ms": 0,
+        "queue_ms": 146,
+        "model_ms": 110737,
+        "verification_ms": 6237,
+        "other_ms": 307,
+        "total_ms": 117427,
+        "under_300s": null,
+        "candidates": 1,
+        "candidate_timings": [
+          {
+            "number": 1,
+            "frozen_ms": 1798444261341,
+            "verdict_ms": null,
+            "retries": 1,
+            "model_attempts": 3,
+            "model_ms": 71360,
+            "verification_ms": 6237,
+            "full_attempts": 1,
+            "supplements": 0,
+            "rechecks": 0
+          }
+        ],
+        "model_attempts": 4,
+        "full_attempts": 1,
+        "supplements": 0,
+        "rechecks": 0,
+        "attempts": [
+          {
+            "step": "plan",
+            "number": 1,
+            "started_ms": 1798444177709,
+            "ended_ms": 1798444217086,
+            "elapsed_ms": 39377,
+            "outcome": "ok"
+          },
+          {
+            "step": "code",
+            "number": 1,
+            "started_ms": 1798444217169,
+            "ended_ms": 1798444261341,
+            "elapsed_ms": 44172,
+            "outcome": "ok"
+          },
+          {
+            "step": "full",
+            "number": 1,
+            "started_ms": 1798444261341,
+            "ended_ms": 1798444266189,
+            "elapsed_ms": 4848,
+            "outcome": "ok"
+          },
+          {
+            "step": "private",
+            "number": 1,
+            "test_failed": true,
+            "started_ms": 1798444266189,
+            "ended_ms": 1798444267578,
+            "elapsed_ms": 1389,
+            "outcome": "ok"
+          },
+          {
+            "step": "review",
+            "number": 1,
+            "started_ms": 1798444267578,
+            "ended_ms": 1798444280934,
+            "elapsed_ms": 13356,
+            "outcome": "failed"
+          },
+          {
+            "step": "review",
+            "number": 2,
+            "started_ms": 1798444280934,
+            "ended_ms": 1798444294766,
+            "elapsed_ms": 13832,
+            "outcome": "failed"
+          }
+        ],
+        "resumptions": [],
+        "resumption_ms": 0
+      },
+      "worker": {
+        "command_failed": true
+      },
+      "runtime_sha256": "1648338e4d867571912b665dffbc392e5592e8b6783fc15c331a3cff1a5c0743",
+      "unique_sessions": 4,
+      "provider_attempts": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "http429": 0,
+          "events_sha256": "63b2afb9ca93f45df2908eb325a5ddf6fbe09ccc04e2a764863327fd49852994"
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "http429": 0,
+          "events_sha256": "a546e90e9bf1dd1a6aa56efdc0eb24f7c2aee2d63eececd853b209cad791011f"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "failed",
+          "http429": 0,
+          "events_sha256": "48b034817aa96eb1a604efc416ca16901a1a8211b2e8ac4f336a6696989489f1"
+        },
+        {
+          "step": "review",
+          "number": 2,
+          "outcome": "failed",
+          "http429": 0,
+          "events_sha256": "082224d2b33fc8697e54ce7b185efc90dc68a92d8363a36676a57bfb1d6135d1"
+        }
+      ],
+      "observations_sha256": "de3ae4fce98dbd24f3592649cbd39d31c0dbf9ab1c99b173825a287566d12e26",
+      "grading": {
+        "matched": 0,
+        "total": 341,
+        "executed": 0,
+        "verdict": "INCONCLUSIVE",
+        "revision": null,
+        "tool_sha256": "1648338e4d867571912b665dffbc392e5592e8b6783fc15c331a3cff1a5c0743",
+        "suite_sha256": "68268a26df1d3d282f3cf8574618044c725e5fefdc1547e391ffe420129a730b",
+        "freeze_sha256": "70557078a8045342dba0a4037a647d34cfc28c421a62c633d9b90353da417201",
+        "scorer_sha256": "8eb133993ec79a60f6f96cf5de92a1653f129126f55552d4a5af69e47dbf8f21"
+      }
+    },
+    {
+      "registration": {
+        "base": "d6027c9c8331b5e508396e870bd43b5ac939af0f",
+        "contract_sha256": "ef179b2380207ae91f72d7c90c8e3e2cfbe0b98d77922201c05d45c372fa6c96",
+        "id": "D08",
+        "model": "gpt-6.2-astra",
+        "tree": "4c5a85f2ac6dc437c30e3462b9baaa5a5f51a836"
+      },
+      "trial": "d08.863947299",
+      "receipt": {
+        "revision": "632694211ed5282e9f0b15c80edf641e6a2e8aba",
+        "seal": "08fc95cc32525474bf5edd968296da30cf4916d24eb05767efa8dc053b44f7a8",
+        "delivered_ms": 1798444418471
+      },
+      "timing": {
+        "id": "D08",
+        "state": "delivered",
+        "run": "060f4de39b077a8124bef880e10c298f",
+        "benchmark": "unverified",
+        "policy_changed": false,
+        "confirmed_ms": 1798444304726,
+        "claimed_ms": 1798444304896,
+        "candidate_frozen_ms": 1798444397646,
+        "verdict_ms": 1798444417559,
+        "delivered_ms": 1798444418471,
+        "observed_ms": 1798444418512,
+        "queue_overlap_ms": 0,
+        "queue_ms": 170,
+        "model_ms": 105953,
+        "verification_ms": 6440,
+        "other_ms": 1182,
+        "total_ms": 113745,
+        "under_300s": true,
+        "candidates": 1,
+        "candidate_timings": [
+          {
+            "number": 1,
+            "frozen_ms": 1798444397646,
+            "verdict_ms": 1798444417559,
+            "decision": "PASS",
+            "retries": 0,
+            "model_attempts": 2,
+            "model_ms": 59713,
+            "verification_ms": 6440,
+            "full_attempts": 1,
+            "supplements": 0,
+            "rechecks": 0
+          }
+        ],
+        "model_attempts": 3,
+        "full_attempts": 1,
+        "supplements": 0,
+        "rechecks": 0,
+        "attempts": [
+          {
+            "step": "plan",
+            "number": 1,
+            "started_ms": 1798444305081,
+            "ended_ms": 1798444351321,
+            "elapsed_ms": 46240,
+            "outcome": "ok"
+          },
+          {
+            "step": "code",
+            "number": 1,
+            "started_ms": 1798444351403,
+            "ended_ms": 1798444397646,
+            "elapsed_ms": 46243,
+            "outcome": "ok"
+          },
+          {
+            "step": "full",
+            "number": 1,
+            "started_ms": 1798444397647,
+            "ended_ms": 1798444402700,
+            "elapsed_ms": 5053,
+            "outcome": "ok"
+          },
+          {
+            "step": "private",
+            "number": 1,
+            "started_ms": 1798444402701,
+            "ended_ms": 1798444404088,
+            "elapsed_ms": 1387,
+            "outcome": "ok"
+          },
+          {
+            "step": "review",
+            "number": 1,
+            "decision": "PASS",
+            "started_ms": 1798444404089,
+            "ended_ms": 1798444417559,
+            "elapsed_ms": 13470,
+            "outcome": "ok"
+          }
+        ],
+        "resumptions": [],
+        "resumption_ms": 0
+      },
+      "worker": {
+        "ok": true
+      },
+      "runtime_sha256": "1648338e4d867571912b665dffbc392e5592e8b6783fc15c331a3cff1a5c0743",
+      "unique_sessions": 3,
+      "provider_attempts": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "http429": 0,
+          "events_sha256": "4ff2d9f9af039c6f7d977f12300c1c7f65e01e1eb56741d64f6a6f0673af87ab"
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "http429": 0,
+          "events_sha256": "df73d6e7b1fddd9c67d48e100be2c655d5eaa7149a885530c165208f5f3bd097"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "ok",
+          "http429": 0,
+          "events_sha256": "007d51e2d5d31708e73b93be413abdda235664cecaf95dcfaed9bb0e5ab8a5dd"
+        }
+      ],
+      "observations_sha256": "6611dc1df0150623111bd0729d4d1af11f7b8ba92d27345525fc2983aa42d626",
+      "grading": {
+        "matched": 101,
+        "total": 101,
+        "executed": 101,
+        "verdict": "PASS",
+        "revision": "632694211ed5282e9f0b15c80edf641e6a2e8aba",
+        "tool_sha256": "1648338e4d867571912b665dffbc392e5592e8b6783fc15c331a3cff1a5c0743",
+        "suite_sha256": "8ca482e2762b6f17445c0661eaaa4acf21132dfc894747042d2f07932367d97d",
+        "freeze_sha256": "70557078a8045342dba0a4037a647d34cfc28c421a62c633d9b90353da417201",
+        "scorer_sha256": "8eb133993ec79a60f6f96cf5de92a1653f129126f55552d4a5af69e47dbf8f21"
+      }
+    }
+  ]
+}

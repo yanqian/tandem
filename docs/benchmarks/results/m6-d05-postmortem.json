@@ -1,0 +1,11 @@
+{
+  "phase": "postmortem",
+  "candidate_sha256": "e856f039f8d0e43ab7e78b116f6fbdc631a1de349cd18edafe127da2bece3d42",
+  "full_input_sha256": "3817802d8215705ab995a1d65e1a1d40ba02fb2b0a23bc6043767fb20ebcfefb",
+  "receipt": null,
+  "verdict": "PASS",
+  "total": 341,
+  "matched": 341,
+  "binary_sha256": "a73427ecff99d4bde05278094e55da345d8136477f8b55fd8c56aeeb2e972756",
+  "observation_sha256": "ec1ffdccbcc6a548031a0b72fd7d84c61283c068f5507593e981c8b50a799fc3"
+}
