@@ -105,7 +105,7 @@ func (trial normalTrial) check(t *testing.T, row normalDevelopmentRow, registere
 	for _, a := range time.Attempts {
 		base, _, _ := strings.Cut(a.Step, ".")
 		switch base {
-		case "plan", "code", "repair", "review", "reassess":
+		case "plan", "code", "repair", "review", "reassess", "diagnose", "confirm":
 			selected = append(selected, a)
 		}
 	}
@@ -128,9 +128,17 @@ func (trial normalTrial) check(t *testing.T, row normalDevelopmentRow, registere
 }
 
 func TestPublishedNormalPilot(t *testing.T) {
+	checkPublishedPilot(t, "m6", map[string]int{"D05": 341, "D08": 101})
+}
+func TestPublishedAcceptancePilot(t *testing.T) {
+	checkPublishedPilot(t, "m7", map[string]int{"D05": 341})
+}
+
+func checkPublishedPilot(t *testing.T, milestone string, checks map[string]int) {
+	t.Helper()
 	read := func(name string, target any) []byte {
 		t.Helper()
-		data, err := os.ReadFile(filepath.Join("..", "..", "docs", "benchmarks", "results", "m6-"+name+".json"))
+		data, err := os.ReadFile(filepath.Join("..", "..", "docs", "benchmarks", "results", milestone+"-"+name+".json"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -149,19 +157,30 @@ func TestPublishedNormalPilot(t *testing.T) {
 	}
 	var ledger struct{ Trials []normalTrial }
 	var blind struct {
-		Samples []struct {
+		Matrix     map[string]Row
+		Detections int `json:"detections_with_verified_reason"`
+		Samples    []struct {
 			normalBlindRow
 			Task string
 		}
 	}
 	read("development", &ledger)
 	read("blind", &blind)
-	if len(batch.Development) != 2 || len(ledger.Trials) != 2 || len(batch.Acceptance) != 6 ||
+	if blind.Detections != report.Acceptance.Detected || len(blind.Matrix) != len(report.Acceptance.Matrix) {
+		t.Fatal("detection count or matrix differs from sealed controls")
+	}
+	for label, cells := range report.Acceptance.Matrix {
+		v, ok := blind.Matrix[label]
+		v.Total = v.Pass + v.Reject + v.Inconclusive + v.NoVerdict
+		if !ok || v != *cells {
+			t.Fatal("matrix differs for", label)
+		}
+	}
+	if len(batch.Development) != len(checks) || len(ledger.Trials) != len(checks) || len(batch.Acceptance) != 6 ||
 		len(blind.Samples) != 6 || len(report.Development) != 1 || report.Acceptance.Total != 6 {
-		t.Fatal("expected two isolated Normal trials and six blind candidates")
+		t.Fatal("wrong number of independent development trials or blind controls")
 	}
 
-	checks := map[string]int{"D05": 341, "D08": 101}
 	dev := map[string]normalDevelopmentRow{}
 	for _, row := range batch.Development {
 		dev[row.ID] = row
@@ -188,7 +207,7 @@ func TestPublishedNormalPilot(t *testing.T) {
 		rows[row.ID] = row
 	}
 	want := map[[2]string]bool{}
-	for id := range checks {
+	for _, id := range []string{"D05", "D08"} {
 		for _, verdict := range []string{"PASS", "REJECT", "INCONCLUSIVE"} {
 			want[[2]string{id, verdict}] = true
 		}

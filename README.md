@@ -6,6 +6,12 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Milestone 7 — Correcting acceptance errors
+
+The runtime derives the final decision from separate code, test and contract assessments. For a narrowly defined HTTP probe error, two independent sessions must derive the same correction from the contract. Tandem reruns the private suite on the unchanged candidate and requires an independent audit of the correction.
+
+A fresh D05 trial reached a local receipt in **112.992 seconds** and passed 341 external checks. Reusing the six M6 controls, both correct implementations passed, both seeded defects were identified and both missing-evidence cases stayed blocked. This repeat trial cannot establish P90 on new work. [Rules and limits](docs/M7.md) · [Replay and trial report](docs/M7-report.md)
+
 ## Milestone 6 — Ordinary features and independent acceptance
 
 One of two new Normal features reached a verified local delivery in under five minutes. The order transition preview took 113.745 seconds and passed 101 external HTTP checks. Search was blocked during review. Its frozen candidate later passed all 341 external checks. In six blind controls, the acceptance process identified both seeded defects and accepted neither of the two candidates labeled correct. One rejection turned on a disputed test-coverage requirement. [Pilot protocol](docs/M6.md) · [Timing and blind review results](docs/M6-report.md)

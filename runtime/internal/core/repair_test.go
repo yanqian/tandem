@@ -104,14 +104,13 @@ func (f *repairFlow) Call(ctx context.Context, request, spec []byte) ([]byte, []
 	if round > 0 && (!bytes.Contains(request, []byte("prior_rejections")) || f.gap && !bytes.Contains(request, []byte("regressions"))) {
 		t.Fatal("missing previous issues or observations")
 	}
-	verdict, tests, code, extra, criterion := "PASS", "PASS", "PASS", "", "PASS"
+	tests, code, extra, criterion := "PASS", "PASS", "", "PASS"
 	issue := finding{Kind: "none"}
 	switch {
 	case f.gap && kind == "review" && round == 0:
-		verdict, criterion = "INCONCLUSIVE", "INCONCLUSIVE"
+		criterion = "INCONCLUSIVE"
 		extra = strings.Replace(exampleProbe, "private-witness", "hidden-gap", 1)
 	case round <= f.rejectThrough:
-		verdict = "REJECT"
 		if f.onlyTests {
 			tests = "REJECT"
 			issue = finding{Kind: "weak_assertion", Criterion: "A", File: "One_test.go", Source: `if Version() == "" {`}
@@ -123,7 +122,7 @@ func (f *repairFlow) Call(ctx context.Context, request, spec []byte) ([]byte, []
 			issue.Source = "hidden-review"
 		}
 	}
-	j := obj{"verdict": verdict, "tests": tests, "code": code, "finding": issue, "supplement": extra, "rationale": "hidden-review", "criteria": []obj{{"id": "A", "decision": criterion, "evidence": "TestTandemProbe/A hidden-review"}}}
+	j := obj{"tests": tests, "code": code, "finding": issue, "supplement": extra, "rationale": "hidden-review", "criteria": []obj{{"id": "A", "decision": criterion, "evidence": "TestTandemProbe/A hidden-review"}}}
 	return encode(j), []byte("trace-review"), nil
 }
 

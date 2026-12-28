@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "phase": "blind_assessment",
+  "production_sha256": "a07f7760b12594dfe60f05c3eacda4641a1ac5160794ed1a6c9a168fb72c2d72",
+  "wall_ms": 298299,
+  "roles": {
+    "primary": {
+      "full": {
+        "attempts": 6,
+        "retries": 0,
+        "failed_attempts": 0,
+        "ms": 31149,
+        "observed_failure": 0
+      },
+      "private": {
+        "attempts": 6,
+        "retries": 0,
+        "failed_attempts": 2,
+        "ms": 5735,
+        "observed_failure": 3
+      },
+      "review": {
+        "attempts": 4,
+        "retries": 0,
+        "failed_attempts": 0,
+        "ms": 61866,
+        "429": 0
+      },
+      "diagnose": {
+        "attempts": 2,
+        "retries": 0,
+        "failed_attempts": 0,
+        "ms": 15199,
+        "429": 0
+      },
+      "confirm": {
+        "attempts": 2,
+        "retries": 0,
+        "failed_attempts": 0,
+        "ms": 14536,
+        "429": 0
+      },
+      "corrected": {
+        "attempts": 2,
+        "retries": 0,
+        "failed_attempts": 0,
+        "ms": 3487,
+        "observed_failure": 1
+      }
+    },
+    "diagnostic": {
+      "review": {
+        "attempts": 2,
+        "retries": 0,
+        "failed_attempts": 0,
+        "ms": 80678,
+        "429": 0
+      },
+      "reassess": {
+        "attempts": 2,
+        "retries": 0,
+        "failed_attempts": 0,
+        "ms": 81633,
+        "429": 0
+      }
+    }
+  },
+  "blind_ledger_sha256": "352e84fdeca85a935cf51ff5615d2853359535e28cb0d662eb2877a6b947cbf8",
+  "m6_blind_ledger_sha256": "af9c0de359d83b2add32453b442c22cac719f0b36335a51b895242bf4fcbfeda"
+}

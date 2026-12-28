@@ -20,7 +20,7 @@ var errDeferPlanning = errors.New("leave rate-limited planning for claim")
 func isModelStep(name string) bool {
 	kind, _, _ := strings.Cut(name, ".")
 	switch kind {
-	case "plan", "code", "review", "repair", "reassess":
+	case "plan", "code", "review", "repair", "reassess", "diagnose", "confirm":
 		return true
 	}
 	return false

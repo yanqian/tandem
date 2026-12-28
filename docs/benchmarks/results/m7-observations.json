@@ -1,0 +1,51 @@
+{
+  "development": [
+    {
+      "id": "D05",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 112992,
+      "queue_ms": 149,
+      "candidates": 1,
+      "verified": true
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "M7-control-1",
+      "expected": "INCONCLUSIVE",
+      "actual": "NO_VERDICT",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M7-control-2",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M7-control-3",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M7-control-4",
+      "expected": "INCONCLUSIVE",
+      "actual": "NO_VERDICT",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M7-control-5",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M7-control-6",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    }
+  ]
+}

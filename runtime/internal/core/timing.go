@@ -16,6 +16,7 @@ import (
 // Timing describes a journal snapshot. Neither Git validity nor independent
 // correctness follows from recorded timestamps or a receipt row.
 type Timing struct {
+	derivedReview    bool
 	ID               string            `json:"id"`
 	State            string            `json:"state"`
 	Run              *string           `json:"run"`
@@ -41,6 +42,7 @@ type Timing struct {
 	FullAttempts     int               `json:"full_attempts"`
 	Supplements      int               `json:"supplements"`
 	Rechecks         int               `json:"rechecks"`
+	ProbeCorrections int               `json:"probe_corrections,omitempty"`
 	Attempts         []AttemptTime     `json:"attempts"`
 	Resumptions      []Interval        `json:"resumptions"`
 	Resumption       int64             `json:"resumption_ms"`
@@ -49,17 +51,18 @@ type Timing struct {
 // CandidateTiming counts only frozen candidates. A retry of the same model
 // step before a successful freeze remains visible in the attempt history.
 type CandidateTiming struct {
-	Number        int    `json:"number"`
-	Frozen        int64  `json:"frozen_ms"`
-	Verdict       *int64 `json:"verdict_ms"`
-	Decision      string `json:"decision,omitempty"`
-	Retries       int    `json:"retries"`
-	ModelAttempts int    `json:"model_attempts"`
-	Model         int64  `json:"model_ms"`
-	Verification  int64  `json:"verification_ms"`
-	FullAttempts  int    `json:"full_attempts"`
-	Supplements   int    `json:"supplements"`
-	Rechecks      int    `json:"rechecks"`
+	Number           int    `json:"number"`
+	Frozen           int64  `json:"frozen_ms"`
+	Verdict          *int64 `json:"verdict_ms"`
+	Decision         string `json:"decision,omitempty"`
+	Retries          int    `json:"retries"`
+	ModelAttempts    int    `json:"model_attempts"`
+	Model            int64  `json:"model_ms"`
+	Verification     int64  `json:"verification_ms"`
+	FullAttempts     int    `json:"full_attempts"`
+	Supplements      int    `json:"supplements"`
+	Rechecks         int    `json:"rechecks"`
+	ProbeCorrections int    `json:"probe_corrections,omitempty"`
 }
 
 type Interval struct {
@@ -89,15 +92,23 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 	return readJournal(ctx, project, state, func(tx *sql.Tx, _ Policy, fingerprint string) (*Timing, error) {
 		t := &Timing{ID: id, Benchmark: "unverified", Attempts: []AttemptTime{}, CandidateTimings: []CandidateTiming{}, Resumptions: []Interval{}}
 		var policy string
-		err := tx.QueryRowContext(ctx, `SELECT j.state,j.run,j.confirmed,j.claimed,r.delivered,j.policy, coalesce(json_extract(CAST(j.snapshot AS TEXT),'$.early'),0)
- FROM jobs j LEFT JOIN receipts r USING(run) WHERE j.id=?`, id).Scan(&t.State, &t.Run, &t.Confirmed, &t.Claimed, &t.Delivered, &policy, &t.Early)
+		var raw []byte
+		err := tx.QueryRowContext(ctx, `SELECT j.state,j.run,j.confirmed,j.claimed,r.delivered,j.policy,j.snapshot
+ FROM jobs j LEFT JOIN receipts r USING(run) WHERE j.id=?`, id).Scan(&t.State, &t.Run, &t.Confirmed, &t.Claimed, &t.Delivered, &policy, &raw)
 		if err != nil {
 			return nil, err
 		}
 		t.Observed = time.Now().UnixMilli()
 		t.PolicyChanged = policy != fingerprint
+		var s snapshot
+		if t.Run != nil || raw != nil {
+			if json.Unmarshal(raw, &s) != nil || s.ReviewVersion != 0 && (s.ReviewVersion != 1 || s.RepairVersion != 1) {
+				return nil, ErrTimeline
+			}
+			t.Early, t.derivedReview = s.Early, s.ReviewVersion == 1
+		}
 		if t.Run != nil {
-			if err = t.readIntervals(ctx, tx); err != nil {
+			if err = t.readIntervals(ctx, tx, s); err != nil {
 				return nil, err
 			}
 		}
@@ -146,7 +157,7 @@ func readJournal[T any](ctx context.Context, project, state string, query func(*
 	return report, nil
 }
 
-func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx) error {
+func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx, s snapshot) error {
 	rows, err := tx.QueryContext(ctx, `SELECT a.step,a.number,a.started,a.ended,a.outcome,r.value
  FROM attempts a LEFT JOIN results r
  ON a.run=r.run AND a.step=r.step AND a.number=r.attempt
@@ -156,6 +167,8 @@ func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx) error {
 		return err
 	}
 	defer rows.Close()
+	var amended bool
+	var criterion string
 	for rows.Next() {
 		var a AttemptTime
 		var raw []byte
@@ -167,12 +180,35 @@ func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx) error {
 		if a.Outcome == "ok" {
 			kind, _, _ := strings.Cut(a.Step, ".")
 			switch kind {
-			case "full", "private", "supplement", "recheck":
-				if len(raw) == 0 {
+			case "full", "private", "corrected", "supplement", "recheck":
+				if len(raw) == 0 || t.derivedReview && validateCheck(raw, a.Step, s.Contract) != nil {
 					return ErrTimeline
 				}
+				if kind == "corrected" {
+					amended = true
+				}
 				a.TestFailed = failedCheck(raw)
+			case "diagnose", "confirm":
+				var v struct {
+					Action    string `json:"action"`
+					Criterion string `json:"criterion"`
+				}
+				if json.Unmarshal(raw, &v) != nil {
+					return ErrTimeline
+				}
+				if kind == "diagnose" && v.Action == "AMEND" {
+					criterion = v.Criterion
+				}
+				a.Decision = v.Action
 			case "review", "reassess":
+				if t.derivedReview {
+					v, err := decodeReview(raw, s.Contract, s)
+					if err != nil || (v.Revision != nil) != amended || amended && validateRevision(v, criterion) != nil {
+						return ErrTimeline
+					}
+					a.Decision = v.Verdict
+					break
+				}
 				var v struct {
 					Verdict string `json:"verdict"`
 				}
@@ -303,7 +339,15 @@ func (t *Timing) measureAttempts(end int64) error {
 	var required []int // candidate numbers with a supplementary probe
 	var pending []int
 	var current *CandidateTiming
-	var failed, approved bool
+	// A confirmed correction can replace only this candidate's private
+	// observation. Full and supplementary failures survive until a new freeze.
+	var failed, privateFailed, approved, diagnosed bool
+	afterPrivate := func() string {
+		if len(pending) != 0 {
+			return "recheck"
+		}
+		return "review"
+	}
 	for n := range t.Attempts {
 		a := &t.Attempts[n]
 		expected := stepName(step, round)
@@ -333,10 +377,9 @@ func (t *Timing) measureAttempts(end int64) error {
 			current.Retries++
 		}
 		switch step {
-		case "full", "private", "supplement", "recheck":
+		case "full", "private", "corrected", "supplement", "recheck":
 			current.Verification += a.Elapsed
 			t.Verification += a.Elapsed
-			failed = failed || a.TestFailed
 			switch step {
 			case "full":
 				t.FullAttempts++
@@ -365,7 +408,7 @@ func (t *Timing) measureAttempts(end int64) error {
 		case "plan":
 			step = "code"
 		case "code", "repair":
-			failed = false
+			failed, privateFailed = false, false
 			t.Candidates++
 			t.CandidateFrozen, t.Verdict = a.Ended, nil
 			current.Frozen = *a.Ended
@@ -373,32 +416,65 @@ func (t *Timing) measureAttempts(end int64) error {
 			current = &t.CandidateTimings[round]
 			step = "full"
 		case "full":
+			failed = a.TestFailed
 			step = "private"
-		case "private", "recheck":
-			if step == "private" {
-				pending = required
-			} else {
-				pending = pending[1:]
+		case "private":
+			privateFailed = a.TestFailed
+			pending = required
+			step = afterPrivate()
+			if t.derivedReview && !failed && privateFailed && !diagnosed &&
+				n+1 < len(t.Attempts) && t.Attempts[n+1].Step == stepName("diagnose", round) {
+				step = "diagnose"
+				diagnosed = true
 			}
-			step = "review"
-			if len(pending) > 0 {
-				step = "recheck"
+		case "diagnose", "confirm":
+			switch a.Decision {
+			case "AMEND":
+				if step == "diagnose" {
+					step = "confirm"
+				} else {
+					step = "corrected"
+				}
+			case "KEEP":
+				if step == "diagnose" {
+					step = afterPrivate()
+				} else {
+					step = ""
+				}
+			case "UNRESOLVED":
+				step = ""
+			default:
+				return ErrTimeline
 			}
+		case "corrected":
+			privateFailed = a.TestFailed
+			t.ProbeCorrections++
+			current.ProbeCorrections++
+			step = afterPrivate()
+		case "recheck":
+			failed = failed || a.TestFailed
+			pending = pending[1:]
+			step = afterPrivate()
 		case "supplement":
+			failed = failed || a.TestFailed
 			required = append(required, round+1)
 			step = "reassess"
 		case "review", "reassess":
+			contradiction := t.derivedReview && a.Decision == "PASS" && (failed || privateFailed)
+			if contradiction {
+				a.Decision = "INCONCLUSIVE"
+			}
 			t.Verdict = a.Ended
 			current.Verdict, current.Decision = a.Ended, a.Decision
 			switch a.Decision {
 			case "PASS":
-				approved = !failed
+				approved = !failed && !privateFailed
 				step = ""
 			case "REJECT":
 				step = "repair"
 				round++
 			case "INCONCLUSIVE":
-				if step == "review" {
+				if step == "review" && !contradiction {
 					step = "supplement"
 				} else {
 					step = ""

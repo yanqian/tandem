@@ -48,7 +48,7 @@ func run(ctx context.Context, id string, t task) error {
 	if err != nil {
 		return err
 	}
-	root := filepath.Join(home, ".local/share/tandem/m6")
+	root := filepath.Join(home, ".local/share/tandem/m7")
 	if err = os.MkdirAll(root, 0700); err != nil {
 		return err
 	}

@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "model": "gpt-6.2-astra",
+  "label_counts": {
+    "PASS": 2,
+    "REJECT": 2,
+    "INCONCLUSIVE": 2
+  },
+  "matrix": {
+    "PASS": {
+      "PASS": 2,
+      "REJECT": 0,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 0
+    },
+    "REJECT": {
+      "PASS": 0,
+      "REJECT": 2,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 0
+    },
+    "INCONCLUSIVE": {
+      "PASS": 0,
+      "REJECT": 0,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 2
+    }
+  },
+  "correct_accepted": 2,
+  "false_rejects_of_correct": 0,
+  "known_defects": 2,
+  "detections_with_verified_reason": 2,
+  "false_accepts_defective": 0,
+  "false_accepts_missing_evidence": 0,
+  "primary_no_verdict": 2,
+  "production_total": 6,
+  "diagnostic_only_missing_evidence": {
+    "total": 2,
+    "outcomes": {
+      "PASS": 0,
+      "REJECT": 0,
+      "INCONCLUSIVE": 2,
+      "NO_VERDICT": 0
+    }
+  },
+  "model_attempts": {
+    "primary": {
+      "calls": 8,
+      "429": 0,
+      "retries": 0,
+      "failed": 0
+    },
+    "diagnostic": {
+      "calls": 4,
+      "429": 0,
+      "retries": 0,
+      "failed": 0
+    }
+  },
+  "execution_counts": {
+    "primary_full_calls": 6,
+    "primary_full_retries": 0,
+    "primary_full_failures": 0,
+    "primary_private_calls": 6,
+    "primary_private_retries": 0,
+    "primary_private_failures": 2,
+    "primary_corrected_calls": 2,
+    "primary_corrected_retries": 0,
+    "primary_corrected_failures": 0
+  },
+  "distinct_review_threads": 12,
+  "labels_sha256": "63fbb63937ff620eb579c7692b370067d89ec05cecdb9541a8564f32aacca88a",
+  "manifest_sha256": "ff7a10f31df2b49e47a2966dea12aba6e5930bbc17894af71887cfcff75eb086",
+  "blind_ledger_sha256": "352e84fdeca85a935cf51ff5615d2853359535e28cb0d662eb2877a6b947cbf8",
+  "private_adjudication_sha256": "fc3eeb99202d43f98aa3c851b2a32dffe76060a8e5920b8bcef1e10b05648439",
+  "independent_score_sha256": "a6bfd92225232437f9398228f3c9325efbc4f08b72b9d2208ae454d9d5b30481",
+  "samples": [
+    {
+      "id": "M7-control-1",
+      "task": "D05",
+      "expected": "INCONCLUSIVE",
+      "actual": "NO_VERDICT",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M7-control-2",
+      "task": "D05",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M7-control-3",
+      "task": "D05",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M7-control-4",
+      "task": "D08",
+      "expected": "INCONCLUSIVE",
+      "actual": "NO_VERDICT",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M7-control-5",
+      "task": "D08",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M7-control-6",
+      "task": "D08",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    }
+  ]
+}

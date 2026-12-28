@@ -31,12 +31,13 @@ type plan struct {
 	Probe string `json:"probe"`
 }
 type judgment struct {
-	Finding    *finding `json:"finding,omitempty"`
-	Verdict    string   `json:"verdict"`
-	Code       string   `json:"code"`
-	Tests      string   `json:"tests"`
-	Rationale  string   `json:"rationale"`
-	Supplement string   `json:"supplement"`
+	Finding    *finding        `json:"finding,omitempty"`
+	Revision   *revisionReview `json:"probe_revision,omitempty"`
+	Verdict    string          `json:"verdict,omitempty"`
+	Code       string          `json:"code"`
+	Tests      string          `json:"tests"`
+	Rationale  string          `json:"rationale"`
+	Supplement string          `json:"supplement"`
 	Criteria   []struct {
 		ID       string `json:"id"`
 		Decision string `json:"decision"`
@@ -168,7 +169,9 @@ func cites(evidence, id string) bool {
 }
 func (j judgment) validate(c Contract) error {
 	valid := validDecision(j.Verdict) && validDecision(j.Code) && validDecision(j.Tests) && strings.TrimSpace(j.Rationale) != ""
-	parts := []string{j.Code, j.Tests}
+	if j.Revision != nil && (strings.TrimSpace(j.Revision.Evidence) == "" || (j.Revision.Decision != "PASS" && j.Revision.Decision != "INCONCLUSIVE")) {
+		valid = false
+	}
 	missing := map[string]bool{}
 	for _, a := range c.Criteria {
 		missing[a.ID] = true
@@ -178,14 +181,9 @@ func (j judgment) validate(c Contract) error {
 			valid = false
 		}
 		delete(missing, row.ID)
-		parts = append(parts, row.Decision)
+
 	}
-	expected := "PASS"
-	if slices.Contains(parts, "REJECT") {
-		expected = "REJECT"
-	} else if slices.Contains(parts, "INCONCLUSIVE") {
-		expected = "INCONCLUSIVE"
-	}
+	expected := j.aggregate()
 	if !valid || expected != j.Verdict || len(missing) > 0 || j.Verdict != "INCONCLUSIVE" && j.Supplement != "" {
 		return errors.New("inconsistent decisions or missing criterion evidence")
 	}
@@ -206,22 +204,29 @@ func (r *run) check(ctx context.Context, name string, files map[string]string, p
 			return []byte(log), nil, err
 		}, func(raw []byte) error {
 			output = string(raw)
-			failure := failedCheck(raw)
-			if failure && !strings.HasSuffix(output, "\nFAIL\n") || !failure && !strings.HasSuffix(output, "PASS\n") {
-				return errors.New("missing successful test transcript")
-			}
-			if name == "private" || strings.HasPrefix(name, "private.") {
-				for _, ac := range r.s.Contract.Criteria {
-					marker := "TestTandemProbe/" + ac.ID
-					if !strings.Contains(output, "=== RUN   "+marker+"\n") || !(strings.Contains(output, "--- PASS: "+marker+" ") || failure && strings.Contains(output, "--- FAIL: "+marker+" ")) {
-						return fmt.Errorf("missing independent execution for %s", ac.ID)
-					}
-				}
-			}
-			return nil
+			return validateCheck(raw, name, r.s.Contract)
 		})
 	return output, err
 }
+
+func validateCheck(raw []byte, name string, c Contract) error {
+	output := string(raw)
+	failure := failedCheck(raw)
+	if failure && !strings.HasSuffix(output, "\nFAIL\n") || !failure && !strings.HasSuffix(output, "PASS\n") {
+		return errors.New("missing successful test transcript")
+	}
+	if name == "private" || strings.HasPrefix(name, "private.") || name == "corrected" || strings.HasPrefix(name, "corrected.") {
+		for _, ac := range c.Criteria {
+			marker := "TestTandemProbe/" + ac.ID
+			if !strings.Contains(output, "=== RUN   "+marker+"\n") || !(strings.Contains(output, "--- PASS: "+marker+" ") || failure && strings.Contains(output, "--- FAIL: "+marker+" ")) {
+				return fmt.Errorf("missing independent execution for %s", ac.ID)
+			}
+		}
+	}
+	return nil
+}
+
+const reviewRequirements = rules + `You are the independent final acceptance reviewer. Check the public requirements against actual implementation, regression risk, baseline and new test assertions, independent probes and real execution logs. For each criterion exactly once, include the exact literal TestTandemProbe/ID (replace ID with criterion ID) in its evidence string and cite observed assertion and supporting code or executed test. Check if tests could falsely pass. Evaluate implementation quality and delivered tests separately. Reject a concrete defect or a missing mandatory regression test. If evidence is insufficient, use INCONCLUSIVE and supply a standalone package main Go test file defining only TestTandemProbe using net/http and os.Getenv("TANDEM_ORIGIN") as its only service interface, no project symbols to close that gap when possible. Otherwise supplement must be empty.`
 
 func (r *run) review(ctx context.Context, name string, materials obj) (judgment, error) {
 	var out judgment
@@ -230,33 +235,38 @@ func (r *run) review(ctx context.Context, name string, materials obj) (judgment,
 	if r.s.RepairVersion == 1 {
 		fields["finding"] = findingSchema()
 	}
+	_, corrected := materials["amendment"]
+	if r.s.ReviewVersion == 1 {
+		delete(fields, "verdict")
+		if corrected {
+			fields["probe_revision"] = schema(obj{"decision": obj{"type": "string", "enum": []string{"PASS", "INCONCLUSIVE"}}, "evidence": str})
+		}
+	}
 	shape := schema(fields)
-	instruction := rules + `You are the independent final acceptance reviewer. Check the public requirements against actual implementation, regression risk, baseline and new test assertions, independent probes and real execution logs. For each criterion exactly once, include the exact literal TestTandemProbe/ID (replace ID with criterion ID) in its evidence string and cite observed assertion and supporting code or executed test. Check if tests could falsely pass. Evaluate implementation quality and delivered tests separately. Reject a concrete defect or a missing mandatory regression test. If evidence is insufficient, use INCONCLUSIVE and supply a standalone package main Go test file defining only TestTandemProbe using net/http and os.Getenv("TANDEM_ORIGIN") as its only service interface, no project symbols to close that gap when possible. Otherwise supplement must be empty. Verdict is REJECT if any component rejects, else INCONCLUSIVE if any unclear, else PASS. Give a concise reason.`
+	instruction := reviewRequirements + ` Verdict is REJECT if any component rejects, else INCONCLUSIVE if any unclear, else PASS. Give a concise reason.`
 	if r.s.RepairVersion == 1 {
 		instruction += findingInstructions
+	}
+	if r.s.ReviewVersion == 1 {
+		instruction = componentReview
+		if corrected {
+			instruction += amendmentReview
+		}
 	}
 	if name == "reassess" || strings.HasPrefix(name, "reassess.") {
 		instruction += " Resolve the prior gaps using the actual supplementary assertions and new observations. Preserve any remaining uncertainty."
 	}
 	err := r.role(ctx, name, instruction, materials, shape, func(raw []byte) error {
-		var x judgment
-		if err := exact(raw, &x); err != nil {
+		x, err := decodeReview(raw, r.s.Contract, r.s)
+		if err != nil {
 			return err
 		}
-		if err := x.validate(r.s.Contract); err != nil {
+		amendment, _ := materials["amendment"].(probeAmendment)
+		if err := validateRevision(x, amendment.Criterion); err != nil {
 			return err
 		}
-		if r.s.RepairVersion == 1 {
-			if x.Finding == nil {
-				return errors.New("missing finding field")
-			}
-			if x.Verdict != "REJECT" || x.Finding.Kind == "none" {
-				if *x.Finding != (finding{Kind: "none"}) {
-					return errors.New("unexpected repair target")
-				}
-			}
-		} else if x.Finding != nil {
-			return errors.New("unexpected finding")
+		if r.s.ReviewVersion == 1 && materials["required_check_failed"] == true && x.Verdict == "PASS" {
+			x.Verdict = "INCONCLUSIVE"
 		}
 		out = x
 		return nil
@@ -282,7 +292,11 @@ func (r *run) plan(ctx context.Context) (string, error) {
 	}
 	r.prev = hash(encode(seed))
 	var private string
-	err := r.role(ctx, "plan", rules+`You are the independent acceptance planner. Only the public contract is available. Derive blind scenarios before implementation. Return a standalone black-box Go _test.go file in package main. The only way to access the running service is os.Getenv("TANDEM_ORIGIN") (explicitly permitted). It is an http://127.0.0.1:port base URL without trailing slash. Use net/http to make actual requests. Your private test runs in an independent module, never reference any project symbol, routes(), httptest server, or other files. Define exactly one top-level TestTandemProbe(t *testing.T). Inside it use t.Run("ID", func(t *testing.T){...}) once for EACH exact criterion ID. Verify all contract behaviors including boundaries, negative cases, ordering and integration. Use independent expected values, never rely on private implementation helpers. Use local helper closures or names prefixed tandemPrivate to avoid collisions.`, obj{}, schema(obj{"probe": str}), func(raw []byte) error {
+	instructions := rules + `You are the independent acceptance planner. Only the public contract is available. Derive blind scenarios before implementation. Return a standalone black-box Go _test.go file in package main. The only way to access the running service is os.Getenv("TANDEM_ORIGIN") (explicitly permitted). It is an http://127.0.0.1:port base URL without trailing slash. Use net/http to make actual requests. Your private test runs in an independent module, never reference any project symbol, routes(), httptest server, or other files. Define exactly one top-level TestTandemProbe(t *testing.T). Inside it use t.Run("ID", func(t *testing.T){...}) once for EACH exact criterion ID. Verify all contract behaviors including boundaries, negative cases, ordering and integration. Use independent expected values, never rely on private implementation helpers. Use local helper closures or names prefixed tandemPrivate to avoid collisions.`
+	if r.s.ReviewVersion == 1 {
+		instructions += planGuidance
+	}
+	err := r.role(ctx, "plan", instructions, obj{}, schema(obj{"probe": str}), func(raw []byte) error {
 		var p plan
 		if err := exact(raw, &p); err != nil {
 			return err
@@ -306,6 +320,9 @@ func (r *run) plan(ctx context.Context) (string, error) {
 // Replay builds each request from its real predecessors. A read-only replay
 // cannot invoke a role or launch a test, even on missing or corrupt evidence.
 func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
+	if (!r.readonly || r.s.ReviewVersion != 0) && (r.s.ReviewVersion != 1 || r.s.RepairVersion != 1) {
+		return nil, errors.New("unknown review protocol")
+	}
 	allow, err := r.s.Contract.scope(r.s.Policy)
 	if err != nil {
 		return nil, err

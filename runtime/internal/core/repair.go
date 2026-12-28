@@ -178,12 +178,17 @@ type extraProbe struct {
 }
 
 type assessment struct {
+	amendment  *probeAmendment
 	decision   judgment
 	supplement string
 	failed     bool
 }
 
 func (r *run) assess(ctx context.Context, round int, base, files map[string]string, private string, extras []extraProbe, earlier []obj) (assessment, error) {
+	return r.assessCandidate(ctx, round, base, files, private, extras, earlier, nil)
+}
+
+func (r *run) assessCandidate(ctx context.Context, round int, base, files map[string]string, private string, extras []extraProbe, earlier []obj, prior *probeAmendment) (assessment, error) {
 	var result assessment
 	check := func(name, probe string) (string, error) {
 		log, err := r.check(ctx, name, files, probe)
@@ -197,11 +202,36 @@ func (r *run) assess(ctx context.Context, round int, base, files map[string]stri
 	if err != nil {
 		return result, err
 	}
+	fullFailed := result.failed
+	result.amendment = prior
+	if prior != nil {
+		private = prior.Revised
+	}
 	observed, err := check(stepName("private", round), private)
 	if err != nil {
 		return result, err
 	}
+	if r.s.ReviewVersion == 1 && prior == nil && !r.diagnosed && !fullFailed && result.failed {
+		amendment, err := r.correctProbe(ctx, round, private, observed)
+		if err != nil {
+			return result, err
+		}
+		if amendment != nil {
+			result.amendment = amendment
+			private = amendment.Revised
+			// Only the failed private assertion can be superseded. No other
+			// failure has been observed yet. Every criterion must execute again.
+			result.failed = false
+			observed, err = check(stepName("corrected", round), private)
+			if err != nil {
+				return result, err
+			}
+		}
+	}
 	materials := obj{"baseline": base, "candidate": files, "full": full, "independent_test": private, "independent_result": observed}
+	if result.amendment != nil {
+		materials["amendment"] = *result.amendment
+	}
 	if round > 0 {
 		materials["prior_rejections"] = earlier
 		var retests []obj
@@ -253,10 +283,12 @@ func (r *run) converge(ctx context.Context, base, files map[string]string, first
 	var issues []counterexample
 	var earlier []obj
 	var extras []extraProbe
+	var amendment *probeAmendment
 	seen := map[string]bool{}
 	for round := 0; round <= maxRepairs; round++ {
 		seen[hash(encode(files))] = true
-		a, err := r.assess(ctx, round, base, files, private, extras, earlier)
+		a, err := r.assessCandidate(ctx, round, base, files, private, extras, earlier, amendment)
+		amendment = a.amendment
 		if err != nil {
 			return nil, err
 		}

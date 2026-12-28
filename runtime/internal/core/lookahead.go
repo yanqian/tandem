@@ -81,7 +81,7 @@ func (e *Engine) newRun(c Contract, confirmed int64) (snapshot, error) {
 	if _, err := rand.Read(nonce[:]); err != nil {
 		return snapshot{}, err
 	}
-	return snapshot{Confirmation: confirmation(c.ID, confirmed, e.fingerprint, encode(c)), RepairVersion: 1, Runtime: e.runtimeID,
+	return snapshot{Confirmation: confirmation(c.ID, confirmed, e.fingerprint, encode(c)), RepairVersion: 1, ReviewVersion: 1, Runtime: e.runtimeID,
 		Run: hex.EncodeToString(nonce[:]), PolicyHash: e.fingerprint, Policy: e.policy, Contract: c, Confirmed: confirmed, Upstream: map[string]string{}}, nil
 }
 

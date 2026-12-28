@@ -12,11 +12,12 @@ import (
 )
 
 type run struct {
-	e        *Engine
-	s        snapshot
-	cursor   int
-	prev     string
-	readonly bool
+	e         *Engine
+	s         snapshot
+	cursor    int
+	prev      string
+	readonly  bool
+	diagnosed bool
 }
 type record struct {
 	Previous, Step, Input, Output, Events string
