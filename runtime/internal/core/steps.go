@@ -18,6 +18,7 @@ type run struct {
 	prev      string
 	readonly  bool
 	diagnosed bool
+	importFix *compileEvidence
 }
 type record struct {
 	Previous, Step, Input, Output, Events string

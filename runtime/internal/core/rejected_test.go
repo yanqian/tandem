@@ -40,7 +40,7 @@ func TestRecoveredRejectionIsAtomic(t *testing.T) {
 	if err = restored.Work(ctx, true); !errors.As(err, &rejected) || !checked {
 		t.Fatal(err)
 	}
-	if count(t, restored, "SELECT count(*) FROM attempts") != 5 || count(t, restored, "SELECT count(*) FROM receipts") != 0 {
+	if count(t, restored, "SELECT count(*) FROM attempts") != 6 || count(t, restored, "SELECT count(*) FROM receipts") != 0 {
 		t.Fatal("lost rejection on recovery")
 	}
 }

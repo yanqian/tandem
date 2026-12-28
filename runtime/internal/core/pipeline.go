@@ -31,14 +31,15 @@ type plan struct {
 	Probe string `json:"probe"`
 }
 type judgment struct {
-	Finding    *finding        `json:"finding,omitempty"`
-	Revision   *revisionReview `json:"probe_revision,omitempty"`
-	Verdict    string          `json:"verdict,omitempty"`
-	Code       string          `json:"code"`
-	Tests      string          `json:"tests"`
-	Rationale  string          `json:"rationale"`
-	Supplement string          `json:"supplement"`
-	Criteria   []struct {
+	ImportReview *revisionReview `json:"import_review,omitempty"`
+	Finding      *finding        `json:"finding,omitempty"`
+	Revision     *revisionReview `json:"probe_revision,omitempty"`
+	Verdict      string          `json:"verdict,omitempty"`
+	Code         string          `json:"code"`
+	Tests        string          `json:"tests"`
+	Rationale    string          `json:"rationale"`
+	Supplement   string          `json:"supplement"`
+	Criteria     []struct {
 		ID       string `json:"id"`
 		Decision string `json:"decision"`
 		Evidence string `json:"evidence"`
@@ -242,6 +243,9 @@ func (r *run) review(ctx context.Context, name string, materials obj) (judgment,
 			fields["probe_revision"] = schema(obj{"decision": obj{"type": "string", "enum": []string{"PASS", "INCONCLUSIVE"}}, "evidence": str})
 		}
 	}
+	if r.importFix != nil {
+		fields["import_review"] = schema(obj{"decision": obj{"type": "string", "enum": []string{"PASS", "INCONCLUSIVE"}}, "evidence": str})
+	}
 	shape := schema(fields)
 	instruction := reviewRequirements + ` Verdict is REJECT if any component rejects, else INCONCLUSIVE if any unclear, else PASS. Give a concise reason.`
 	if r.s.RepairVersion == 1 {
@@ -253,6 +257,10 @@ func (r *run) review(ctx context.Context, name string, materials obj) (judgment,
 			instruction += amendmentReview
 		}
 	}
+	if r.importFix != nil {
+		materials["probe_import_repair"] = *r.importFix
+		instruction += " Verify the pre-coding import-only repair against the original probe and compiler output. Check every contract criterion and assertion on the executed probe. In import_review.evidence cite tandem_probe_test.go literally, explain each import change and why all scenarios and assertions are preserved. Set import_review.decision to PASS only if justified, otherwise INCONCLUSIVE."
+	}
 	if name == "reassess" || strings.HasPrefix(name, "reassess.") {
 		instruction += " Resolve the prior gaps using the actual supplementary assertions and new observations. Preserve any remaining uncertainty."
 	}
@@ -260,6 +268,9 @@ func (r *run) review(ctx context.Context, name string, materials obj) (judgment,
 		x, err := decodeReview(raw, r.s.Contract, r.s)
 		if err != nil {
 			return err
+		}
+		if (x.ImportReview != nil) != (r.importFix != nil) {
+			return errors.New("missing or unexpected import review")
 		}
 		amendment, _ := materials["amendment"].(probeAmendment)
 		if err := validateRevision(x, amendment.Criterion); err != nil {
@@ -301,15 +312,9 @@ func (r *run) plan(ctx context.Context) (string, error) {
 		if err := exact(raw, &p); err != nil {
 			return err
 		}
-		src, err := formatProbe(p.Probe)
+		src, err := checkedProbe(p.Probe, r.s.Contract)
 		if err != nil {
 			return err
-		}
-		names := subtests(src)
-		for _, a := range r.s.Contract.Criteria {
-			if !names[a.ID] {
-				return errors.New("missing literal criterion subtest")
-			}
 		}
 		private = src
 		return nil
@@ -320,7 +325,10 @@ func (r *run) plan(ctx context.Context) (string, error) {
 // Replay builds each request from its real predecessors. A read-only replay
 // cannot invoke a role or launch a test, even on missing or corrupt evidence.
 func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
-	if (!r.readonly || r.s.ReviewVersion != 0) && (r.s.ReviewVersion != 1 || r.s.RepairVersion != 1) {
+	if (r.s.PreflightVersion != 0 || !r.readonly) && r.s.PreflightVersion != 1 {
+		return nil, errors.New("private compilation protocol missing or unsupported")
+	}
+	if (r.s.PreflightVersion == 1 || r.s.ReviewVersion != 0) && (r.s.ReviewVersion != 1 || r.s.RepairVersion != 1) {
 		return nil, errors.New("unknown review protocol")
 	}
 	allow, err := r.s.Contract.scope(r.s.Policy)
@@ -333,6 +341,12 @@ func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
 	}
 	if r.s.Early {
 		r.prev = hash(encode(struct{ Snapshot, Plan string }{hash(encode(r.s)), r.prev}))
+	}
+	if r.s.PreflightVersion == 1 {
+		private, err = r.preflight(ctx, private)
+		if err != nil {
+			return nil, err
+		}
 	}
 	base, err := r.e.repo.Files(ctx, r.s.Base)
 	if err != nil {

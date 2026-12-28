@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "phase": "historical_replay",
+  "production_sha256": "fe88bdb267d27eddcbc869688166b69befed2e818a886a41047ed020eb856a67",
+  "readonly": true,
+  "unchanged": true,
+  "overlay_sha256": "fc877a83df81db227217add84ee6f8e988fc8c384d5e2bc10178a7c85d9fc7f6",
+  "delivered_projects": 17,
+  "verified_receipts": 21,
+  "m8_verified_receipts": 9,
+  "incomplete_m3_rejected": 1,
+  "blocked_m8_reconstructed": 1,
+  "old_m8_step_boundary": "private",
+  "old_m8_state": "blocked",
+  "old_m8_receipts": 0,
+  "model_calls": 0,
+  "issued_receipts": 0
+}

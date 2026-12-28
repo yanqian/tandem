@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "model": "gpt-6.2-astra",
+  "source": "56c0c477b6dc390f18ea492c4527767efe398113",
+  "build": "M8 HEAD plus uncommitted M9 runtime",
+  "tree": "917e7090ff31d8cbbaad9974e489db3a98e0f3fb",
+  "binary_sha256": "703353804219db32f5781213d726ab826b7503d3d0b5341385bfbbb758a1d69c",
+  "comparison_sha256": "2cd1f8a6866fa3cf276c2891b6f65a129c0f602abf351e19b51f08c15086d99f",
+  "scorer_sha256": "47ccd698eb7691cbef9942207f810b73af5e181e8f3c0a895ea8d35368e28cb4",
+  "previous_freeze_sha256": "84dc2e770b75a86832dd65fcbb7c962b5d73d75a221a47c793960de6f06fc86e",
+  "preflight_version": 1,
+  "minimum_distinct_sessions": 3,
+  "strict_deadline_ms": 300000,
+  "tasks": [
+    {
+      "id": "D15",
+      "contract_sha256": "04e7de9913e60f57cc56fb9830cf7dcb22908c07ab90b30ca33e27fa1810f4aa",
+      "suite_sha256": "f92256bd9933fe704c8a629c75797d92010d184adf0ed5812488f9c1b907d48a",
+      "checks": 378,
+      "parallel": 28
+    }
+  ],
+  "freeze_sha256": "76d3ebc2fbee9e7010aeeb7067819d71e060361f2641b06a5ba7e6205b607054"
+}

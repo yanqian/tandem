@@ -58,7 +58,7 @@ func TestCancelAndResumeOnlyReview(t *testing.T) {
 	must(t, fresh.Verify(ctx))
 	after, err := fresh.Status()
 	must(t, err)
-	if strings.Join(next.calls, ",") != "review" || before[0].Run != after[0].Run || before[0].Confirmed != after[0].Confirmed || after[0].State != "delivered" || after[0].Attempts != 6 {
+	if strings.Join(next.calls, ",") != "review" || before[0].Run != after[0].Run || before[0].Confirmed != after[0].Confirmed || after[0].State != "delivered" || after[0].Attempts != 7 {
 		t.Fatal(after, next.calls)
 	}
 }

@@ -64,10 +64,10 @@ func TestContinuousDeliveryControl(t *testing.T) {
 		if i == 0 {
 			start = x.Confirmed
 		}
-		if x.State != "delivered" || *x.Claimed < prior || x.ModelAttempts != 3 || x.FullAttempts != 1 || x.Candidates != 1 || len(x.Attempts) != 5 {
+		if x.State != "delivered" || *x.Claimed < prior || x.ModelAttempts != 3 || x.FullAttempts != 1 || x.Candidates != 1 || len(x.Attempts) != 6 {
 			t.Fatal(x)
 		}
-		for n, name := range []string{"plan", "code", "full", "private", "review"} {
+		for n, name := range []string{"plan", "preflight", "code", "full", "private", "review"} {
 			a := x.Attempts[n]
 			if a.Step != name || a.Outcome != "ok" || a.Started < x.Confirmed || (n > 0 && a.Started < *x.Claimed) {
 				t.Fatal(a)

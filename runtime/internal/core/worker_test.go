@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"tandem.local/runtime/internal/gocheck"
 )
 
 // These doubles check the engine's transitions. No subscription or model
@@ -25,6 +27,13 @@ type scripted struct {
 }
 
 func (*scripted) Check(context.Context) error { return nil }
+
+func (f *scripted) CompileProbe(context.Context, string) (string, error) {
+	if f.mode == "forbid" {
+		panic("unexpected compilation during evidence replay")
+	}
+	return gocheck.ProbeCompileCommand, nil
+}
 
 const exampleProbe = `package main
 import "testing"
@@ -208,7 +217,7 @@ func TestQueueWhileRunning(t *testing.T) {
 		t.Fatalf("%+v %v", after, f.calls)
 	}
 	for i, row := range after {
-		if row.State != "delivered" || row.Confirmed != before[i].Confirmed || row.Delivered < row.Confirmed || row.Attempts != 5 {
+		if row.State != "delivered" || row.Confirmed != before[i].Confirmed || row.Delivered < row.Confirmed || row.Attempts != 6 {
 			t.Fatal(row)
 		}
 		if i > 0 && git(t, e.repo.Dir, "rev-parse", row.Revision+"^") != after[i-1].Revision {
@@ -271,7 +280,7 @@ func TestProcessDeathAfterGit(t *testing.T) {
 	must(t, e.Work(ctx, true))
 	must(t, e.Work(ctx, true))
 	must(t, e.Verify(ctx))
-	if count(t, e, "SELECT count(*) FROM receipts") != 1 || count(t, e, "SELECT count(*) FROM attempts") != 5 || git(t, e.repo.Dir, "rev-list", "--count", head+".."+ref) != "1" || git(t, e.repo.Dir, "rev-parse", "HEAD") != head {
+	if count(t, e, "SELECT count(*) FROM receipts") != 1 || count(t, e, "SELECT count(*) FROM attempts") != 6 || git(t, e.repo.Dir, "rev-list", "--count", head+".."+ref) != "1" || git(t, e.repo.Dir, "rev-parse", "HEAD") != head {
 		t.Fatal("duplicate work or delivery")
 	}
 	_, err = e.db.Exec("UPDATE receipts SET seal='altered'")
@@ -298,7 +307,7 @@ func TestOutcomes(t *testing.T) {
 				}
 			case "timeout", "badJSON":
 				must(t, err)
-				if state[0].Attempts != 6 || state[0].State != "delivered" || count(t, e, "SELECT count(*) FROM attempts WHERE outcome='failed'") != 1 {
+				if state[0].Attempts != 7 || state[0].State != "delivered" || count(t, e, "SELECT count(*) FROM attempts WHERE outcome='failed'") != 1 {
 					t.Fatal(state)
 				}
 			default:

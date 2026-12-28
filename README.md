@@ -6,6 +6,12 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Milestone 9 — Compile private tests before coding
+
+Tandem now compiles the independent suite in isolation before coding starts. The original D15 replay removed one unused import, preserved the test body byte for byte and passed independent review. The original run remains blocked. A fresh D15 run needed no correction, delivered in **117.454 seconds** and passed **378/378** external checks. This single repeat leaves the M8 percentiles unchanged.
+
+[Preflight and review rules](docs/M9.md) · [Replay and trial results](docs/M9-report.md)
+
 ## Milestone 8 — Five-minute delivery on ten fresh Normal tasks
 
 After a launcher fix, **9 of 10** isolated Go HTTP tasks reached a correct local delivery in under five minutes. The empirical P50 was **114.678 seconds** and P90 was **130.428 seconds**. One private test failed to compile and blocked delivery. The nine delivered commits passed 3,754 external checks. Two earlier confirmations in the interrupted environment are reported separately. This sample does not establish a general production P90.

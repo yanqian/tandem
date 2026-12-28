@@ -117,7 +117,7 @@ func TestTimingDecisionLabelsOnly(t *testing.T) {
 	must(t, e.Work(ctx, true))
 	got, err := ReadTiming(ctx, e.repo.Dir, e.state, "One")
 	must(t, err)
-	if got.Attempts[4].Decision != "INCONCLUSIVE" || got.Attempts[6].Decision != "PASS" ||
+	if got.Attempts[5].Decision != "INCONCLUSIVE" || got.Attempts[7].Decision != "PASS" ||
 		strings.Contains(string(encode(got)), "private-witness") || strings.Contains(string(encode(got)), "actual full") {
 		t.Fatal("timing should expose decision labels only")
 	}

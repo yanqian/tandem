@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"os/exec"
 	"runtime"
 	"strings"
 	"testing"
@@ -66,6 +67,54 @@ func TestDetailed(t *testing.T){ t.Log(strings.Repeat("events",16384)); t.Log("l
 	}
 }
 
+// Share TestHTTP's real Go build cache and candidate. Compiling a private
+// suite must neither run it nor resolve symbols from that candidate.
+func checkProbeCompilation(t *testing.T, r Runner) {
+	ctx := context.Background()
+	source := func(extra, body string) string {
+		return "package main\nimport (\n\t\"testing\"\n" + extra +
+			")\nfunc TestTandemProbe(t *testing.T){\n\tt.Run(\"A\",func(t *testing.T){\n\t\t" +
+			body + "\n\t})\n}\n"
+	}
+	const command = "$ go test -c -vet=off -o check.test .\n"
+	const header = "# tandem.local/probe [tandem.local/probe.test]\n"
+	const unused = "./tandem_probe_test.go:4:2: \"strings\" imported and not used\n"
+	const extra = "\t\"strings\"\n"
+	valid := source("", "t.Fatal(\"should not execute\")")
+	if log, err := r.CompileProbe(ctx, valid); err != nil || log != command || ProbeCompileCommand != command {
+		t.Fatalf("compile-only: %v\n%s", err, log)
+	}
+	for _, tc := range []struct{ probe, diagnostics string }{
+		{source(extra, ""), unused},
+		{source("", "_ = strings.TrimSpace(\"x\")"), "./tandem_probe_test.go:7:7: undefined: strings\n"},
+		{source(extra, "_ = http.MethodPost"), unused + "./tandem_probe_test.go:8:7: undefined: http\n"},
+		{source("", "main()"), "./tandem_probe_test.go:7:3: undefined: main\n"},
+	} {
+		log, err := r.CompileProbe(ctx, tc.probe)
+		var exit *exec.ExitError
+		if !errors.Is(err, ErrProbeCompile) || !errors.As(err, &exit) || exit.ExitCode() != 1 || log != command+header+tc.diagnostics {
+			t.Fatalf("expected %q, got %v\n%s", tc.diagnostics, err, log)
+		}
+	}
+	for _, invalid := range []string{
+		"", "package main", valid + "\nfunc TestMain(){}", "//go:build ignore\n" + valid,
+		source("\t\"os/exec\"\n", "_ = exec.Command"), valid + strings.Repeat(" ", 128<<10),
+	} {
+		if log, err := r.CompileProbe(ctx, invalid); err == nil || errors.Is(err, ErrProbeCompile) || log != "" {
+			t.Fatalf("inspection failed to stop compiler: %v\n%s", err, log)
+		}
+	}
+	canceled, cancel := context.WithCancel(ctx)
+	cancel()
+	if _, err := r.CompileProbe(canceled, valid); !errors.Is(err, context.Canceled) || errors.Is(err, ErrProbeCompile) {
+		t.Fatalf("canceled: %v", err)
+	}
+	t.Setenv("PATH", t.TempDir())
+	if _, err := r.CompileProbe(ctx, valid); !errors.Is(err, exec.ErrNotFound) || errors.Is(err, ErrProbeCompile) {
+		t.Fatalf("missing tool: %v", err)
+	}
+}
+
 func TestHTTP(t *testing.T) {
 	if runtime.GOOS != "darwin" {
 		t.Skip("requires macOS")
@@ -98,6 +147,7 @@ func TestValue(t *testing.T){t.Fatal("not part of probe")}`}
 			t.Fatal(err)
 		}
 	}
+	t.Run("CompileProbe", func(t *testing.T) { checkProbeCompilation(t, r) })
 	probe := `package main
 import ("testing";"net/http";"os";"errors";"net")
 func TestTandemProbe(t *testing.T){t.Run("A1",func(t *testing.T){

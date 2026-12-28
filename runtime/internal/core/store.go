@@ -61,6 +61,7 @@ type subscription interface {
 	Call(context.Context, []byte, []byte) ([]byte, []byte, error)
 }
 type checks interface {
+	CompileProbe(context.Context, string) (string, error)
 	Check(context.Context) error
 	Run(context.Context, map[string]string, string) (string, error)
 }
@@ -239,6 +240,7 @@ func (e *Engine) Status() ([]Status, error) {
 type snapshot struct {
 	Early                            bool   `json:"early,omitempty"`
 	Confirmation                     string `json:"confirmation,omitempty"`
+	PreflightVersion                 int    `json:"preflight_version,omitempty"`
 	ReviewVersion                    int    `json:"review_version,omitempty"`
 	RepairVersion                    int    `json:"repair_version,omitempty"`
 	Runtime                          string `json:"runtime,omitempty"`
@@ -271,7 +273,7 @@ func (e *Engine) active() (snapshot, error) {
 	if err != nil {
 		return s, err
 	}
-	if json.Unmarshal(raw, &s) != nil || !bytes.Equal(raw, encode(s)) || s.RepairVersion != 1 || s.ReviewVersion != 1 || s.Runtime != e.runtimeID || s.Run != run || s.Contract.ID != id || string(encode(s.Contract)) != string(contract) || s.PolicyHash != policy || s.Confirmed != t || string(encode(e.policy)) != string(encode(s.Policy)) || policy != e.fingerprint {
+	if json.Unmarshal(raw, &s) != nil || !bytes.Equal(raw, encode(s)) || s.RepairVersion != 1 || s.ReviewVersion != 1 || s.PreflightVersion != 1 || s.Runtime != e.runtimeID || s.Run != run || s.Contract.ID != id || string(encode(s.Contract)) != string(contract) || s.PolicyHash != policy || s.Confirmed != t || string(encode(e.policy)) != string(encode(s.Policy)) || policy != e.fingerprint {
 		return s, errors.New("active run no longer matches approved policy or contract")
 	}
 	if s.Confirmation != confirmation(id, t, policy, contract) || verifyConfirmation(e.db, id, t, policy, contract) != nil {
@@ -350,7 +352,7 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 			if len(contract.Depends) != 0 || !runIDPattern.MatchString(*pending) {
 				return s, errors.New("invalid planning reservation")
 			}
-			s = snapshot{Early: true, Confirmation: confirmation(id, confirmed, policy, raw), RepairVersion: 1, ReviewVersion: 1, Runtime: e.runtimeID, Run: *pending, PolicyHash: policy, Policy: e.policy, Contract: contract, Confirmed: confirmed, Upstream: upstream}
+			s = snapshot{Early: true, Confirmation: confirmation(id, confirmed, policy, raw), RepairVersion: 1, ReviewVersion: 1, PreflightVersion: 1, Runtime: e.runtimeID, Run: *pending, PolicyHash: policy, Policy: e.policy, Contract: contract, Confirmed: confirmed, Upstream: upstream}
 			if !bytes.Equal(reserved, encode(s)) {
 				return s, errors.New("changed planning reservation")
 			}

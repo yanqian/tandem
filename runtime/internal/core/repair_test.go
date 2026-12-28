@@ -157,7 +157,7 @@ func TestRepairWithSupplementAndRetry(t *testing.T) {
 	report, err := ReadTiming(ctx, e.repo.Dir, e.state, "One")
 	must(t, err)
 	if report.Candidates != 2 || report.FullAttempts != 2 || report.Supplements != 1 || report.Rechecks != 1 ||
-		report.CandidateTimings[0].Decision != "REJECT" || report.CandidateTimings[1].Decision != "PASS" || report.CandidateTimings[1].Retries != 1 || !report.Attempts[5].TestFailed {
+		report.CandidateTimings[0].Decision != "REJECT" || report.CandidateTimings[1].Decision != "PASS" || report.CandidateTimings[1].Retries != 1 || !report.Attempts[6].TestFailed {
 		t.Fatalf("%+v", report)
 	}
 	if bytes.Contains(encode(report), []byte("hidden-")) || bytes.Contains(encode(report), []byte("private-check")) {
@@ -184,7 +184,7 @@ func TestRepairBudget(t *testing.T) {
 			err := e.Work(ctx, true)
 			status, sErr := e.Status()
 			must(t, sErr)
-			if len(f.requests) != 9 || len(f.probes) != 8 || f.requests[7] != "repair.3" || f.requests[8] != "review.3" || status[0].Attempts != 17 {
+			if len(f.requests) != 9 || len(f.probes) != 8 || f.requests[7] != "repair.3" || f.requests[8] != "review.3" || status[0].Attempts != 18 {
 				t.Fatal(status, f.requests, f.probes)
 			}
 			if through == 2 {

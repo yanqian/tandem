@@ -3,6 +3,7 @@ package core
 import (
 	"errors"
 	"strings"
+	"unicode"
 )
 
 const planGuidance = ` Before answering, check every input and expected result against the public contract. For HTTP, distinguish form encoding from malformed input: escape literal spaces and reserved characters in valid query parameters, and send deliberately malformed queries only when that is the behavior under test. Compute the exact expected payload, including ordering, from the contract data. For independent examples prefer one direct assertion helper call per line inside t.Run, with t.Helper() in helpers, a literal query string, and explicit expected values. Keep every required case.`
@@ -26,6 +27,9 @@ func (j judgment) aggregate() string {
 	if j.Revision != nil {
 		parts = append(parts, j.Revision.Decision)
 	}
+	if j.ImportReview != nil {
+		parts = append(parts, j.ImportReview.Decision)
+	}
 	result := "PASS"
 	for _, d := range parts {
 		switch d {
@@ -43,6 +47,12 @@ func decodeReview(raw []byte, c Contract, s snapshot) (judgment, error) {
 	var x judgment
 	if err := exact(raw, &x); err != nil {
 		return judgment{}, err
+	}
+	if v := x.ImportReview; v != nil {
+		const file = "tandem_probe_test.go"
+		if s.PreflightVersion != 1 || s.ReviewVersion != 1 || (v.Decision != "PASS" && v.Decision != "INCONCLUSIVE") || !strings.Contains(v.Evidence, file) || strings.IndexFunc(strings.ReplaceAll(v.Evidence, file, ""), unicode.IsLetter) < 0 {
+			return judgment{}, errors.New("invalid import review")
+		}
 	}
 	switch s.ReviewVersion {
 	case 0:

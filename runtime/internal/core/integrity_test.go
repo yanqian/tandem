@@ -24,7 +24,7 @@ func TestNoRepeatOnLostEvidence(t *testing.T) {
 	_, err = e.db.Exec("DELETE FROM results WHERE step='review'")
 	must(t, err)
 	f.mode = "forbid"
-	if e.Work(ctx, true) == nil || count(t, e, "SELECT count(*) FROM attempts") != 5 || count(t, e, "SELECT count(*) FROM receipts") != 0 {
+	if e.Work(ctx, true) == nil || count(t, e, "SELECT count(*) FROM attempts") != 6 || count(t, e, "SELECT count(*) FROM receipts") != 0 {
 		t.Fatal("replayed missing review")
 	}
 }

@@ -14,6 +14,63 @@ import (
 	"time"
 )
 
+const (
+	probeCompileArgs = "test -c -vet=off -o check.test ."
+	// ProbeCompileCommand is the entire transcript of a clean preflight.
+	ProbeCompileCommand = "$ go " + probeCompileArgs + "\n"
+)
+
+// ErrProbeCompile marks a failed go test -c invocation. Callers must still
+// check the diagnostics before treating the error as a correctable import.
+var ErrProbeCompile = errors.New("probe compilation failed")
+
+// stageProbe is the only source of the private module for preflight and
+// execution. Neither the project nor its implementation is part of it.
+func stageProbe(private, probe string) (map[string]bool, error) {
+	tests := map[string]bool{}
+	if len(probe) > 128<<10 {
+		return nil, errors.New("oversized probe")
+	}
+	if err := inspect(probeFile, probe, tests); err != nil {
+		return nil, err
+	}
+	if !tests[probeName] {
+		return nil, errors.New("expected exactly TestTandemProbe")
+	}
+	for name, data := range map[string]string{"go.mod": "module tandem.local/probe\n\ngo 1.23\n", probeFile: probe} {
+		if err := os.WriteFile(filepath.Join(private, name), []byte(data), 0600); err != nil {
+			return nil, err
+		}
+	}
+	return tests, nil
+}
+
+func (r Runner) buildProbe(ctx context.Context, log *output, private string) error {
+	return r.compile(ctx, log, private, strings.Fields(probeCompileArgs)...)
+}
+
+// CompileProbe validates and compiles a standalone private suite. No service
+// or probe executable is started, and the binary is discarded with the module.
+func (r Runner) CompileProbe(ctx context.Context, probe string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	defer cancel()
+	private, err := os.MkdirTemp("/private/tmp", "tandem-go-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(private)
+	if _, err := stageProbe(private, probe); err != nil {
+		return "", err
+	}
+	var log output
+	err = r.buildProbe(ctx, &log, private)
+	var exit *exec.ExitError
+	if errors.As(err, &exit) && exit.ExitCode() == 1 {
+		err = fmt.Errorf("%w: %w", ErrProbeCompile, err)
+	}
+	return log.data.String(), err
+}
+
 // RunHTTP never links private code with the candidate. Only the selected
 // service port is reachable from the private test process.
 func (r Runner) RunHTTP(ctx context.Context, files map[string]string, probe string) (string, error) {
@@ -22,15 +79,14 @@ func (r Runner) RunHTTP(ctx context.Context, files map[string]string, probe stri
 	}
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
-	tests := map[string]bool{}
-	if len(probe) > 128<<10 {
-		return "", errors.New("oversized probe")
-	}
-	if err := inspect(probeFile, probe, tests); err != nil {
+	private, err := os.MkdirTemp("/private/tmp", "tandem-go-")
+	if err != nil {
 		return "", err
 	}
-	if !tests[probeName] {
-		return "", errors.New("expected exactly TestTandemProbe")
+	defer os.RemoveAll(private)
+	tests, err := stageProbe(private, probe)
+	if err != nil {
+		return "", err
 	}
 	service, err := os.MkdirTemp("/private/tmp", "tandem-go-")
 	if err != nil {
@@ -40,21 +96,11 @@ func (r Runner) RunHTTP(ctx context.Context, files map[string]string, probe stri
 	if _, err := r.stage(service, files); err != nil {
 		return "", err
 	}
-	private, err := os.MkdirTemp("/private/tmp", "tandem-go-")
-	if err != nil {
-		return "", err
-	}
-	defer os.RemoveAll(private)
-	for name, data := range map[string]string{"go.mod": "module tandem.local/probe\n\ngo 1.23\n", probeFile: probe} {
-		if err := os.WriteFile(filepath.Join(private, name), []byte(data), 0600); err != nil {
-			return "", err
-		}
-	}
 	var log output
 	if err := r.compile(ctx, &log, service, "build", "-o", "service", "."); err != nil {
 		return log.data.String(), err
 	}
-	if err := r.compile(ctx, &log, private, "test", "-c", "-vet=off", "-o", "check.test", "."); err != nil {
+	if err := r.buildProbe(ctx, &log, private); err != nil {
 		return log.data.String(), err
 	}
 	server, err := r.sandbox(ctx, listenOnly, filepath.Join(service, "service"))

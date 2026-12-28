@@ -16,7 +16,9 @@ import (
 // Timing describes a journal snapshot. Neither Git validity nor independent
 // correctness follows from recorded timestamps or a receipt row.
 type Timing struct {
-	derivedReview    bool
+	derivedReview     bool
+	preflightRequired bool
+
 	ID               string            `json:"id"`
 	State            string            `json:"state"`
 	Run              *string           `json:"run"`
@@ -46,6 +48,11 @@ type Timing struct {
 	Attempts         []AttemptTime     `json:"attempts"`
 	Resumptions      []Interval        `json:"resumptions"`
 	Resumption       int64             `json:"resumption_ms"`
+
+	// ProbePreflight is included in Verification. Import repairs are
+	// counted only after a successful recompile, before any candidate.
+	ProbePreflight     int64 `json:"probe_preflight_ms"`
+	ProbeImportRepairs int   `json:"probe_import_repairs"`
 }
 
 // CandidateTiming counts only frozen candidates. A retry of the same model
@@ -102,10 +109,13 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 		t.PolicyChanged = policy != fingerprint
 		var s snapshot
 		if t.Run != nil || raw != nil {
-			if json.Unmarshal(raw, &s) != nil || s.ReviewVersion != 0 && (s.ReviewVersion != 1 || s.RepairVersion != 1) {
+			if json.Unmarshal(raw, &s) != nil ||
+				s.ReviewVersion != 0 && (s.ReviewVersion != 1 || s.RepairVersion != 1) ||
+				s.PreflightVersion != 0 && (s.PreflightVersion != 1 || s.ReviewVersion != 1) {
 				return nil, ErrTimeline
 			}
 			t.Early, t.derivedReview = s.Early, s.ReviewVersion == 1
+			t.preflightRequired = s.PreflightVersion == 1
 		}
 		if t.Run != nil {
 			if err = t.readIntervals(ctx, tx, s); err != nil {
@@ -175,11 +185,22 @@ func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx, s snapshot) erro
 		if err = rows.Scan(&a.Step, &a.Number, &a.Started, &a.Ended, &a.Outcome, &raw); err != nil {
 			return err
 		}
-		// Carry only fixed decision labels and the check failure bit across the
-		// reporting boundary, never transcripts or model explanations.
+		// Carry only fixed labels, counters and the check failure bit across
+		// the reporting boundary, never source or model explanations.
 		if a.Outcome == "ok" {
 			kind, _, _ := strings.Cut(a.Step, ".")
 			switch kind {
+			case "preflight":
+				if !t.preflightRequired || len(raw) == 0 {
+					return ErrTimeline
+				}
+				v, err := decodePreflight(raw, s.Contract)
+				if err != nil {
+					return ErrTimeline
+				}
+				if v.Revised != "" {
+					t.ProbeImportRepairs++
+				}
 			case "full", "private", "corrected", "supplement", "recheck":
 				if len(raw) == 0 || t.derivedReview && validateCheck(raw, a.Step, s.Contract) != nil {
 					return ErrTimeline
@@ -203,7 +224,7 @@ func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx, s snapshot) erro
 			case "review", "reassess":
 				if t.derivedReview {
 					v, err := decodeReview(raw, s.Contract, s)
-					if err != nil || (v.Revision != nil) != amended || amended && validateRevision(v, criterion) != nil {
+					if err != nil || (v.ImportReview != nil) != (t.ProbeImportRepairs > 0) || (v.Revision != nil) != amended || amended && validateRevision(v, criterion) != nil {
 						return ErrTimeline
 					}
 					a.Decision = v.Verdict
@@ -377,6 +398,14 @@ func (t *Timing) measureAttempts(end int64) error {
 			current.Retries++
 		}
 		switch step {
+		case "preflight":
+			// Only interruptions can resume. The one allowed import repair
+			// and recompile are both part of this attempt.
+			if a.Outcome == "failed" && n != len(t.Attempts)-1 {
+				return ErrTimeline
+			}
+			t.ProbePreflight += a.Elapsed
+			t.Verification += a.Elapsed
 		case "full", "private", "corrected", "supplement", "recheck":
 			current.Verification += a.Elapsed
 			t.Verification += a.Elapsed
@@ -406,6 +435,11 @@ func (t *Timing) measureAttempts(end int64) error {
 		number = 1
 		switch step {
 		case "plan":
+			step = "code"
+			if t.preflightRequired {
+				step = "preflight"
+			}
+		case "preflight":
 			step = "code"
 		case "code", "repair":
 			failed, privateFailed = false, false

@@ -53,7 +53,7 @@ func TestTimingReadOnly(t *testing.T) {
 	}
 	must(t, e.Work(ctx, true))
 	x := read()
-	if x.State != "delivered" || len(x.Attempts) != 7 || x.Verdict == nil || x.Supplements != 1 || x.Benchmark != "unverified" || x.Total != *x.Delivered-x.Confirmed {
+	if x.State != "delivered" || len(x.Attempts) != 8 || x.Attempts[1].Step != "preflight" || x.Verdict == nil || x.Supplements != 1 || x.Benchmark != "unverified" || x.Total != *x.Delivered-x.Confirmed {
 		t.Fatal(x)
 	}
 	must(t, e.Verify(ctx))

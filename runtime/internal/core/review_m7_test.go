@@ -252,7 +252,7 @@ func TestCorrectionRestartReplayAndTampering(t *testing.T) {
 	}
 	times, err := ReadTiming(ctx, e.repo.Dir, e.state, "One")
 	must(t, err)
-	if times.ProbeCorrections != 1 || times.FullAttempts != 1 || times.Candidates != 1 || !times.Attempts[3].TestFailed || times.CandidateTimings[0].Decision != "PASS" || bytes.Contains(encode(times), []byte("secret-")) {
+	if times.ProbeCorrections != 1 || times.FullAttempts != 1 || times.Candidates != 1 || !times.Attempts[4].TestFailed || times.CandidateTimings[0].Decision != "PASS" || bytes.Contains(encode(times), []byte("secret-")) {
 		t.Fatal(times)
 	}
 	for _, step := range []string{"private", "diagnose", "confirm", "corrected", "review"} {
