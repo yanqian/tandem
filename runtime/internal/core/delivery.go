@@ -246,7 +246,7 @@ func (e *Engine) deliver(ctx context.Context, s snapshot, b binding) error {
 	}
 	return tx.Commit()
 }
-func (e *Engine) advance(ctx context.Context) (did bool, returned error) {
+func (e *Engine) advance(ctx context.Context, ahead *lookahead) (did bool, returned error) {
 	if err := e.current(); err != nil {
 		return false, err
 	}
@@ -286,6 +286,11 @@ func (e *Engine) advance(ctx context.Context) (did bool, returned error) {
 			}
 		}()
 	}
+	if s.Early && !resumed {
+		if err = e.joinPlan(ctx, ahead, s); err != nil {
+			return true, err
+		}
+	}
 	var body []byte
 	err = e.db.QueryRow("SELECT body FROM intents WHERE run=?", s.Run).Scan(&body)
 	var b binding
@@ -312,6 +317,7 @@ func (e *Engine) advance(ctx context.Context) (did bool, returned error) {
 		if err = e.agent.Check(ctx); err != nil {
 			return true, err
 		}
+		defer ahead.watch(ctx, s.Run)()
 		b, err = e.prepare(ctx, s)
 		if err != nil {
 			var reject rejection
@@ -337,10 +343,17 @@ func (e *Engine) Work(ctx context.Context, once bool) error {
 	}
 	defer lock.Close()
 
+	var ahead *lookahead
+	if !once {
+		child, cancel := context.WithCancelCause(ctx)
+		ctx = child
+		ahead = &lookahead{engine: e, cancel: cancel}
+		defer func() { cancel(nil); ahead.wg.Wait() }()
+	}
 	for {
-		did, err := e.advance(ctx)
+		did, err := e.advance(ctx, ahead)
 		if ctx.Err() != nil {
-			return ctx.Err()
+			return context.Cause(ctx)
 		}
 		if err != nil {
 			var reject rejection
@@ -357,8 +370,8 @@ func (e *Engine) Work(ctx context.Context, once bool) error {
 		}
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(time.Second):
+			return context.Cause(ctx)
+		case <-time.After(queueTick):
 		}
 	}
 }

@@ -6,6 +6,14 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Milestone 5 — Planning during queue time
+
+[Worker behavior (中文)](docs/M5.md) · [Controlled comparisons and subscription trials (中文)](docs/M5-report.md)
+
+A continuous worker can prepare one waiting feature’s private acceptance plan while working on the current feature. Coding and delivery stay serial. The planner sees only the confirmed public contract. `timing ID` reports `queue_overlap_ms` so time spent planning in the queue is counted once. The subscription adapter stops invalid event streams early and pauses new model requests for a minute after a recognized 429 response.
+
+The controlled comparison reduced median batch time by 13%. The first two live batches on `gpt-6-astra` encountered rate limits. On `gpt-6.2-astra`, all three Simple features passed 111 independent checks each, with confirmation-to-delivery times of 71, 67 and 64 seconds. All nine model calls used separate sessions and succeeded. The ordinary-feature P90 remains unmeasured.
+
 ## Milestone 4 — Continuous delivery on one worker
 
 [Queue guide (中文)](docs/M4.md) · [Pilot results (中文)](docs/M4-report.md) · [Independent observations](docs/benchmarks/results/m4-observations.json)

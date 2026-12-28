@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "baseline": "62975fd2adce27c0dfcf610b5e9d2f7d208ba499",
+  "suite_sha256": "5151dbbc50f9b0a3bcbd1c262c7c4ae4ce92d2974a090b75e975ab6f106bfd9d",
+  "jobs": [
+    {
+      "id": "D01",
+      "state": "delivered",
+      "confirmed_ms": 1798439909438,
+      "queue_ms": 221,
+      "elapsed_ms": 95943,
+      "revision": "22b2bfaa81e7b32192c241379e548a32a5e63eaa",
+      "parent": "62975fd2adce27c0dfcf610b5e9d2f7d208ba499",
+      "receipt_verified": true,
+      "verdict": "PASS",
+      "matched": 111,
+      "candidates": 1,
+      "supplements": 0
+    },
+    {
+      "id": "D02",
+      "state": "blocked",
+      "confirmed_ms": 1798439969439,
+      "queue_ms": 36490,
+      "elapsed_ms": null,
+      "revision": "",
+      "parent": "",
+      "receipt_verified": false,
+      "verdict": "INCONCLUSIVE",
+      "matched": 0,
+      "candidates": 1,
+      "supplements": 0
+    },
+    {
+      "id": "D03",
+      "state": "blocked",
+      "confirmed_ms": 1798440029439,
+      "queue_ms": 25535,
+      "elapsed_ms": null,
+      "revision": "",
+      "parent": "",
+      "receipt_verified": false,
+      "verdict": "INCONCLUSIVE",
+      "matched": 0,
+      "candidates": 0,
+      "supplements": 0
+    }
+  ]
+}

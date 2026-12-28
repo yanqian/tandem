@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -63,47 +64,95 @@ func value(d *json.Decoder, depth int) error {
 	return err
 }
 
-// The caller validates the decoded role-specific fields and evidence.
-// Keep warning records in the returned stream, but never accept tool calls,
-// retries, commentary or a final message from another turn.
+var errEvents = errors.New("unexpected Codex events or unbound final answer")
+
+// Both the live prefix check and the final binding use this grammar. A
+// warning can occur anywhere but never counts as a turn or a final answer.
+type eventSequence struct {
+	next  int
+	final string
+}
+
+var expectedEvents = [...]string{"thread.started", "turn.started", "item.completed", "turn.completed"}
+
+func (s *eventSequence) accept(line []byte) bool {
+	var e map[string]any
+	if object(line) != nil || json.Unmarshal(line, &e) != nil {
+		return false
+	}
+	item, _ := e["item"].(map[string]any)
+	if e["type"] == "item.completed" && item["type"] == "error" && item["severity"] == "warning" {
+		return true
+	}
+	if s.next >= len(expectedEvents) || e["type"] != expectedEvents[s.next] {
+		return false
+	}
+	switch s.next {
+	case 0:
+		if id, _ := e["thread_id"].(string); id == "" {
+			return false
+		}
+	case 2:
+		if item["type"] != "agent_message" || item["phase"] != "final_answer" {
+			return false
+		}
+		s.final, _ = item["text"].(string)
+		answer := bytes.TrimSpace([]byte(s.final))
+		if len(answer) > maxAnswer || object(answer) != nil {
+			return false
+		}
+	}
+	s.next++
+	return true
+}
+
+// Stop a doomed exec as soon as a complete JSONL line makes success
+// impossible. Keep the bytes already read as private attempt evidence.
+// A partial line may span arbitrarily many pipe reads up to the same cap.
+type eventWriter struct {
+	*limited
+	sequence eventSequence
+	start    int
+	rejected bool
+}
+
+func (w *eventWriter) Write(p []byte) (int, error) {
+	offset := w.buf.Len()
+	n, err := w.limited.Write(p)
+	if err != nil || w.rejected {
+		return n, err
+	}
+	for i, c := range p {
+		if c != '\n' {
+			continue
+		}
+		end := offset + i
+		if !w.sequence.accept(w.buf.Bytes()[w.start:end]) {
+			w.rejected = true
+			w.cancel()
+			break
+		}
+		w.start = end + 1
+	}
+	return n, nil
+}
+
+// A valid prefix never grants approval. Recheck the complete stream,
+// including a possible unterminated last line, against the separate file.
 func bind(events, answer []byte) error {
 	if len(answer) > maxAnswer || len(events) > maxEvents || object(answer) != nil {
 		return errInvalid
 	}
-	bad := errors.New("unexpected Codex events or unbound final answer")
-	expected := [...]string{"thread.started", "turn.started", "item.completed", "turn.completed"}
-	i := 0
+	var seq eventSequence
 	for len(events) > 0 {
 		var line []byte
 		line, events, _ = bytes.Cut(events, []byte("\n"))
-		var e map[string]any
-		if object(line) != nil || json.Unmarshal(line, &e) != nil {
-			return bad
+		if !seq.accept(line) {
+			return errEvents
 		}
-		item, _ := e["item"].(map[string]any)
-		if e["type"] == "item.completed" && item["type"] == "error" && item["severity"] == "warning" {
-			continue
-		}
-		if i >= len(expected) || e["type"] != expected[i] {
-			return bad
-		}
-		if i == 0 {
-			id, _ := e["thread_id"].(string)
-			if id == "" {
-				return bad
-			}
-		}
-		if i == 2 {
-			msg, _ := item["text"].(string)
-			if item["type"] != "agent_message" || item["phase"] != "final_answer" ||
-				!bytes.Equal(bytes.TrimSpace([]byte(msg)), bytes.TrimSpace(answer)) {
-				return bad
-			}
-		}
-		i++
 	}
-	if i != len(expected) {
-		return bad
+	if seq.next != len(expectedEvents) || !bytes.Equal(bytes.TrimSpace([]byte(seq.final)), bytes.TrimSpace(answer)) {
+		return errEvents
 	}
 	return nil
 }
@@ -139,4 +188,22 @@ func (b *limited) Write(p []byte) (int, error) {
 	}
 	b.left -= len(p)
 	return b.buf.Write(p)
+}
+
+// A scheduling hint only. Both recognized and unknown errors are rejected
+// by the same stream validator. Never classify embedded assistant prose.
+func RateLimited(events []byte) bool {
+	for len(events) > 0 {
+		var line []byte
+		line, events, _ = bytes.Cut(events, []byte("\n"))
+		var event map[string]any
+		if object(line) != nil || json.Unmarshal(line, &event) != nil {
+			return false
+		}
+		if event["type"] == "error" {
+			msg, _ := event["message"].(string)
+			return strings.HasPrefix(msg, "Reconnecting... ") && strings.HasSuffix(msg, "(exceeded retry limit, last status: 429 Too Many Requests)")
+		}
+	}
+	return false
 }

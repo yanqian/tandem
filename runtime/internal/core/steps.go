@@ -67,13 +67,10 @@ func (r *run) task(ctx context.Context, name string, input any, tries int, work 
 		if err = ctx.Err(); err != nil {
 			return err
 		}
-		if err = r.e.current(); err != nil {
-			return err
-		}
 		if err = db.QueryRow("SELECT coalesce(max(number),0)+1 FROM attempts WHERE run=? AND step=?", id, name).Scan(&n); err != nil {
 			return err
 		}
-		if err = startAttempt(ctx, db, id, name, n); err != nil {
+		if err = r.e.startAttempt(ctx, id, name, n, r.s.Early && r.s.Head == ""); err != nil {
 			return err
 		}
 		result, events, err = boundedAction(ctx, work, 240*time.Second, time.Now)
@@ -115,17 +112,6 @@ func (r *run) task(ctx context.Context, name string, input any, tries int, work 
 		return nil
 	}
 	return rejection{fmt.Sprintf("%s failed; see private attempt log", name)}
-}
-
-func startAttempt(ctx context.Context, db *sql.DB, id, name string, n int) error {
-	return mutateAttempts(ctx, db, id, func(tx *sql.Tx) error {
-		now := time.Now().UnixMilli()
-		if err := finishRecovery(tx, id, "ok", now); err != nil {
-			return err
-		}
-		_, err := tx.Exec("INSERT INTO attempts(run,step,number,started,outcome) VALUES (?,?,?,?,'running')", id, name, n, now)
-		return err
-	})
 }
 
 // The adapter rejects malformed JSON and repeated keys. Compare the decoded

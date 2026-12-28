@@ -3,6 +3,7 @@ package codex
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"strings"
@@ -81,5 +82,92 @@ func TestLimits(t *testing.T) {
 		if _, _, err := (Client{}).Call(context.Background(), input.request, input.schema); !errors.Is(err, errInvalid) {
 			t.Fatal("expected rejection before CLI startup")
 		}
+	}
+}
+
+func TestStreamAcceptsSplitRecords(t *testing.T) {
+	// Large Unicode warning, including writes in the middle of a rune.
+	line := strings.Replace(transcript, `"message":"warning"`, `"message":"`+strings.Repeat("警", 24000)+`"`, 1)
+	for _, chunk := range []int{1, 11, 4096, len(line)} {
+		w := &eventWriter{limited: &limited{left: len(line), cancel: func() { t.Fatal("valid prefix rejected") }}}
+		src := []byte(line)
+		for len(src) > 0 {
+			n := min(chunk, len(src))
+			if count, err := w.Write(src[:n]); count != n || err != nil {
+				t.Fatalf("chunk %d: %d %v", chunk, count, err)
+			}
+			src = src[n:]
+		}
+		if w.start != len(line) || w.buf.String() != line || w.sequence.next != 4 || bind(w.buf.Bytes(), []byte(result)) != nil {
+			t.Fatal("stream changed or skipped records")
+		}
+	}
+}
+
+func TestStreamRejectsOnlyCompleteBadLines(t *testing.T) {
+	for _, data := range []string{
+		"{", "", `{"type":"error","message":"Reconnecting"}`,
+		`{"type":"item.completed","item":{"type":"command_execution"}}`,
+		`{"type":"thread.started","thread_id":"again"}`,
+		`{"type":"turn.started","type":"turn.started"}`,
+	} {
+		ctx, cancel := context.WithCancel(context.Background())
+		prefix := strings.Split(transcript, "\n")[0] + "\n" + data
+		w := &eventWriter{limited: &limited{left: len(prefix) + 1, cancel: cancel}}
+		_, _ = w.Write([]byte(prefix))
+		if ctx.Err() != nil || w.rejected {
+			t.Fatal("premature cancellation")
+		}
+		_, _ = w.Write([]byte("\n"))
+		if ctx.Err() == nil || !w.rejected || w.buf.String() != prefix+"\n" || !errors.Is(bind(w.buf.Bytes(), []byte(result)), errEvents) {
+			t.Fatalf("bad record %q was not retained and rejected", data)
+		}
+		cancel()
+	}
+}
+
+func TestEventStreamRespectsByteLimit(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	w := &eventWriter{limited: &limited{left: 3, cancel: cancel}}
+	_, _ = w.Write([]byte("abc"))
+	if _, err := w.Write([]byte("\n")); !errors.Is(err, io.ErrShortWrite) || !w.overflow || w.rejected || ctx.Err() == nil || w.buf.String() != "abc" {
+		t.Fatal("event parsing took precedence over the byte limit")
+	}
+}
+
+func TestFragmentedFinalObject(t *testing.T) {
+	for _, tc := range []struct {
+		text  string
+		valid bool
+	}{
+		{" \t" + result + "\n", true},
+		{" [] ", false},
+		{"{}{}", false},
+		{"{\"a\":{\"x\":1,\"\\u0078\":2}}", false},
+		{"{\"a\":\"" + strings.Repeat("x", maxAnswer) + "\"}", false},
+	} {
+		raw, err := json.Marshal(tc.text)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body := strings.Replace(transcript, "\"{\\\"status\\\":\\\"ok\\\"}\"", string(raw), 1)
+		line, _, found := strings.Cut(body, "\n{\"type\":\"turn.completed\"}")
+		if !found || body == transcript {
+			t.Fatal("bad fixture")
+		}
+		ctx, cancel := context.WithCancel(context.Background())
+		w := &eventWriter{limited: &limited{left: maxEvents, cancel: cancel}}
+		cut := len(line) - 5
+		_, _ = w.Write([]byte(line[:cut]))
+		_, _ = w.Write([]byte(line[cut:]))
+		if ctx.Err() != nil {
+			t.Fatal("cancelled before newline")
+		}
+		_, _ = w.Write([]byte("\n"))
+		if (ctx.Err() == nil) != tc.valid || w.rejected == tc.valid || (bind([]byte(body), []byte(result)) == nil) != tc.valid {
+			t.Fatalf("unexpected final object decision for %d bytes", len(tc.text))
+		}
+		cancel()
 	}
 }

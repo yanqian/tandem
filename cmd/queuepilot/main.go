@@ -47,7 +47,7 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	root := filepath.Join(home, ".local/share/tandem/m4")
+	root := filepath.Join(home, ".local/share/tandem/m5")
 	if err = os.MkdirAll(root, 0700); err != nil {
 		return err
 	}
@@ -119,7 +119,7 @@ func run(ctx context.Context) error {
 		}
 		return out, nil
 	}
-	initArgs := []string{"init", "--model", "gpt-6-astra"}
+	initArgs := []string{"init", "--model", "gpt-6.2-astra"}
 	for _, stem := range []string{"username", "ranking", "quantity"} {
 		initArgs = append(initArgs, "--allow", stem+".go", "--allow", stem+"_test.go")
 	}
@@ -205,6 +205,7 @@ func run(ctx context.Context) error {
 			Active                            *string
 			Total, Delivered, Blocked, Queued int
 			Ready                             []string
+			Jobs                              []struct{ Early bool }
 		}
 		if json.Unmarshal(out, &q) != nil || q.Total != next {
 			return errors.New("unexpected queue snapshot")
@@ -212,6 +213,11 @@ func run(ctx context.Context) error {
 		key := fmt.Sprintf("%d/%d/%d/%d/%v", q.Total, q.Delivered, q.Blocked, q.Queued, q.Ready)
 		if q.Active != nil {
 			key += " " + *q.Active
+		}
+		for _, j := range q.Jobs {
+			if j.Early {
+				key += " early"
+			}
 		}
 		if last != key {
 			if err = record("queue", out); err != nil {

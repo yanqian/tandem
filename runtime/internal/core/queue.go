@@ -29,6 +29,7 @@ type Queue struct {
 type QueueJob struct {
 	ID         string   `json:"id"`
 	State      string   `json:"state"`
+	Early      bool     `json:"early,omitempty"`
 	Priority   int      `json:"priority"`
 	Confirmed  int64    `json:"confirmed_ms"`
 	Claimed    *int64   `json:"claimed_ms"`
@@ -41,7 +42,7 @@ type QueueJob struct {
 
 func ReadQueue(ctx context.Context, project, state string) (*Queue, error) {
 	return readJournal(ctx, project, state, func(tx *sql.Tx, p Policy, fingerprint string) (*Queue, error) {
-		rows, err := tx.QueryContext(ctx, `SELECT j.id,j.state,j.priority,j.confirmed,j.claimed,r.delivered,j.run,j.contract,j.policy
+		rows, err := tx.QueryContext(ctx, `SELECT j.id,j.state,j.priority,j.confirmed,j.claimed,r.delivered,j.run,j.contract,j.policy,j.snapshot
  FROM jobs j LEFT JOIN receipts r USING(run) ORDER BY j.seq`)
 		if err != nil {
 			return nil, err
@@ -54,11 +55,11 @@ func ReadQueue(ctx context.Context, project, state string) (*Queue, error) {
 				q.Observed = time.Now().UnixMilli()
 			}
 			var job QueueJob
-			var raw []byte
+			var raw, snap []byte
 			var contract Contract
 			var run *string
 			var policy string
-			if err = rows.Scan(&job.ID, &job.State, &job.Priority, &job.Confirmed, &job.Claimed, &job.Delivered, &run, &raw, &policy); err != nil {
+			if err = rows.Scan(&job.ID, &job.State, &job.Priority, &job.Confirmed, &job.Claimed, &job.Delivered, &run, &raw, &policy, &snap); err != nil {
 				return nil, err
 			}
 			if json.Unmarshal(raw, &contract) != nil || contract.validate() != nil || job.ID != contract.ID || !bytes.Equal(encode(contract), raw) {
@@ -85,6 +86,15 @@ func ReadQueue(ctx context.Context, project, state string) (*Queue, error) {
 				} else if job.Claimed != nil && *job.Claimed < *dep.Delivered {
 					return nil, ErrTimeline
 				}
+			}
+			if job.State == "queued" && (run != nil || snap != nil) {
+				var planned snapshot
+				if run == nil || !runIDPattern.MatchString(*run) || json.Unmarshal(snap, &planned) != nil || !planned.Early || planned.Run != *run ||
+					planned.Confirmation != confirmation(job.ID, job.Confirmed, policy, raw) || !bytes.Equal(encode(planned.Contract), raw) ||
+					!bytes.Equal(encode(planned.beforeClaim()), snap) || len(contract.Depends) != 0 {
+					return nil, errors.New("invalid planning reservation")
+				}
+				job.Early = true
 			}
 			if err = q.appendJob(job, run); err != nil {
 				return nil, err
@@ -113,7 +123,7 @@ func (q *Queue) appendJob(j QueueJob, run *string) error {
 	}
 	j.Total = end - j.Confirmed
 	if j.State == "queued" {
-		if run != nil || j.Claimed != nil {
+		if (run != nil) != j.Early || j.Claimed != nil {
 			return ErrTimeline
 		}
 		j.Queue = j.Total

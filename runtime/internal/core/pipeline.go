@@ -270,16 +270,19 @@ func proposalSchema() obj {
 	return schema(obj{"files": list(schema(obj{"path": str, "content": str}))})
 }
 
-// Replay builds each request from its real predecessors. A read-only replay
-// cannot invoke a role or launch a test, even on missing or corrupt evidence.
-func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
-	allow, err := r.s.Contract.scope(r.s.Policy)
-	if err != nil {
-		return nil, err
+// The plan is the only task whose inputs are independent of the code base.
+// Its first link is reproducible before claim. Join both seals before coding.
+func (r *run) plan(ctx context.Context) (string, error) {
+	seed := r.s
+	if seed.Early {
+		if len(seed.Contract.Depends) != 0 || len(seed.Upstream) != 0 {
+			return "", errors.New("dependent early plan")
+		}
+		seed = seed.beforeClaim()
 	}
-	r.prev = hash(encode(r.s))
+	r.prev = hash(encode(seed))
 	var private string
-	err = r.role(ctx, "plan", rules+`You are the independent acceptance planner. Only the public contract is available. Derive blind scenarios before implementation. Return a standalone black-box Go _test.go file in package main. The only way to access the running service is os.Getenv("TANDEM_ORIGIN") (explicitly permitted). It is an http://127.0.0.1:port base URL without trailing slash. Use net/http to make actual requests. Your private test runs in an independent module, never reference any project symbol, routes(), httptest server, or other files. Define exactly one top-level TestTandemProbe(t *testing.T). Inside it use t.Run("ID", func(t *testing.T){...}) once for EACH exact criterion ID. Verify all contract behaviors including boundaries, negative cases, ordering and integration. Use independent expected values, never rely on private implementation helpers. Use local helper closures or names prefixed tandemPrivate to avoid collisions.`, obj{}, schema(obj{"probe": str}), func(raw []byte) error {
+	err := r.role(ctx, "plan", rules+`You are the independent acceptance planner. Only the public contract is available. Derive blind scenarios before implementation. Return a standalone black-box Go _test.go file in package main. The only way to access the running service is os.Getenv("TANDEM_ORIGIN") (explicitly permitted). It is an http://127.0.0.1:port base URL without trailing slash. Use net/http to make actual requests. Your private test runs in an independent module, never reference any project symbol, routes(), httptest server, or other files. Define exactly one top-level TestTandemProbe(t *testing.T). Inside it use t.Run("ID", func(t *testing.T){...}) once for EACH exact criterion ID. Verify all contract behaviors including boundaries, negative cases, ordering and integration. Use independent expected values, never rely on private implementation helpers. Use local helper closures or names prefixed tandemPrivate to avoid collisions.`, obj{}, schema(obj{"probe": str}), func(raw []byte) error {
 		var p plan
 		if err := exact(raw, &p); err != nil {
 			return err
@@ -297,8 +300,22 @@ func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
 		private = src
 		return nil
 	})
+	return private, err
+}
+
+// Replay builds each request from its real predecessors. A read-only replay
+// cannot invoke a role or launch a test, even on missing or corrupt evidence.
+func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
+	allow, err := r.s.Contract.scope(r.s.Policy)
 	if err != nil {
 		return nil, err
+	}
+	private, err := r.plan(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if r.s.Early {
+		r.prev = hash(encode(struct{ Snapshot, Plan string }{hash(encode(r.s)), r.prev}))
 	}
 	base, err := r.e.repo.Files(ctx, r.s.Base)
 	if err != nil {

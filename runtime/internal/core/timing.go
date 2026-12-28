@@ -27,6 +27,8 @@ type Timing struct {
 	Verdict          *int64            `json:"verdict_ms"`
 	Delivered        *int64            `json:"delivered_ms"`
 	Observed         int64             `json:"observed_ms"`
+	Early            bool              `json:"early,omitempty"`
+	QueueOverlap     int64             `json:"queue_overlap_ms"`
 	Queue            int64             `json:"queue_ms"`
 	Model            int64             `json:"model_ms"`
 	Verification     int64             `json:"verification_ms"`
@@ -87,8 +89,8 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 	return readJournal(ctx, project, state, func(tx *sql.Tx, _ Policy, fingerprint string) (*Timing, error) {
 		t := &Timing{ID: id, Benchmark: "unverified", Attempts: []AttemptTime{}, CandidateTimings: []CandidateTiming{}, Resumptions: []Interval{}}
 		var policy string
-		err := tx.QueryRowContext(ctx, `SELECT j.state,j.run,j.confirmed,j.claimed,r.delivered,j.policy
- FROM jobs j LEFT JOIN receipts r USING(run) WHERE j.id=?`, id).Scan(&t.State, &t.Run, &t.Confirmed, &t.Claimed, &t.Delivered, &policy)
+		err := tx.QueryRowContext(ctx, `SELECT j.state,j.run,j.confirmed,j.claimed,r.delivered,j.policy, coalesce(json_extract(CAST(j.snapshot AS TEXT),'$.early'),0)
+ FROM jobs j LEFT JOIN receipts r USING(run) WHERE j.id=?`, id).Scan(&t.State, &t.Run, &t.Confirmed, &t.Claimed, &t.Delivered, &policy, &t.Early)
 		if err != nil {
 			return nil, err
 		}
@@ -248,10 +250,13 @@ func (t *Timing) calculate() error {
 	}
 	t.Total = end - t.Confirmed
 	if t.State == "queued" {
-		if t.Run != nil || t.Claimed != nil {
+		if (t.Run != nil) != t.Early || t.Claimed != nil || t.Early && !runIDPattern.MatchString(*t.Run) {
 			return ErrTimeline
 		}
 		t.Queue = t.Total
+		if t.Early {
+			return t.measureAttempts(end)
+		}
 		return nil
 	}
 	if t.Run == nil || !runIDPattern.MatchString(*t.Run) || t.Claimed == nil || *t.Claimed < t.Confirmed || *t.Claimed > end {
@@ -261,7 +266,7 @@ func (t *Timing) calculate() error {
 	if err := t.measureAttempts(end); err != nil {
 		return err
 	}
-	t.Other = t.Total - t.Queue - t.Model - t.Verification
+	t.Other = t.Total - t.Queue - t.Model - t.Verification + t.QueueOverlap
 	if t.Delivered != nil {
 		under := t.Total < 300_000
 		t.Under300s = &under
@@ -286,7 +291,14 @@ func (t *Timing) calculate() error {
 // Walk the journal in insertion order. Only a successful freeze creates a
 // candidate and only an independent rejection permits a new repair round.
 func (t *Timing) measureAttempts(end int64) error {
-	prev := *t.Claimed
+	claim := end
+	if t.Claimed != nil {
+		claim = *t.Claimed
+	}
+	prev := claim
+	if t.Early {
+		prev = t.Confirmed
+	}
 	step, round, number := "plan", 0, 1
 	var required []int // candidate numbers with a supplementary probe
 	var pending []int
@@ -298,13 +310,19 @@ func (t *Timing) measureAttempts(end int64) error {
 		if step == "recheck" {
 			expected = recheckName(round, pending[0])
 		}
+		if step != "plan" && (t.Claimed == nil || a.Started < claim) {
+			return ErrTimeline
+		}
 		if step == "" || round > maxRepairs || a.Step != expected || a.Number != number ||
-			a.Ended == nil && (t.State != "active" || n != len(t.Attempts)-1) {
+			a.Ended == nil && ((t.State != "active" && t.State != "queued") || n != len(t.Attempts)-1) {
 			return ErrTimeline
 		}
 		var err error
 		if prev, err = a.measure(prev, end); err != nil {
 			return err
+		}
+		if step == "plan" && a.Started < claim {
+			t.QueueOverlap += min(prev, claim) - a.Started
 		}
 		// Keep the cost of failed coding attempts, but count the candidate
 		// only once coding has actually frozen a new tree.

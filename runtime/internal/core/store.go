@@ -1,8 +1,8 @@
 package core
 
 import (
+	"bytes"
 	"context"
-	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -237,6 +237,7 @@ func (e *Engine) Status() ([]Status, error) {
 }
 
 type snapshot struct {
+	Early                            bool   `json:"early,omitempty"`
 	Confirmation                     string `json:"confirmation,omitempty"`
 	RepairVersion                    int    `json:"repair_version,omitempty"`
 	Runtime                          string `json:"runtime,omitempty"`
@@ -309,20 +310,21 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 		return s, err
 	}
 	defer tx.Rollback()
-	rows, err := tx.Query("SELECT id,contract,policy,confirmed FROM jobs WHERE state='queued' ORDER BY priority DESC,seq")
+	rows, err := tx.Query("SELECT id,contract,policy,confirmed,run,snapshot FROM jobs WHERE state='queued' ORDER BY priority DESC,seq")
 	if err != nil {
 		return s, err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var id, policy string
-		var raw []byte
+		var raw, reserved []byte
+		var pending *string
 		var confirmed int64
-		if err := rows.Scan(&id, &raw, &policy, &confirmed); err != nil {
+		if err := rows.Scan(&id, &raw, &policy, &confirmed, &pending, &reserved); err != nil {
 			return s, err
 		}
 		var contract Contract
-		if json.Unmarshal(raw, &contract) != nil || contract.validate() != nil || id != contract.ID {
+		if json.Unmarshal(raw, &contract) != nil || contract.validate() != nil || id != contract.ID || !bytes.Equal(raw, encode(contract)) {
 			return s, errors.New("invalid queued contract")
 		}
 		if err := verifyConfirmation(tx, id, confirmed, policy, raw); err != nil {
@@ -343,11 +345,27 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 		if policy != e.fingerprint {
 			return s, errors.New("queued policy changed; restore the approved configuration")
 		}
-		nonce := make([]byte, 16)
-		if _, err = rand.Read(nonce); err != nil {
-			return s, err
+		if pending != nil {
+			if len(contract.Depends) != 0 || !runIDPattern.MatchString(*pending) {
+				return s, errors.New("invalid planning reservation")
+			}
+			s = snapshot{Early: true, Confirmation: confirmation(id, confirmed, policy, raw), RepairVersion: 1, Runtime: e.runtimeID, Run: *pending, PolicyHash: policy, Policy: e.policy, Contract: contract, Confirmed: confirmed, Upstream: upstream}
+			if !bytes.Equal(reserved, encode(s)) {
+				return s, errors.New("changed planning reservation")
+			}
+			if _, err = verifyAttempts(tx, s.Run); err != nil {
+				return s, err
+			}
+		} else {
+			if reserved != nil {
+				return s, errors.New("lost planning reservation")
+			}
+			s, err = e.newRun(contract, confirmed)
+			if err != nil {
+				return s, err
+			}
 		}
-		s = snapshot{Confirmation: confirmation(id, confirmed, policy, raw), RepairVersion: 1, Runtime: e.runtimeID, Run: fmt.Sprintf("%x", nonce), Head: head, Tip: tip, Base: tip, PolicyHash: policy, Policy: e.policy, Contract: contract, Confirmed: confirmed, Upstream: upstream}
+		s.Head, s.Tip, s.Base, s.Upstream = head, tip, tip, upstream
 		if tip == "" {
 			s.Base = head
 		}
@@ -369,8 +387,10 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 	if n, _ := result.RowsAffected(); n != 1 {
 		return s, errors.New("lost claim")
 	}
-	if _, err = tx.Exec("INSERT INTO attempt_heads(run,seal) VALUES (?,?)", s.Run, hash([]byte(s.Run))); err != nil {
-		return s, err
+	if !s.Early {
+		if _, err = tx.Exec("INSERT INTO attempt_heads(run,seal) VALUES (?,?)", s.Run, hash([]byte(s.Run))); err != nil {
+			return s, err
+		}
 	}
 	return s, tx.Commit()
 }

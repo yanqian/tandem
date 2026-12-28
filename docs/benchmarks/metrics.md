@@ -48,3 +48,11 @@ JSON
 - `correct` 要求已交付、收据核验为真且外部 111 项全部匹配。`first_candidate_correct` 还要求只有一个候选。`false_accepts` 单列被外部明确拒绝的交付，`inconclusive` 单列已交付但外部无法确认的项。`unfinished` 统计所有未能确认正确的项，包括阻塞、未交付及被外部推翻的项。
 - `peak_queued` 取各次确认时尚未领取的最大数量。区间包含确认时刻，不含领取时刻。`peak_queued_and_active` 还计入当时可证实在处理的需求，已阻塞且结束时间未知的项不推测其历史处理时长。
 - `correct_per_hour` 用正确交付数乘以 3,600,000 再除以墙钟窗口毫秒数。三项均正确时窗口从首次确认到最后一张收据，存在未完成项时为 1,200,000 毫秒。折算值只用于描述这一小批负载。
+
+## M5 时间重叠
+
+[三批真实试点](../M5-report.md)分别使用 `m5-first-observations.json`、`m5-retest-observations.json` 和 `m5-model62-observations.json`。沿用 M4 计分器。阻塞项的 `elapsed_ms` 为 `null`，`timing.total_ms` 只表示观测时已过去多久。
+
+- `queue_overlap_ms` 将各次出题区间与确认到领取的交集相加。排队和调用均保留全长。复算单项总时间时仅扣除一次该交集。
+- `provider_ms` 是全部模型调用之和，`provider_busy_ms` 是至少一项调用在运行的时间，`parallel_provider_ms` 是两项同时运行的时间。最多两项同时运行，因此后两者相加等于第一项。服务返回错误也算调用。
+- 排队和处理需要交叉验证同批独立快照、日志和计时记录。正式计分只看独立方明确判定且有有效收据的交付。临时限流、硬性限额和其他拒绝不可凭耗时推断。

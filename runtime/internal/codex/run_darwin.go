@@ -37,6 +37,7 @@ const profile = `(version 1)
 type session struct {
 	work, bin string
 	params    []string
+	jsonl     bool
 }
 
 func (s session) command(ctx context.Context, target string, input []byte, args ...string) ([]byte, []byte, error) {
@@ -48,9 +49,9 @@ func (s session) command(ctx context.Context, target string, input []byte, args 
 // execute starts a new process group so a timed-out CLI cannot leave children
 // running with access to the temporary home.
 func (s session) execute(ctx context.Context, input []byte, program string, args ...string) ([]byte, []byte, error) {
-	ctx, cancel := context.WithCancel(ctx)
+	child, cancel := context.WithCancel(ctx)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, program, args...)
+	cmd := exec.CommandContext(child, program, args...)
 	cmd.Dir = s.work
 	cmd.Env = []string{"HOME=" + s.work, "CODEX_HOME=" + s.work, "TMPDIR=" + s.work, "PATH=/usr/bin:/bin"}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
@@ -65,6 +66,10 @@ func (s session) execute(ctx context.Context, input []byte, program string, args
 	stdout := limited{left: maxEvents, cancel: cancel}
 	stderr := limited{left: 256 << 10, cancel: cancel}
 	cmd.Stdout = &stdout
+	events := eventWriter{limited: &stdout}
+	if s.jsonl {
+		cmd.Stdout = &events
+	}
 	cmd.Stderr = &stderr
 	if input != nil {
 		cmd.Stdin = bytes.NewReader(input)
@@ -74,6 +79,9 @@ func (s session) execute(ctx context.Context, input []byte, program string, args
 		err = errors.New("Codex output limit exceeded")
 	} else if ctx.Err() != nil {
 		err = ctx.Err()
+	} else if events.rejected {
+		// Internal cancellation is a failed attempt, not a worker stop.
+		err = errEvents
 	}
 	return stdout.buf.Bytes(), stderr.buf.Bytes(), err
 }
@@ -188,6 +196,7 @@ func (c Client) run(ctx context.Context, request, schema []byte) ([]byte, []byte
 	for _, feature := range strings.Fields(disabled) {
 		args = append(args, "--disable", feature)
 	}
+	s.jsonl = true // Only exec --json. Isolation probes and login have plain output.
 	events, _, err := s.command(ctx, s.bin, request, append(args, "-")...)
 	if err != nil {
 		return nil, events, fmt.Errorf("Codex exec: %w", err)
