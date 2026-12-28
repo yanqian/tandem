@@ -73,15 +73,10 @@ func (r *run) task(ctx context.Context, name string, input any, tries int, work 
 		if err = db.QueryRow("SELECT coalesce(max(number),0)+1 FROM attempts WHERE run=? AND step=?", id, name).Scan(&n); err != nil {
 			return err
 		}
-		if _, err = db.Exec("INSERT INTO attempts(run,step,number,started,outcome) VALUES (?,?,?,?,'running')", id, name, n, time.Now().UnixMilli()); err != nil {
+		if err = startAttempt(ctx, db, id, name, n); err != nil {
 			return err
 		}
-		stepctx, cancel := context.WithTimeout(ctx, 240*time.Second)
-		result, events, err = work(stepctx)
-		if err == nil {
-			err = stepctx.Err()
-		}
-		cancel()
+		result, events, err = boundedAction(ctx, work, 240*time.Second, time.Now)
 		if boundaryErr := r.e.current(); boundaryErr != nil {
 			return boundaryErr
 		}
@@ -121,6 +116,22 @@ func (r *run) task(ctx context.Context, name string, input any, tries int, work 
 		return nil
 	}
 	return rejection{fmt.Sprintf("%s failed; see private attempt log", name)}
+}
+
+func startAttempt(ctx context.Context, db *sql.DB, id, name string, n int) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	now := time.Now().UnixMilli()
+	if err = finishRecovery(tx, id, "ok", now); err != nil {
+		return err
+	}
+	if _, err = tx.Exec("INSERT INTO attempts(run,step,number,started,outcome) VALUES (?,?,?,?,'running')", id, name, n, now); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // The adapter rejects malformed JSON and repeated keys. Compare the decoded

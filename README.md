@@ -6,6 +6,20 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Milestone 2 — Timing and recovery
+
+[Measure a feature (中文)](docs/M2.md) · [Trial report (中文)](docs/M2-report.md) · [Timing and external results](docs/benchmarks/results/m2-d04.json)
+
+A D04 trial took **166.300 seconds** from confirmation to receipt, including a forced stop between the Git update and receipt. Recovery reused all five completed steps. Full ran once and the delivered commit matched all 63 external checks. The three model calls accounted for 158.009 seconds. This is a single observation.
+
+In the [isolated walkthrough](docs/M1.md#从空目录复现), after adding D04, use the following commands to run the worker with temporary idle sleep prevention and inspect its timing. The timing query is read-only and works during processing too.
+
+```sh
+"$lab/tandem" --project "$repo" worker --once --keep-awake
+"$lab/tandem" --project "$repo" timing D04
+"$lab/tandem" --project "$repo" verify
+```
+
 ## Milestone 1 — Local runtime
 
 [Run the CLI (中文)](docs/M1.md) · [Validation report (中文)](docs/M1-report.md) · [Public contract](runtime/examples/d04.yaml)
@@ -29,7 +43,7 @@ The normal suite does not contact a model. The [walkthrough](docs/M1.md#从空�
 4. Missing evidence triggers targeted verification in the same run. A confirmed defect goes back to coding with a concrete counterexample. Each revised candidate needs evidence valid for that revision.
 5. Once all required checks and independent review pass, the harness records a local commit and a delivery receipt. High-risk or unknown changes require Full before delivery. Release requires Full on the exact release commit.
 
-M1 processes one feature at a time. Users can add and reprioritize queued work while the worker runs. An unresolved defect blocks that feature. Automatic repair loops, parallel scheduling, background regression and release remain future work.
+The worker processes one feature at a time. Users can add and reprioritize queued work while the worker runs. An unresolved defect blocks that feature. Automatic repair loops, parallel scheduling, background regression and release remain future work.
 
 ## Milestone 0 — Benchmark
 

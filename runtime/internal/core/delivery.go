@@ -212,22 +212,55 @@ func (e *Engine) deliver(ctx context.Context, s snapshot, b binding) error {
 	if n, _ := res.RowsAffected(); n != 1 {
 		return errors.New("active job changed")
 	}
-	_, err = tx.Exec("INSERT INTO receipts(run,revision,seal,delivered) VALUES (?,?,?,?)", s.Run, actual, hash(encode(b)), time.Now().UnixMilli())
+	delivered := time.Now().UnixMilli()
+	if err = finishRecovery(tx, s.Run, "ok", delivered); err != nil {
+		return err
+	}
+	_, err = tx.Exec("INSERT INTO receipts(run,revision,seal,delivered) VALUES (?,?,?,?)", s.Run, actual, hash(encode(b)), delivered)
 	if err != nil {
 		return err
 	}
 	return tx.Commit()
 }
-func (e *Engine) advance(ctx context.Context) (bool, error) {
+func (e *Engine) advance(ctx context.Context) (did bool, returned error) {
 	if err := e.current(); err != nil {
 		return false, err
 	}
 	s, err := e.active()
+	resumed := err == nil
 	if err == sql.ErrNoRows {
 		s, err = e.claim(ctx)
 	}
 	if err != nil || s.Run == "" {
 		return false, err
+	}
+	if resumed {
+		if err = e.beginRecovery(s.Run); err != nil {
+			return true, err
+		}
+		defer func() {
+			if returned == nil {
+				return
+			}
+			outcome := "failed"
+			if ctx.Err() != nil {
+				outcome = "interrupted"
+			}
+			if endErr := finishRecovery(e.db, s.Run, outcome, time.Now().UnixMilli()); endErr != nil {
+				returned = fmt.Errorf("record recovery: %w", endErr)
+			}
+		}()
+	}
+	if e.KeepAwake {
+		release, err := e.acquireAwake()
+		if err != nil {
+			return true, err
+		}
+		defer func() {
+			if err := release(); err != nil {
+				returned = fmt.Errorf("release idle assertion: %w", err)
+			}
+		}()
 	}
 	var body []byte
 	err = e.db.QueryRow("SELECT body FROM intents WHERE run=?", s.Run).Scan(&body)
@@ -259,7 +292,7 @@ func (e *Engine) advance(ctx context.Context) (bool, error) {
 		if err != nil {
 			var reject rejection
 			if errors.As(err, &reject) {
-				if _, saveErr := e.db.Exec("UPDATE jobs SET state='blocked',issue=? WHERE run=? AND state='active'", reject.why, s.Run); saveErr != nil {
+				if saveErr := e.block(s.Run, reject.why); saveErr != nil {
 					return true, saveErr
 				}
 			}
@@ -279,9 +312,7 @@ func (e *Engine) Work(ctx context.Context, once bool) error {
 		return err
 	}
 	defer lock.Close()
-	if _, err = e.db.Exec("UPDATE attempts SET outcome='interrupted',ended=? WHERE outcome='running'", time.Now().UnixMilli()); err != nil {
-		return err
-	}
+
 	for {
 		did, err := e.advance(ctx)
 		if ctx.Err() != nil {

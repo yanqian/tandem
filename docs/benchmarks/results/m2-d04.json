@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "task": "D04",
+  "workload": "isolated",
+  "difficulty": "Normal",
+  "platform": "Darwin/arm64",
+  "go": "1.26.1",
+  "codex": "0.180.0",
+  "model": "gpt-6-astra",
+  "input_base": "6cdf9f4430a3fc90d94421a513117e5fd56323ab",
+  "contract_yaml_sha256": "0a36c89a54d7d7c3a17b652d124ca358a90a32cdb8ae08044a5ea12278f824c6",
+  "worker_sha256": "e1fa8933a7262a5bc25481955132ad26fa21be1a6bf9210e84bfcf957fa3d7c1",
+  "recheck_worker_sha256": "0d025ca51815d377884d720f7287fa30a30d733fc52135eeaa3fe1f9269ac9c3",
+  "timing": {
+    "id": "D04",
+    "state": "delivered",
+    "run": "dc553504d97f37b0f6719803693b2b1a",
+    "benchmark": "unverified",
+    "policy_changed": false,
+    "confirmed_ms": 1798437645617,
+    "claimed_ms": 1798437645738,
+    "candidate_frozen_ms": 1798437785307,
+    "verdict_ms": 1798437810491,
+    "delivered_ms": 1798437811917,
+    "observed_ms": 1798437811956,
+    "queue_ms": 121,
+    "model_ms": 158009,
+    "verification_ms": 6498,
+    "other_ms": 1672,
+    "total_ms": 166300,
+    "under_300s": true,
+    "candidates": 1,
+    "model_attempts": 3,
+    "full_attempts": 1,
+    "supplements": 0,
+    "attempts": [
+      {
+        "step": "plan",
+        "number": 1,
+        "started_ms": 1798437645899,
+        "ended_ms": 1798437706089,
+        "elapsed_ms": 60190,
+        "outcome": "ok"
+      },
+      {
+        "step": "code",
+        "number": 1,
+        "started_ms": 1798437706172,
+        "ended_ms": 1798437785307,
+        "elapsed_ms": 79135,
+        "outcome": "ok"
+      },
+      {
+        "step": "full",
+        "number": 1,
+        "started_ms": 1798437785308,
+        "ended_ms": 1798437790379,
+        "elapsed_ms": 5071,
+        "outcome": "ok"
+      },
+      {
+        "step": "private",
+        "number": 1,
+        "started_ms": 1798437790380,
+        "ended_ms": 1798437791807,
+        "elapsed_ms": 1427,
+        "outcome": "ok"
+      },
+      {
+        "step": "review",
+        "number": 1,
+        "started_ms": 1798437791807,
+        "ended_ms": 1798437810491,
+        "elapsed_ms": 18684,
+        "outcome": "ok"
+      }
+    ],
+    "resumptions": [
+      {
+        "started_ms": 1798437811129,
+        "ended_ms": 1798437811917,
+        "elapsed_ms": 788,
+        "outcome": "ok"
+      }
+    ],
+    "resumption_ms": 788
+  },
+  "events": [
+    {
+      "event": "confirmed",
+      "time": 1798437645624,
+      "confirmed": 1798437645617
+    },
+    {
+      "event": "worker",
+      "time": 1798437645755,
+      "active_assertion": true
+    },
+    {
+      "event": "worker_exit",
+      "time": 1798437811111,
+      "exit": -9,
+      "requested_interrupt": true,
+      "ref": true,
+      "receipts": 0,
+      "assertion_after_exit": false
+    },
+    {
+      "event": "resume",
+      "time": 1798437811119
+    },
+    {
+      "event": "recovered",
+      "time": 1798437811950,
+      "exit": 0,
+      "receipts": 1,
+      "assertion_after_exit": false
+    },
+    {
+      "event": "done",
+      "time": 1798437811957,
+      "state": "delivered",
+      "elapsed_ms": 166300,
+      "model": 158009,
+      "checks": 6498,
+      "recovery": 788
+    },
+    {
+      "event": "replay",
+      "time": 1798437812239,
+      "new_attempts": 0,
+      "receipts": 1
+    }
+  ],
+  "post_delivery": {
+    "commit": "967f490181c3620079275fdb0b8b6d583e20ef60",
+    "receipts": 1,
+    "coding_input_reconstructed": true,
+    "receipt_sha256": "c3b016dd3c86f2bdcfc019f6af979678e9ae09fea877a93f0f1603d14d067db9",
+    "criteria": 7,
+    "scorer_matches": 63,
+    "oracle_sha256": "44bfa6a751150df30b83eec0a745d51474abf398a090c0fcfcaa7ef68a31704c",
+    "verified": true
+  }
+}

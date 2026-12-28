@@ -14,6 +14,7 @@ import (
 	"time"
 
 	_ "github.com/mattn/go-sqlite3"
+	"tandem.local/runtime/internal/awake"
 	"tandem.local/runtime/internal/codex"
 	"tandem.local/runtime/internal/gitstore"
 	"tandem.local/runtime/internal/gocheck"
@@ -27,6 +28,11 @@ CREATE TABLE IF NOT EXISTS jobs(
  issue TEXT NOT NULL DEFAULT ''
 );
 CREATE UNIQUE INDEX IF NOT EXISTS single_worker ON jobs(state) WHERE state='active';
+CREATE TABLE IF NOT EXISTS resumptions(
+ run TEXT NOT NULL REFERENCES jobs(run), resumed INTEGER NOT NULL, finished INTEGER,
+ outcome TEXT NOT NULL CHECK(outcome IN ('running','ok','failed','interrupted'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS open_resumption ON resumptions(run) WHERE outcome='running';
 CREATE TABLE IF NOT EXISTS attempts(
  run TEXT NOT NULL, step TEXT NOT NULL, number INTEGER NOT NULL,
  started INTEGER NOT NULL, ended INTEGER, outcome TEXT NOT NULL, detail TEXT,
@@ -55,6 +61,9 @@ type checks interface {
 	Run(context.Context, map[string]string, string) (string, error)
 }
 type Engine struct {
+	// KeepAwake applies to claimed work only. It never changes system preferences.
+	KeepAwake    bool
+	acquireAwake func() (func() error, error)
 	db           *sql.DB
 	state        string
 	policy       Policy
@@ -103,7 +112,7 @@ func Open(project, state string) (*Engine, error) {
 		db.Close()
 		return nil, err
 	}
-	engine := &Engine{db: db, dbInfo: info, runtimeID: hash(binary), state: state, policy: p, fingerprint: h, repo: gitstore.Repo{Dir: project}, agent: codex.Client{Project: project, State: state, Model: p.Model}, tests: gocheck.Runner{Project: project, State: state}}
+	engine := &Engine{acquireAwake: awake.Acquire, db: db, dbInfo: info, runtimeID: hash(binary), state: state, policy: p, fingerprint: h, repo: gitstore.Repo{Dir: project}, agent: codex.Client{Project: project, State: state, Model: p.Model}, tests: gocheck.Runner{Project: project, State: state}}
 	if err = engine.current(); err != nil {
 		db.Close()
 		return nil, err

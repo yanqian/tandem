@@ -29,10 +29,10 @@ type diagnostic string
 func (d diagnostic) Error() string { return string(d) }
 
 type options struct {
-	project, model string
-	allow          []string
-	priority       int
-	once           bool
+	project, model  string
+	allow           []string
+	priority        int
+	once, keepAwake bool
 }
 
 func run(ctx context.Context, args []string, out, stderr io.Writer) int {
@@ -72,8 +72,10 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	priorityCmd := addCommand("prioritize ID PRIORITY", "Change the priority of a queued contract", 2)
 	priorityCmd.Flags().SetInterspersed(false) // Accept a negative positional PRIORITY.
 	addCommand("status", "List queue, run and delivery status", 0)
+	addCommand("timing ID", "Show recorded wall time, without verifying delivery or correctness", 1)
 	worker := addCommand("worker", "Resume or claim work, waiting when idle", 0)
 	worker.Flags().BoolVar(&o.once, "once", false, "process at most one job and exit")
+	worker.Flags().BoolVar(&o.keepAwake, "keep-awake", false, "prevent idle sleep during active work")
 	addCommand("verify", "Verify the local delivery history and receipts", 0)
 	// Cobra's default help command echoes unrecognized arguments.
 	root.SetHelpCommand(&cobra.Command{Use: "help [COMMAND]", Short: "Show command help", Args: cobra.MaximumNArgs(1), RunE: func(_ *cobra.Command, args []string) error {
@@ -121,6 +123,16 @@ func (o options) execute(ctx context.Context, command string, args []string) (re
 		}
 		return ok, nil
 	}
+	if command == "timing" {
+		report, err := core.ReadTiming(ctx, project, state, args[0])
+		if err == core.ErrTimeline {
+			return nil, diagnostic("inconsistent timing records, check clock and job history")
+		}
+		if err != nil {
+			return nil, diagnostic("cannot read timing, check job ID and private state")
+		}
+		return report, nil
+	}
 	engine, e := core.Open(project, state)
 	if e != nil {
 		return nil, diagnostic("cannot open private project state, check initialization and permissions")
@@ -158,6 +170,7 @@ func (o options) execute(ctx context.Context, command string, args []string) (re
 		}
 		return jobs, nil
 	case "worker":
+		engine.KeepAwake = o.keepAwake
 		if engine.Work(ctx, o.once) != nil {
 			return nil, diagnostic("worker stopped, check tandem status and tandem doctor")
 		}
