@@ -207,3 +207,21 @@ func RateLimited(events []byte) bool {
 	}
 	return false
 }
+
+// BoundThread verifies the original CLI event sequence and final file before
+// using its structured thread ID to distinguish independent planning roles.
+func BoundThread(events, answer []byte) (string, error) {
+	if err := bind(events, answer); err != nil {
+		return "", err
+	}
+	for _, line := range bytes.Split(events, []byte("\n")) {
+		var event struct {
+			Type string `json:"type"`
+			ID   string `json:"thread_id"`
+		}
+		if json.Unmarshal(line, &event) == nil && event.Type == "thread.started" && event.ID != "" {
+			return event.ID, nil
+		}
+	}
+	return "", errEvents
+}

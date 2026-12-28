@@ -115,6 +115,9 @@ func formatProbe(src string) (string, error) {
 	return string(formatted), err
 }
 func candidate(p proposal, base map[string]string, allow []string) (map[string]string, error) {
+	return candidateFor(p, base, allow, Policy{})
+}
+func candidateFor(p proposal, base map[string]string, allow []string, policy Policy) (map[string]string, error) {
 	next := maps.Clone(base)
 	seen := map[string]bool{}
 	prod, test := false, false
@@ -133,7 +136,7 @@ func candidate(p proposal, base map[string]string, allow []string) (map[string]s
 			prod = true
 		}
 		parsed, err := parser.ParseFile(token.NewFileSet(), name, file.Content, 0)
-		if err != nil || strings.HasSuffix(name, "_test.go") && !declaresTest(parsed, false) {
+		if err != nil || workspaceSource(parsed, name, file.Content, policy) != nil || strings.HasSuffix(name, "_test.go") && !declaresTest(parsed, false) {
 			return nil, errors.New("invalid Go file")
 		}
 		contents, err := format.Source([]byte(file.Content))
@@ -152,7 +155,7 @@ func candidate(p proposal, base map[string]string, allow []string) (map[string]s
 	for _, v := range next {
 		total += len(v)
 	}
-	if total > 128<<10 {
+	if policy.CLI == "" && total > 128<<10 || total > 8<<20 {
 		return nil, errors.New("candidate too large")
 	}
 	return next, nil
@@ -207,6 +210,9 @@ func (r *run) check(ctx context.Context, name string, files map[string]string, p
 			output = string(raw)
 			return validateCheck(raw, name, r.s.Contract)
 		})
+	if err == nil && r.regression != nil {
+		r.captureRegression(name, probe, output)
+	}
 	return output, err
 }
 
@@ -253,6 +259,9 @@ func (r *run) review(ctx context.Context, name string, materials obj) (judgment,
 	}
 	if r.s.ReviewVersion == 1 {
 		instruction = componentReview
+		if r.s.Policy.CLI != "" {
+			instruction = cliAudit
+		}
 		if corrected {
 			instruction += amendmentReview
 		}
@@ -307,6 +316,9 @@ func (r *run) plan(ctx context.Context) (string, error) {
 	if r.s.ReviewVersion == 1 {
 		instructions += planGuidance
 	}
+	if r.s.Policy.CLI != "" {
+		instructions = cliPlan
+	}
 	err := r.role(ctx, "plan", instructions, obj{}, schema(obj{"probe": str}), func(raw []byte) error {
 		var p plan
 		if err := exact(raw, &p); err != nil {
@@ -355,14 +367,18 @@ func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
 	var files map[string]string
 	var first proposal
 	// No other task output or prior conversation is included here.
-	err = r.role(ctx, "code", codeInstructions, obj{"base": base, "allowed": allow}, proposalSchema(), func(raw []byte) error {
+	guidance := codeInstructions
+	if r.s.Policy.CLI != "" {
+		guidance = cliCode
+	}
+	err = r.role(ctx, "code", guidance, obj{"base": projectView(base, r.s.Policy, allow), "allowed": allow}, proposalSchema(), func(raw []byte) error {
 		var p proposal
 		if err := exact(raw, &p); err != nil {
 			return err
 		}
 		var err error
 		first = p
-		files, err = candidate(p, base, allow)
+		files, err = candidateFor(p, base, allow, r.s.Policy)
 		return err
 	})
 	if err != nil {

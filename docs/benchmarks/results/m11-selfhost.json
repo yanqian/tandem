@@ -1,0 +1,91 @@
+{
+  "contract_sha256": "0e5263fbc29b4a16a0e4a631090438b925aed43cea1e6f08c54ef778abbdf4ce",
+  "delivery": {
+    "base": "129e3eb3ec8905f0f7eafabdda9de54658c6da1b",
+    "claimed_ms": 1798449839256,
+    "confirmed_ms": 1798449839137,
+    "delivered_ms": 1798450079268,
+    "full_attempts": 1,
+    "id": "Inspect",
+    "model_ms": 128452,
+    "modified": [
+      "runtime/cmd/tandem/inspect.go",
+      "runtime/cmd/tandem/inspect_test.go",
+      "runtime/cmd/tandem/main.go"
+    ],
+    "other_ms": 3926,
+    "queue_ms": 119,
+    "receipt_sha256": "aabf1b2ac23cfee0776b977a0357a483c5c0cfd96c36ecf2288daf6804d0d86f",
+    "revision": "bcc4f9dacf947ea8a92b11982410f770a1654c58",
+    "steps": [
+      {
+        "ms": 38177,
+        "result_sha256": "e9049ba9e19ce7ad5eeba6d025ea9ecbbbaea8f368ae08a7491783d1294c18cf",
+        "session_sha256": "6f49d05b22622c6c0ffb54e890b76fc3434107754fa44b0e32cadfb6c6475163",
+        "step": "plan"
+      },
+      {
+        "ms": 696,
+        "result_sha256": "9f2041bf616312d6319ed64799b13cf52f553c12b4e4b36ddcbb03fd4f01daf8",
+        "step": "preflight"
+      },
+      {
+        "ms": 78062,
+        "result_sha256": "1587d7f6f9d99124cbeb875b96f10b6a9ed5cd5d7558a414923c85bd926566bc",
+        "session_sha256": "67451079fddcf058906227f21fc27b6e52aa827eac3dea0ba753de916c9b33a4",
+        "step": "code"
+      },
+      {
+        "ms": 103738,
+        "result_sha256": "543594c9846d699b88bf343c694acaa468793f9df3f2b530594c0ead2ad30e28",
+        "step": "full"
+      },
+      {
+        "ms": 3200,
+        "result_sha256": "bf3f93592aa140ecd2ba87aaa42329c4b56f2b25bc2d2e6cc91da6a558cd303e",
+        "step": "private"
+      },
+      {
+        "ms": 12213,
+        "result_sha256": "eee3ba233c57b05ad8359c536ee8c05cb783682b077f5d6c69172620fc591399",
+        "session_sha256": "d01393f6f53b59d7b7c7b6c8a6c5454969bf3eeee9c78236351ee7ae4c2a4efc",
+        "step": "review"
+      }
+    ],
+    "total_ms": 240131,
+    "verification_ms": 107634
+  },
+  "external": {
+    "cli_pass": 21,
+    "cli_total": 21,
+    "invalid": 15,
+    "isolation_controls": {
+      "clean_environment": true,
+      "deny_build_source": true,
+      "deny_child": true,
+      "deny_loopback": true,
+      "deny_private": true,
+      "deny_project": true,
+      "deny_write": true,
+      "read_public": true
+    },
+    "persistent_top_level_pass": 2,
+    "plan_sha256": "bf7f617bb989b67eb509d67f4a7930cef72357c0232855af625e7bce03786f1c",
+    "report_sha256": "6ae6b6a7f18c6d14152529efcccb45fc6114d82d64d09633e95baaf09a76fd70",
+    "valid": 6,
+    "workspace_unchanged": true
+  },
+  "model": "gpt-6.2-astra",
+  "regression": {
+    "attempts": 1,
+    "checks": 2,
+    "ended_ms": 1798450248938,
+    "id": "Inspect",
+    "release_after": "passed",
+    "release_before": "blocked",
+    "revision": "bcc4f9dacf947ea8a92b11982410f770a1654c58",
+    "started_ms": 1798450104049,
+    "state": "passed"
+  },
+  "worker_sha256": "69e6676039bc2085c760522770692cf4666b2dad3250b5df8f01391b1b6188de"
+}

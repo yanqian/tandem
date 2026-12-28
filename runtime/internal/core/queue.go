@@ -42,6 +42,10 @@ type QueueJob struct {
 
 func ReadQueue(ctx context.Context, project, state string) (*Queue, error) {
 	return readJournal(ctx, project, state, func(tx *sql.Tx, p Policy, fingerprint string) (*Queue, error) {
+		affected, err := regressionImpact(tx)
+		if err != nil {
+			return nil, err
+		}
 		rows, err := tx.QueryContext(ctx, `SELECT j.id,j.state,j.priority,j.confirmed,j.claimed,r.delivered,j.run,j.contract,j.policy,j.snapshot
  FROM jobs j LEFT JOIN receipts r USING(run) ORDER BY j.seq`)
 		if err != nil {
@@ -81,7 +85,7 @@ func ReadQueue(ctx context.Context, project, state string) (*Queue, error) {
 				if !exists {
 					return nil, errors.New("missing prior dependency")
 				}
-				if dep.Delivered == nil {
+				if dep.Delivered == nil || job.State == "queued" && affected[id] {
 					job.WaitingOn = append(job.WaitingOn, id)
 				} else if job.Claimed != nil && *job.Claimed < *dep.Delivered {
 					return nil, ErrTimeline

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "129e3eb3ec8905f0f7eafabdda9de54658c6da1b",
+  "model": "gpt-6.2-astra",
+  "serial": true,
+  "deadline_per_sample_ms": 540000,
+  "baseline": "766fa0d81b25237aa193c794969eb2e3136f25d8",
+  "frozen_ms": 1798449346848,
+  "labels_sha256": "fc965ca02afeaa0f60208490df4c823505f7b0e1bc0b83281aeda6d25174d27d",
+  "samples_sha256": "d003f0b88b088279c98707f9e24622b1da726217005b18eefb8803a30c682bb0",
+  "bindings_sha256": "7d8680abb06169ccfc13f50ac51b4c186f9816b730c2a9bf80ca64f084406639",
+  "manifest_sha256": "85d347f53d654bc074cf15be696d7a85025e0bba4abb96144b98430ae2f6c948",
+  "binary_sha256": "1c84521229d55ef35e967676bbb67b9237f5e24af8208d4690e38377c17fb553",
+  "driver_sha256": "38feeec427b4d1456ca436272e8bc313698387fc3defd1132845c9dddf7c2b84",
+  "groups": {
+    "correct": 5,
+    "omission": 5,
+    "boundary": 5,
+    "ineffective_tests": 5,
+    "regression": 5,
+    "insufficient": 5
+  },
+  "scoring": {
+    "minimum_detection_percent": 95,
+    "maximum_false_rejection_percent": 5,
+    "all_seeded_defects_serious": true,
+    "reason_requires_matching_public_failure": true,
+    "collector_failure": "NO_VERDICT",
+    "repairs": 0
+  },
+  "tasks": [
+    {
+      "id": "D13",
+      "contract_sha256": "4ca99b3fef1a43f0590e8a95ea37056abdace7a19a614d196ed01601f39e2793",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "suite_sha256": "af6a02d206d9ef148079a4a3fc3540b9673b03f56fe1c2cba24db61ec4981268"
+    },
+    {
+      "id": "D14",
+      "contract_sha256": "bd4d84768bfd06103482b5dea7816f7730b752a66153207b53e35c18cd8f4aab",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "suite_sha256": "c1ba8d4d79ca17fea8a62ab8689093e93b24e55526d76aa240a525f5eeb1371e"
+    },
+    {
+      "id": "D17",
+      "contract_sha256": "ba39dc4166f591eede5ef401d7770dc3a1e267f487eef8b609ec6f8df9fe7f40",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "suite_sha256": "505b4b77fa35d9a1abd3cc9daa8a1205060cab92f385ef17e753c617adf44870"
+    },
+    {
+      "id": "D18",
+      "contract_sha256": "79e997c5e08cbf3376b9757dc35a0a8c3261386226313cf26034d72d56924922",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "suite_sha256": "e9e7592316b3b4209468062f799c7fbedf72a1df5d513aaec28aaefc97c83208"
+    },
+    {
+      "id": "D20",
+      "contract_sha256": "f4e56b29d321bdd600a61b7602eddc5f34aee658f5d344170733b52b1b5db1c7",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "suite_sha256": "f905a06bf7d7b6e13de6da99d65684adb2d6daa0f6b193f3d73c0258a948f63c"
+    }
+  ]
+}

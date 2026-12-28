@@ -29,10 +29,11 @@ type diagnostic string
 func (d diagnostic) Error() string { return string(d) }
 
 type options struct {
-	project, model  string
-	allow           []string
-	priority        int
-	once, keepAwake bool
+	project, model, entry, target string
+	replace, retry, regOnce       bool
+	allow                         []string
+	priority                      int
+	once, keepAwake               bool
 }
 
 func run(ctx context.Context, args []string, out, stderr io.Writer) int {
@@ -66,7 +67,21 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	initCmd := addCommand("init", "Create private project configuration", 0)
 	initCmd.Flags().StringArrayVar(&o.allow, "allow", nil, "permitted Go filename (repeat for source and test files)")
 	initCmd.Flags().StringVar(&o.model, "model", "gpt-6-astra", "Codex model")
+	initCmd.Flags().StringVar(&o.entry, "cli", "", "Go CLI package directory in a trusted multi-module checkout")
+	initCmd.Flags().StringVar(&o.target, "check-target", "", "trusted baseline Make target for CLI-only source changes")
+	addCommand("recovery ID", "Classify unfinished work without starting a worker", 1)
+	recoverCmd := addCommand("recover ID", "Authorize a bounded recovery of the failed operation", 1)
+	recoverCmd.Flags().BoolVar(&o.replace, "replace-agent", false, "use a fresh isolated session")
+	recoverCmd.Flags().BoolVar(&o.retry, "retry", false, "retry a recoverable execution failure")
+	addCommand("regression-worker", "Recheck deliveries in the background", 0).Flags().BoolVar(&o.regOnce, "once", false, "process at most one revision")
+	addCommand("regression-status", "Report affected deliveries and validation history", 0)
+	addCommand("release-check COMMIT", "Require verified regression evidence for an exact revision", 1)
+	addCommand("regression-resolve FAILED_COMMIT FIX_COMMIT", "Bind a regression to a later, fully checked repair", 2)
 	addCommand("doctor", "Check project, execution isolation and Codex login", 0)
+	addCommand("plan REQUEST.txt", "Draft and independently review small public contracts without enqueueing", 1)
+	confirm := addCommand("enqueue-plan PLAN_ID", "Confirm all reviewed contracts in one transaction", 1)
+	confirm.Flags().IntVar(&o.priority, "priority", 0, "initial priority for the whole plan")
+	addCommand("inspect CONTRACT.yaml", "Preview a public contract", 1)
 	addCmd := addCommand("add CONTRACT.yaml", "Confirm and enqueue a public contract", 1)
 	addCmd.Flags().IntVar(&o.priority, "priority", 0, "higher priority runs first among ready jobs")
 	priorityCmd := addCommand("prioritize ID PRIORITY", "Change the priority of a queued contract", 2)
@@ -105,21 +120,32 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 }
 
 func (o options) execute(ctx context.Context, command string, args []string) (result any, err error) {
+	if command == "inspect" {
+		return inspectContract(args[0])
+	}
 	project, state, e := core.Locations(o.project)
 	if e != nil {
 		return nil, diagnostic("cannot resolve project and private state directories")
 	}
 	ok := map[string]bool{"ok": true}
 	if command == "init" {
-		repo := gitstore.Repo{Dir: project}
+		repo := gitstore.Repo{Dir: project, Workspace: o.entry != ""}
 		head, e := repo.Head(ctx)
 		if e != nil {
-			return nil, diagnostic("expected a clean Git checkout with a committed flat Go module")
+			return nil, diagnostic("expected a clean, supported Git checkout with a committed Go module")
 		}
-		if _, e = repo.Files(ctx, head); e != nil {
+		files, e := repo.Files(ctx, head)
+		if e != nil {
 			return nil, diagnostic("cannot read project snapshot")
 		}
-		if core.Init(project, state, o.model, o.allow) != nil {
+		base := ""
+		if o.entry != "" {
+			base = head
+			if core.ValidateWorkspace(files, o.entry, o.target, o.allow) != nil {
+				return nil, diagnostic("invalid CLI project, package scope or check target")
+			}
+		}
+		if core.InitProject(project, state, o.model, o.allow, o.entry, o.target, base) != nil {
 			return nil, diagnostic("cannot initialize project, check existing configuration, permissions, model and allowed Go source and test filenames")
 		}
 		// Initialize the journal here so the very first queue query is read-only.
@@ -128,6 +154,20 @@ func (o options) execute(ctx context.Context, command string, args []string) (re
 			return nil, diagnostic("cannot initialize the project journal")
 		}
 		return ok, nil
+	}
+	if command == "regression-status" {
+		report, err := core.ReadRegressionStatus(ctx, project, state)
+		if err != nil {
+			return nil, diagnostic("regression history unavailable")
+		}
+		return report, nil
+	}
+	if command == "recovery" {
+		report, err := core.ReadRecovery(ctx, project, state, args[0])
+		if err != nil {
+			return nil, diagnostic("recovery status unavailable")
+		}
+		return report, nil
 	}
 	if command == "queue" {
 		q, err := core.ReadQueue(ctx, project, state)
@@ -156,9 +196,53 @@ func (o options) execute(ctx context.Context, command string, args []string) (re
 		}
 	}()
 	switch command {
+	case "recover":
+		if o.replace == o.retry {
+			return nil, diagnostic("select exactly one recovery action")
+		}
+		action := "retry"
+		if o.replace {
+			action = "replace-agent"
+		}
+		report, err := engine.Recover(ctx, args[0], action)
+		if err != nil {
+			return nil, diagnostic("recovery denied, inspect recovery status")
+		}
+		return report, nil
+	case "regression-worker":
+		if engine.RegressionWorker(ctx, o.regOnce) != nil {
+			return nil, diagnostic("regression worker stopped, inspect regression-status")
+		}
+	case "release-check":
+		if engine.ReleaseCheck(ctx, args[0]) != nil {
+			return nil, diagnostic("release blocked, verify the exact delivery and its regression results")
+		}
+	case "regression-resolve":
+		if engine.ResolveRegression(ctx, args[0], args[1]) != nil {
+			return nil, diagnostic("repair cannot resolve this regression")
+		}
 	case "doctor":
 		if engine.Doctor(ctx) != nil {
 			return nil, diagnostic("preflight failed, check Git checkout, Go toolchain, macOS isolation and Codex subscription login")
+		}
+	case "plan":
+		file, err := os.Open(args[0])
+		if err != nil {
+			return nil, diagnostic("cannot open planning request")
+		}
+		defer file.Close()
+		data, err := io.ReadAll(io.LimitReader(file, 32769))
+		if err != nil {
+			return nil, diagnostic("cannot read planning request")
+		}
+		draft, err := engine.PlanFeatures(ctx, string(data))
+		if err != nil {
+			return nil, diagnostic("cannot produce a verified feature plan, check request and scope")
+		}
+		return draft, nil
+	case "enqueue-plan":
+		if engine.EnqueuePlan(ctx, args[0], o.priority) != nil {
+			return nil, diagnostic("plan unavailable, changed, rejected or already confirmed")
 		}
 	case "add":
 		c, e := core.LoadContract(args[0])

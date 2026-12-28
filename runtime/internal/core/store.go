@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS intents(
 CREATE TABLE IF NOT EXISTS receipts(
  seq INTEGER PRIMARY KEY, run TEXT NOT NULL UNIQUE REFERENCES intents(run),
  revision TEXT NOT NULL UNIQUE, seal TEXT NOT NULL, delivered INTEGER NOT NULL
-);`
+);` + recoveryDDL + regressionDDL + planningDDL
 
 type subscription interface {
 	Check(context.Context) error
@@ -81,7 +81,8 @@ type Engine struct {
 	afterPublish func() // Process-death test hook, no CLI bypass.
 }
 
-func Open(project, state string) (*Engine, error) {
+func Open(project, state string) (*Engine, error) { return open(project, state, false) }
+func open(project, state string, readOnly bool) (*Engine, error) {
 	p, h, err := loadPolicy(project, state)
 	if err != nil {
 		return nil, err
@@ -90,7 +91,11 @@ func Open(project, state string) (*Engine, error) {
 	if st, err := os.Lstat(file); err == nil && (!st.Mode().IsRegular() || st.Mode().Perm()&0077 != 0) {
 		return nil, errors.New("state.db must be a private regular file")
 	}
-	f, err := os.OpenFile(file, os.O_RDWR|os.O_CREATE, 0600)
+	flags := os.O_RDWR | os.O_CREATE
+	if readOnly {
+		flags = os.O_RDONLY
+	}
+	f, err := os.OpenFile(file, flags, 0600)
 	if err != nil {
 		return nil, err
 	}
@@ -108,16 +113,26 @@ func Open(project, state string) (*Engine, error) {
 		return nil, err
 	}
 	u := url.URL{Scheme: "file", Path: file}
-	db, err := sql.Open("sqlite3", u.String()+"?_foreign_keys=on&_journal_mode=WAL&_synchronous=FULL&_txlock=immediate&_busy_timeout=5000")
+	opt := "?_foreign_keys=on&_journal_mode=WAL&_synchronous=FULL&_txlock=immediate&_busy_timeout=5000"
+	if readOnly {
+		opt = "?mode=ro&_busy_timeout=5000"
+	}
+	db, err := sql.Open("sqlite3", u.String()+opt)
 	if err != nil {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	if _, err = db.Exec(ddl); err != nil {
+	if !readOnly {
+		_, err = db.Exec(ddl)
+	}
+	if err != nil {
 		db.Close()
 		return nil, err
 	}
-	engine := &Engine{acquireAwake: awake.Acquire, db: db, dbInfo: info, runtimeID: hash(binary), state: state, policy: p, fingerprint: h, repo: gitstore.Repo{Dir: project}, agent: codex.Client{Project: project, State: state, Model: p.Model}, tests: gocheck.Runner{Project: project, State: state}}
+	engine := &Engine{acquireAwake: awake.Acquire, db: db, dbInfo: info, runtimeID: hash(binary), state: state, policy: p, fingerprint: h, repo: gitstore.Repo{Dir: project, Workspace: p.CLI != ""}, agent: codex.Client{Project: project, State: state, Model: p.Model}, tests: gocheck.Runner{Project: project, State: state}}
+	if p.CLI != "" {
+		engine.tests = gocheck.Workspace{Runner: gocheck.Runner{Project: project, State: state}, Entry: p.CLI, Target: p.Target, Base: p.Baseline, Allow: p.Allow}
+	}
 	if err = engine.current(); err != nil {
 		db.Close()
 		return nil, err
@@ -171,6 +186,13 @@ func (e *Engine) Add(ctx context.Context, c Contract, priority int) error {
 		return err
 	}
 	defer tx.Rollback()
+	if err := e.insertContract(tx, c, priority, now); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+func (e *Engine) insertContract(tx *sql.Tx, c Contract, priority int, now int64) error {
+	var err error
 	for _, dep := range c.Depends {
 		var n int
 		if err := tx.QueryRow("SELECT count(*) FROM jobs WHERE id=?", dep).Scan(&n); err != nil {
@@ -186,7 +208,7 @@ func (e *Engine) Add(ctx context.Context, c Contract, priority int) error {
 	if _, err = tx.Exec("INSERT INTO confirmations(id,seal) VALUES (?,?)", c.ID, confirmation(c.ID, now, e.fingerprint, encode(c))); err != nil {
 		return err
 	}
-	return tx.Commit()
+	return nil
 }
 func (e *Engine) Prioritize(id string, priority int) error {
 	res, err := e.db.Exec("UPDATE jobs SET priority=? WHERE id=? AND state='queued'", priority, id)
@@ -264,12 +286,13 @@ func (e *Engine) lock() (*os.File, error) {
 	}
 	return f, nil
 }
-func (e *Engine) active() (snapshot, error) {
+func (e *Engine) active() (snapshot, error) { return e.boundRun("active", "") }
+func (e *Engine) boundRun(state, want string) (snapshot, error) {
 	var raw, contract []byte
 	var run, id, policy string
 	var t int64
 	var s snapshot
-	err := e.db.QueryRow("SELECT snapshot,run,id,contract,policy,confirmed FROM jobs WHERE state='active'").Scan(&raw, &run, &id, &contract, &policy, &t)
+	err := e.db.QueryRow("SELECT snapshot,run,id,contract,policy,confirmed FROM jobs WHERE state=? AND (?='' OR id=?)", state, want, want).Scan(&raw, &run, &id, &contract, &policy, &t)
 	if err != nil {
 		return s, err
 	}
@@ -313,6 +336,10 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 		return s, err
 	}
 	defer tx.Rollback()
+	affected, err := regressionImpact(tx)
+	if err != nil {
+		return s, err
+	}
 	rows, err := tx.Query("SELECT id,contract,policy,confirmed,run,snapshot FROM jobs WHERE state='queued' ORDER BY priority DESC,seq")
 	if err != nil {
 		return s, err
@@ -338,7 +365,7 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 		}
 		upstream := map[string]string{}
 		for _, dep := range contract.Depends {
-			if seal := dependencies[dep]; seal != "" {
+			if seal := dependencies[dep]; seal != "" && !affected[dep] {
 				upstream[dep] = seal
 			}
 		}

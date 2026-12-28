@@ -48,6 +48,7 @@ type Timing struct {
 	Attempts         []AttemptTime     `json:"attempts"`
 	Resumptions      []Interval        `json:"resumptions"`
 	Resumption       int64             `json:"resumption_ms"`
+	Recoveries       []RecoveryGrant   `json:"recoveries,omitempty"`
 
 	// ProbePreflight is included in Verification. Import repairs are
 	// counted only after a successful recompile, before any candidate.
@@ -244,6 +245,13 @@ func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx, s snapshot) erro
 	if err = rows.Err(); err != nil {
 		return err
 	}
+	grants, err := readGrants(tx, *t.Run)
+	if err != nil {
+		return ErrTimeline
+	}
+	for _, g := range grants {
+		t.Recoveries = append(t.Recoveries, g.RecoveryGrant)
+	}
 	var exists bool
 	if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='resumptions')").Scan(&exists); err != nil || !exists {
 		return err
@@ -306,6 +314,24 @@ func (t *Timing) calculate() error {
 		return ErrTimeline
 	}
 	t.Total = end - t.Confirmed
+	// Explicit grants are instantaneous decisions between actual attempts.
+	// Validate the step before exposing any field from the private journal.
+	pos := 0
+	for _, g := range t.Recoveries {
+		if t.Claimed == nil || g.Authorized < *t.Claimed || g.Authorized > end {
+			return ErrTimeline
+		}
+		for pos < len(t.Attempts) && (t.Attempts[pos].Step != g.Step || t.Attempts[pos].Number != g.Attempt) {
+			pos++
+		}
+		if pos == len(t.Attempts) || t.Attempts[pos].Outcome != "failed" || t.Attempts[pos].Ended == nil || *t.Attempts[pos].Ended > g.Authorized {
+			return ErrTimeline
+		}
+		pos++
+		if pos < len(t.Attempts) && (t.Attempts[pos].Started < g.Authorized || t.Attempts[pos].Step != g.Step) {
+			return ErrTimeline
+		}
+	}
 	if t.State == "queued" {
 		if (t.Run != nil) != t.Early || t.Claimed != nil || t.Early && !runIDPattern.MatchString(*t.Run) {
 			return ErrTimeline

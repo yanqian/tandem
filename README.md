@@ -6,6 +6,21 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Milestones 10–15 — From a request to a verified delivery
+
+[Roadmap (中文)](docs/roadmap.md) · [Architecture](docs/architecture.md)
+
+| Milestone | What you can do |
+| --- | --- |
+| [M10 · Go projects](docs/M10.md) | Enroll a trusted multi-module Go CLI, protect existing tests and verify every module offline. |
+| [M11 · Self-hosting](docs/M11-report.md) | Run `tandem inspect CONTRACT.yaml` outside a project. Tandem implemented this command on its own M9 checkout. |
+| [M12 · Recovery](docs/M12.md) | Check `recovery ID` and resume eligible work without discarding verified steps or a rejection. |
+| [M13 · Background regression](docs/M13.md) | Run `regression-worker` separately. Require `release-check COMMIT` before publishing that exact commit. |
+| [M14 · Acceptance accuracy](docs/M14-report.md) | Inspect the 30 blind trials, including five missing-evidence cases with no verdict. |
+| [M15 · Feature Planning](docs/M15.md) | Run `plan REQUEST.txt`, review the independently checked contracts, then use `enqueue-plan PLAN_ID` to confirm the whole batch. |
+
+Planning uses the current Codex subscription. Start from a clean, initialized project with a narrow write scope. The [worked example](docs/M15-report.md) follows one request through planning and execution. Source, transcripts, unredacted evidence and hidden checks remain outside this repository.
+
 ## Milestone 9 — Compile private tests before coding
 
 Tandem now compiles the independent suite in isolation before coding starts. The original D15 replay removed one unused import, preserved the test body byte for byte and passed independent review. The original run remains blocked. A fresh D15 run needed no correction, delivered in **117.454 seconds** and passed **378/378** external checks. This single repeat leaves the M8 percentiles unchanged.
@@ -34,7 +49,7 @@ One of two new Normal features reached a verified local delivery in under five m
 
 A continuous worker can prepare one waiting feature’s private acceptance plan while working on the current feature. Coding and delivery stay serial. The planner sees only the confirmed public contract. `timing ID` reports `queue_overlap_ms` so time spent planning in the queue is counted once. The subscription adapter stops invalid event streams early and pauses new model requests for a minute after a recognized 429 response.
 
-The controlled comparison reduced median batch time by 13%. The first two live batches on `gpt-6-astra` encountered rate limits. On `gpt-6.2-astra`, all three Simple features passed 111 independent checks each, with confirmation-to-delivery times of 71, 67 and 64 seconds. All nine model calls used separate sessions and succeeded. The ordinary-feature P90 remains unmeasured.
+The controlled comparison reduced median batch time by 13%. The first two live batches on `gpt-6-astra` encountered rate limits. On `gpt-6.2-astra`, all three Simple features passed 111 independent checks each, with confirmation-to-delivery times of 71, 67 and 64 seconds. All nine model calls used separate sessions and succeeded. The [M8 trial](docs/M8-report.md) subsequently measured ordinary features.
 
 ## Milestone 4 — Continuous delivery on one worker
 
@@ -89,7 +104,7 @@ The normal suite does not contact a model. The [walkthrough](docs/M1.md#从空�
 4. Missing evidence triggers targeted verification in the same run. A confirmed defect goes back to coding with a concrete counterexample. Each revised candidate needs evidence valid for that revision.
 5. Once all required checks and independent review pass, the harness records a local commit and a delivery receipt. High-risk or unknown changes require Full before delivery. Release requires Full on the exact release commit.
 
-The worker processes one feature at a time. Users can add and reprioritize queued work while the worker runs. An unresolved defect blocks that feature. Parallel scheduling, background regression and release remain future work.
+The worker processes one feature at a time. Users can add and reprioritize queued work while the worker runs. An unresolved defect blocks that feature. A separate local worker checks delivered revisions. Parallel development and deployment remain outside the current runtime.
 
 ## Milestone 0 — Benchmark
 

@@ -200,6 +200,11 @@ func (e *Engine) verifyActive(ctx context.Context, s snapshot, b binding) error 
 }
 
 func (e *Engine) deliver(ctx context.Context, s snapshot, b binding) error {
+	guard, err := e.enterRegressionBoundary(ctx, s, b)
+	if err != nil {
+		return err
+	}
+	defer guard.Close()
 	if err := e.verifyActive(ctx, s, b); err != nil {
 		return err
 	}

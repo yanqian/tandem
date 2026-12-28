@@ -29,15 +29,24 @@ var (
 	namePattern = regexp.MustCompile("^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,254}$")
 )
 
-type Repo struct{ Dir string }
+type Repo struct {
+	Dir       string
+	Workspace bool
+}
 type Intent struct{ Base, Tree, Commit string }
 
 // Bound decompressed data before it reaches the snapshot size check.
-type output struct{ strings.Builder }
+type output struct {
+	strings.Builder
+	limit int
+}
 
 func (o *output) Write(p []byte) (int, error) {
-	if o.Len()+len(p) > maxBytes {
-		return 0, errors.New("Git output exceeds 128 KiB")
+	if o.limit == 0 {
+		o.limit = maxBytes
+	}
+	if o.Len()+len(p) > o.limit {
+		return 0, errors.New("Git output exceeds snapshot limit")
 	}
 	return o.Builder.Write(p)
 }
@@ -66,6 +75,9 @@ func (r Repo) git(ctx context.Context, input string, args ...string) (string, er
 	}
 	cmd.Stdin = strings.NewReader(input)
 	var out output
+	if r.Workspace {
+		out.limit = workspaceLimit + 1<<20
+	}
 	cmd.Stdout = &out
 	err = cmd.Run()
 	if ctx.Err() != nil {
@@ -159,6 +171,9 @@ func (r Repo) snapshot(ctx context.Context, commit string) (map[string]string, s
 		return nil, "", err
 	}
 	first, _, _ := strings.Cut(raw, "\n")
+	if r.Workspace {
+		return r.nested(ctx, strings.TrimPrefix(first, "tree "))
+	}
 	tree, err := r.object(ctx, "tree", strings.TrimPrefix(first, "tree "))
 	if err != nil {
 		return nil, "", err
@@ -223,6 +238,9 @@ func (r Repo) Head(ctx context.Context) (string, error) {
 	if index != want {
 		return "", errors.New("index differs from HEAD")
 	}
+	if r.Workspace {
+		return head, r.cleanTree(files)
+	}
 	entries, err := os.ReadDir(r.Dir)
 	if err != nil {
 		return "", err
@@ -253,6 +271,9 @@ func (r Repo) Head(ctx context.Context) (string, error) {
 func (r Repo) Prepare(ctx context.Context, base string, files map[string]string, runID string) (Intent, error) {
 	if !oid.MatchString(base) || runID == "" || strings.ContainsAny(runID, "\x00\r\n") {
 		return Intent{}, errors.New("invalid delivery base or run ID")
+	}
+	if r.Workspace {
+		return r.prepareTree(ctx, base, files, runID)
 	}
 	if err := validate(files); err != nil {
 		return Intent{}, err

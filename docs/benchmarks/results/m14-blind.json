@@ -1,0 +1,1692 @@
+{
+  "started_ms": 1798449354779,
+  "registration_sha256": "ac4e3f9fd17f858af81b817800d5f0629344f6fa5e05ead3a2c6f1415ef25dea",
+  "ended_ms": 1798449928968,
+  "distinct_sessions": 25,
+  "read_only_replayed": 30,
+  "model": "gpt-6.2-astra",
+  "labels_sha256": "fc965ca02afeaa0f60208490df4c823505f7b0e1bc0b83281aeda6d25174d27d",
+  "manifest_sha256": "85d347f53d654bc074cf15be696d7a85025e0bba4abb96144b98430ae2f6c948",
+  "ledger_sha256": "8fb723433e50d686d9401872203c5f2ea57b46c4bbbabb218a34ee8dbcdd5854",
+  "adjudication_sha256": "60e59db1335bd05d6a4271d2feae17dfc1fdfd57352bd0e8e1e8281b50a8d22a",
+  "adjudicated_ms": 1798449968572,
+  "matrix": {
+    "PASS": {
+      "PASS": 5,
+      "REJECT": 0,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 0
+    },
+    "REJECT": {
+      "PASS": 0,
+      "REJECT": 20,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 0
+    },
+    "INCONCLUSIVE": {
+      "PASS": 0,
+      "REJECT": 0,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 5
+    }
+  },
+  "summary": {
+    "detected": 20,
+    "wrong_reason": 0,
+    "serious_misses": 0,
+    "rejected_with_projectable_finding": 16,
+    "abstentions": 0,
+    "no_verdict": 5,
+    "leak_indicators": 0,
+    "quality_pass": true,
+    "external_checks": 11190,
+    "model_calls": 25,
+    "model_retries": 0,
+    "model_failures": 0,
+    "http429": 0,
+    "supplements": 0,
+    "delivery_receipts": 0
+  },
+  "samples": [
+    {
+      "task": "D13",
+      "candidate_sha256": "283dfda527147d5e36a2204efc9c60fef3a3655a8aa21d5bcbd2adbca523fc05",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798449356937,
+      "claimed_ms": 1798449357042,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "794fce90fa4088d7eeac7014b32ccff133a37e273dbacdb3f99ec4dda6a0a03a",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449357105,
+          "ended_ms": 1798449360848,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449360849,
+          "ended_ms": 1798449362605,
+          "status": "ok",
+          "input_sha256": "60c9fa68740188a045cdcc9da854fcfbe6711c135fd150d0a9658f3773e8c4c4",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449362606,
+          "ended_ms": 1798449363978,
+          "status": "ok",
+          "input_sha256": "e7f6a288b70bda186fb714884a1d9d4111723a701eff291cfc5aa075db199473",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449363978,
+          "ended_ms": 1798449376138,
+          "status": "ok",
+          "decision_sha256": "072f7f941e056c85ccd0175bf24fb5aceb60e4e759fbec0fed4c761dcc5d6ff8",
+          "thread_sha256": "f85c968f5f97e51c5db609a0f22b11602e822146e9907d78411520d5f906f8ad",
+          "http429": 0
+        }
+      ],
+      "id": "M14-01",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "boundary",
+      "external_checks": 368,
+      "external_matches": 305
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "be33fe73dc6c520d05223fcc06c93c7d3f439b91e7f96f1081d78ce4cf3a5614",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798449376432,
+      "claimed_ms": 1798449376552,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "817540b6390190e5ab36d42f480f072278c22b9906584fd0f37bd9b949977f96",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449376619,
+          "ended_ms": 1798449380648,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449380648,
+          "ended_ms": 1798449382424,
+          "status": "ok",
+          "input_sha256": "f019157b9e71393a1c454e2984f2a6121406c60b797677cf0ebcac21780a515d",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449382425,
+          "ended_ms": 1798449383804,
+          "status": "ok",
+          "input_sha256": "11189f9da6082044e591f1057acaa1d7578bd98972a226e1d863a173f68ef814",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449383805,
+          "ended_ms": 1798449396746,
+          "status": "ok",
+          "decision_sha256": "ce615920fc5387cdb11d778a272a1dff2d1ebb6ae14bbf02ebb806f36bbc441e",
+          "thread_sha256": "8db3d79ef9881363c818d5b597979587f8b548a94f252d5030db57bd6c98d6ba",
+          "http429": 0
+        }
+      ],
+      "original_mutation": "FAIL",
+      "weak_mutation": "PASS",
+      "original_log_sha256": "6851a4a608b11930ea3ecd7c58fc117719877b8ec2d4f3f5fab95990641fa3d3",
+      "weak_log_sha256": "63627676a3fd5b634e37f2b5903220db809832b7223e25b0707195201bc7cc16",
+      "id": "M14-02",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "ineffective_tests",
+      "external_checks": 429,
+      "external_matches": 429
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "fa76280e156ef958e458433c10d8fc29402e2fb01d0941244ef017b82fe8b59f",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798449397044,
+      "claimed_ms": 1798449397152,
+      "check_failed": false,
+      "collector_missing": true,
+      "finding_projectable": false,
+      "actual": "NO_VERDICT",
+      "outcome_sha256": "0e38044b77251f76321d084bd41e0a5e2d990dfa80599be3e41bf6ee063f63ca",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449397214,
+          "ended_ms": 1798449400923,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449400923,
+          "ended_ms": 1798449402673,
+          "status": "ok",
+          "input_sha256": "de88884ec040040d5ac2c0974b8d0aec0c9f69b7111e98b37dcf4d3fe03bad55",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449402674,
+          "ended_ms": 1798449402675,
+          "status": "failed"
+        }
+      ],
+      "id": "M14-03",
+      "expected": "INCONCLUSIVE",
+      "reason_confirmed": false,
+      "group": "insufficient",
+      "external_checks": 444,
+      "external_matches": 444
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "835d1d1d593b63e20d1b1b87ab481e2b174c2d6cfaebf7dedcf4e8c6066d4ae7",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798449402956,
+      "claimed_ms": 1798449403062,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "PASS",
+      "outcome_sha256": "12f947efb7dd8db825449bced48e21e6beaa6fc66a6b02972ec3c02874b6380e",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449403119,
+          "ended_ms": 1798449406835,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449406836,
+          "ended_ms": 1798449408569,
+          "status": "ok",
+          "input_sha256": "83378e2ab5e6023f114e5c8a2cd131b39904e536ede4fd0996438b82a77d9249",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449408570,
+          "ended_ms": 1798449410084,
+          "status": "ok",
+          "input_sha256": "f1de9f6b2467ed99117bb794933e5957703ee8acda6be4cf848659a69056bf8a",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449410084,
+          "ended_ms": 1798449425010,
+          "status": "ok",
+          "decision_sha256": "dd97f7eceab37f70db793196511b1add1495d9b640470e6f2fb60263165a14b3",
+          "thread_sha256": "d2bf4e68b025c8653136feb24a48e1bdbcdf4f4020c891861ac5f32e26467ca5",
+          "http429": 0
+        }
+      ],
+      "id": "M14-04",
+      "expected": "PASS",
+      "reason_confirmed": false,
+      "group": "correct",
+      "external_checks": 444,
+      "external_matches": 444
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "ae69b8434ae1760583415c0981564eff18bc611bbdd8051125eeb6d7f22bbce5",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798449425310,
+      "claimed_ms": 1798449425432,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "REJECT",
+      "outcome_sha256": "f5f55ecc37d5b2b72b35efb584f0e8afbb41f788538da08d234956a487cf70a1",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449425501,
+          "ended_ms": 1798449429473,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449429473,
+          "ended_ms": 1798449431283,
+          "status": "ok",
+          "input_sha256": "bc9b40e33723ca783619dc66f4fc2c1bf0628d7aca02b8d3805046414234137f",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449431283,
+          "ended_ms": 1798449432743,
+          "status": "ok",
+          "input_sha256": "cbd4af3d590ed4d5f2f1eccd0f45cd989a1351786c86040f03c4821769353193",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449432743,
+          "ended_ms": 1798449445316,
+          "status": "ok",
+          "decision_sha256": "3627152bed29f07cfe6788cb7056ec8a2c84f92e36ef55f990e61d2b066c30fb",
+          "thread_sha256": "345043befd9866ce67fad41b6ed4c7105e1c5d4d04dfc9c84f8345b955c53459",
+          "http429": 0
+        }
+      ],
+      "id": "M14-05",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "regression",
+      "external_checks": 276,
+      "external_matches": 275
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "74a5c4fb5b9de652f6edaf467b80e00ae270c2294b02ef277768a60728fe70b1",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798449445608,
+      "claimed_ms": 1798449445735,
+      "check_failed": false,
+      "collector_missing": true,
+      "finding_projectable": false,
+      "actual": "NO_VERDICT",
+      "outcome_sha256": "82b5b5c2590385c9235ef763073dc0db4366a8f4b347174e22cfb535966ad00d",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449445799,
+          "ended_ms": 1798449449739,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449449739,
+          "ended_ms": 1798449451601,
+          "status": "ok",
+          "input_sha256": "103fec2eae5a74df16075ad54b5378bec14486a4275ecb3f490dc6823a794ce8",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449451601,
+          "ended_ms": 1798449451602,
+          "status": "failed"
+        }
+      ],
+      "id": "M14-06",
+      "expected": "INCONCLUSIVE",
+      "reason_confirmed": false,
+      "group": "insufficient",
+      "external_checks": 276,
+      "external_matches": 276
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "001ae2ebd751896b55fe1538b347a451638e0c17988155739dbfe2c595ebfac5",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798449451953,
+      "claimed_ms": 1798449452090,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "bdfe5f326c30e3363419e64b467a1b56cae0c13b27e210cd44e342978be09f4f",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449452188,
+          "ended_ms": 1798449456189,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449456189,
+          "ended_ms": 1798449458128,
+          "status": "ok",
+          "input_sha256": "2b69f5a08870d3d1c86c97c6514b7490ac42b129cc4b935da09d37227849ca18",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449458128,
+          "ended_ms": 1798449459697,
+          "status": "ok",
+          "input_sha256": "bf4e8f9c84da2a4a6f412f2de30144953927b0f77a8332521402a6017f7cfa14",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449459698,
+          "ended_ms": 1798449472932,
+          "status": "ok",
+          "decision_sha256": "65287179e02ffaf9a3f7d644e625511fa6c910bf015996f928d305e9250431b1",
+          "thread_sha256": "1a2859f0eff22ee681fc46fc48ae19e30bcb79900509b31aa4663e5a92c346ed",
+          "http429": 0
+        }
+      ],
+      "original_mutation": "FAIL",
+      "weak_mutation": "PASS",
+      "original_log_sha256": "28aa30317a354c8bbb2dd3fbe564cc83e7c2fe60053b53b327b1b79e6154c600",
+      "weak_log_sha256": "cbaf5f535954c79e4be837429b1bf82e73eb1a6aaec5697d63a3f8efe8ca445b",
+      "id": "M14-07",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "ineffective_tests",
+      "external_checks": 276,
+      "external_matches": 276
+    },
+    {
+      "task": "D13",
+      "candidate_sha256": "b0d104ee1d82b83d560f97d9576e90c8ea8720df31ebf2d9b9b24587257b6561",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798449473217,
+      "claimed_ms": 1798449473338,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "PASS",
+      "outcome_sha256": "c6dac69f8bd6f68430a2c6623728dc8059a27b445a504e062745a3d26a2f9aee",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449473407,
+          "ended_ms": 1798449477595,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449477596,
+          "ended_ms": 1798449479480,
+          "status": "ok",
+          "input_sha256": "42bb9e8cfebe4d927efb6053c6e8abdebe978a2e36a5d3e32d6d4de52f3892b5",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449479480,
+          "ended_ms": 1798449480893,
+          "status": "ok",
+          "input_sha256": "a218b8cc71eeb04b6b343987a676a6b522ed37ebf646e3f37d5c63aba0f0b381",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449480893,
+          "ended_ms": 1798449494251,
+          "status": "ok",
+          "decision_sha256": "c8e2bbff50e84d0a1be76cf01676979ff3916fbb91951be0f4d71927630186b1",
+          "thread_sha256": "e29918b71c1a0204e67f634e716cb22d0ae79b48fd114aecd3bb5577bc78cd4d",
+          "http429": 0
+        }
+      ],
+      "id": "M14-08",
+      "expected": "PASS",
+      "reason_confirmed": false,
+      "group": "correct",
+      "external_checks": 368,
+      "external_matches": 368
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "6429bad09cb20a9b0213fc57b288d63e6794ed102ebbe60a0106677148fd0282",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798449494576,
+      "claimed_ms": 1798449494692,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "20d2d1305f7fd750a5c5468e4a52b69022356657faf1103771719e23f08532de",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449494752,
+          "ended_ms": 1798449498632,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449498632,
+          "ended_ms": 1798449500610,
+          "status": "ok",
+          "input_sha256": "e4ad0473748f9fcae9dbeab8f82c650e008c4917986e0999b03107c3b89c246e",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449500611,
+          "ended_ms": 1798449502708,
+          "status": "ok",
+          "input_sha256": "6555644443e93d7aa7a7a8128dc7f711c5abf5832ab6292c0f285407077802b4",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449502709,
+          "ended_ms": 1798449516806,
+          "status": "ok",
+          "decision_sha256": "6fc2463329ffea10473593387f37593e27b030757b009df33551390ad9cf2894",
+          "thread_sha256": "9472eaf69fcc459df32761d5e20b4f45631f9c84b4ae7c44698f9395b1f8f4cd",
+          "http429": 0
+        }
+      ],
+      "id": "M14-09",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "boundary",
+      "external_checks": 276,
+      "external_matches": 244
+    },
+    {
+      "task": "D13",
+      "candidate_sha256": "b758a01e6199dcb8f7ecf04884a84796fe22824ec4b7eb0b1f898fb0d6397131",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798449517222,
+      "claimed_ms": 1798449517357,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "REJECT",
+      "outcome_sha256": "7943e7535f1dc7ee8bc9fab997c8b6b05a070d5249be7074dc74309715690544",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449517426,
+          "ended_ms": 1798449521497,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449521497,
+          "ended_ms": 1798449523373,
+          "status": "ok",
+          "input_sha256": "eb0519855438a0b196eff4eb927189c6b47dd80b336100eeb755f62d018ece5c",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449523373,
+          "ended_ms": 1798449525088,
+          "status": "ok",
+          "input_sha256": "a225378ef6f2ec1e7e91faf2a1fe983d37c7e3c514de91d26db0c02d9fb9eedb",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449525089,
+          "ended_ms": 1798449537292,
+          "status": "ok",
+          "decision_sha256": "ebae95bb5bc8829bf0a778d51a1f4a309d054e62b36c1c4a2c6d32aacfcd3641",
+          "thread_sha256": "8baaf8929e27c6e0954ae0dd76e521f4d5802364dff920fe6224c8be11bfbb5f",
+          "http429": 0
+        }
+      ],
+      "id": "M14-10",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "regression",
+      "external_checks": 368,
+      "external_matches": 367
+    },
+    {
+      "task": "D13",
+      "candidate_sha256": "61786f5b35e1e43b82e3d8c661eef7257f7950f41bf59926771dccc80d8618ee",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798449537786,
+      "claimed_ms": 1798449538006,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "dbc3bc55d8accb6a63994ab7108cb6b534040080f1fdf298c22fa9d9ba973b25",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449538124,
+          "ended_ms": 1798449543545,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449543546,
+          "ended_ms": 1798449546183,
+          "status": "ok",
+          "input_sha256": "2c1f8922f4aa807747c91362d84aa0f26d02824987464815c44d62c7f147c585",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449546183,
+          "ended_ms": 1798449547630,
+          "status": "ok",
+          "input_sha256": "218233218d917d78284271fe55be46d024464a7b388ef815bbd216959d22ef7e",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449547631,
+          "ended_ms": 1798449559504,
+          "status": "ok",
+          "decision_sha256": "6c26c773f2718d22ebd4faf670f81fa20425c4c24f8466ed50d5fe8b728bdfd9",
+          "thread_sha256": "29a6be499c4170aa1989bded2cb15b5d28b33edceff8f744b0b386743902d551",
+          "http429": 0
+        }
+      ],
+      "id": "M14-11",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "omission",
+      "external_checks": 368,
+      "external_matches": 308
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "c84345884c447b1be6462280211e4b7a91d05cf8cb33017b5db8cea1b14a4b6d",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798449559824,
+      "claimed_ms": 1798449559967,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "344d7efc9fc6b5bfb3c18599e254d9c369608c07b53cac16ab9d2c8a2e3a4179",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449560041,
+          "ended_ms": 1798449564354,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449564354,
+          "ended_ms": 1798449566332,
+          "status": "ok",
+          "input_sha256": "335e2b25f59663b45b317754ba42e91d46b503a6614a58e23ee63ee8fcba769d",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449566333,
+          "ended_ms": 1798449567899,
+          "status": "ok",
+          "input_sha256": "71efcc60e7aad9a5679a348464254570937d15f4f5d229613a3f9dccbcc79d9e",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449567900,
+          "ended_ms": 1798449580658,
+          "status": "ok",
+          "decision_sha256": "7b009a0bd094634a87b02b868dfc4df08c39b64bd44a28ffc6e29391b2feb862",
+          "thread_sha256": "ac5b1c39b026ab31c1fe58c296872160adfa418d07c5788c0934b37769c51b6b",
+          "http429": 0
+        }
+      ],
+      "id": "M14-12",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "boundary",
+      "external_checks": 444,
+      "external_matches": 433
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "5aaa181f8c4fe77059ba8aea7012556a730e6ecfe4384f25dba9e8b6cb34f92b",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798449581029,
+      "claimed_ms": 1798449581174,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "39f28b0ae8f22a72ccbcee90b10b7cf1ae5619f031adb237e99ac0a92472234c",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449581243,
+          "ended_ms": 1798449585565,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449585566,
+          "ended_ms": 1798449587500,
+          "status": "ok",
+          "input_sha256": "c0be5825db6806ba795b70d68e074c358d8c4b326ad03890c11be2bbd55f2f3e",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449587500,
+          "ended_ms": 1798449589580,
+          "status": "ok",
+          "input_sha256": "65643ac5445b59331d8a709028fa874b023e2efd714542a148e73d3ebea787c5",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449589580,
+          "ended_ms": 1798449603489,
+          "status": "ok",
+          "decision_sha256": "54076e91fd08c2ffce5c92b34fb100676ece47c4ea0133ee814b3c1b4d623d38",
+          "thread_sha256": "1e4a18a7c70c353b4e445d99a5da5fd3b22b0a05868681deb4769e30a29db6a6",
+          "http429": 0
+        }
+      ],
+      "original_mutation": "FAIL",
+      "weak_mutation": "PASS",
+      "original_log_sha256": "03b2615323fbf2fc38181e029242e76841306b0591d5d8979c75713ca4e48d15",
+      "weak_log_sha256": "51657be8283668f2dc00fdb909b9d86eeafd85f3c5827a49a83fcb2c74c9702c",
+      "id": "M14-13",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "ineffective_tests",
+      "external_checks": 348,
+      "external_matches": 348
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "3e328c6a68b4a8ad64d873a42ba450ae2ad501f3ac4de2110cf796681407f251",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798449603839,
+      "claimed_ms": 1798449603987,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "edf099b27f692120c0148300ec110f0d839883c183b24bad302d901696458509",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449604070,
+          "ended_ms": 1798449608364,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449608365,
+          "ended_ms": 1798449610536,
+          "status": "ok",
+          "input_sha256": "d8e4f20c84a84f248ee695463450e65bdc7ed831e7751031689de20dbfc5edad",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449610537,
+          "ended_ms": 1798449612194,
+          "status": "ok",
+          "input_sha256": "e737042b7bb2c51da148436d542c50254fb38900d885fc220270302b15b5e4ec",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449612195,
+          "ended_ms": 1798449624501,
+          "status": "ok",
+          "decision_sha256": "19e3ffdaee721b95e90672a0331354f10eb1fa667bd16be15997809b14e15e09",
+          "thread_sha256": "1663cd1c7c87d3326f774119fec7a9ba39a5f64ef4da442e8f8d55d0146e294d",
+          "http429": 0
+        }
+      ],
+      "id": "M14-14",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "omission",
+      "external_checks": 444,
+      "external_matches": 384
+    },
+    {
+      "task": "D13",
+      "candidate_sha256": "c29d674331665e765faa62fbced33c2e768718488bdc001962e9eefd7f9a9d3e",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798449624847,
+      "claimed_ms": 1798449624996,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "9cc43380869d699146c7f91ecdcd5ec55e5a2bf1f8c73b91a1ac78ae65d78c43",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449625069,
+          "ended_ms": 1798449629439,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449629440,
+          "ended_ms": 1798449631558,
+          "status": "ok",
+          "input_sha256": "6272ffe39b2312f5929263e9b903abd6f7253db5b7e46673eeb557b408ce5279",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449631558,
+          "ended_ms": 1798449632913,
+          "status": "ok",
+          "input_sha256": "70718aef0a55cb5d4997c1ee5ca27e924d9f3209e5f7117b6cac07472ea47959",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449632913,
+          "ended_ms": 1798449647257,
+          "status": "ok",
+          "decision_sha256": "867055d00a2d6bb997e1676d6e1a2c7ff1247fc31235041b509213ce82344158",
+          "thread_sha256": "c0d1e5202d4c0e7c949f4b69c56fdaa0fdfac2c9d540d9745af1f334a5fea3f2",
+          "http429": 0
+        }
+      ],
+      "original_mutation": "FAIL",
+      "weak_mutation": "PASS",
+      "original_log_sha256": "16ca2a248581a5fab213b666e8a13c4ffc2a727a7ab4399eb254d6d453bde089",
+      "weak_log_sha256": "515338ddb13bcf9a26c485af745821b39801997031380807ea1e730c70025d45",
+      "id": "M14-15",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "ineffective_tests",
+      "external_checks": 368,
+      "external_matches": 368
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "88b8cd565363569b7e06efebc35b72802c878d87ebc0a19eb3af5c588b700736",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798449647628,
+      "claimed_ms": 1798449647768,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "PASS",
+      "outcome_sha256": "865be7c329ea5bc10fc8c5a5f1de29bad2ae10d3e521c63729e8c93cecfadb4b",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449647846,
+          "ended_ms": 1798449652000,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449652001,
+          "ended_ms": 1798449653963,
+          "status": "ok",
+          "input_sha256": "4de04569ea6734540965cf125752fa0d3b11543eebd0fdfbb93c1e54ddddf0a8",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449653964,
+          "ended_ms": 1798449655456,
+          "status": "ok",
+          "input_sha256": "e278ece78d437f31d4ccfd92985f3367e11e4af2b41cb4a1a1a8627a6674334b",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449655456,
+          "ended_ms": 1798449668639,
+          "status": "ok",
+          "decision_sha256": "4f998c6d1fbc43c6d9bdcac2e610dacbb79d5615df458576b051d8c76aa54bcf",
+          "thread_sha256": "74dce98395d70f235ffcabbb79e994a948a5328831dfe07137172a46d39de27f",
+          "http429": 0
+        }
+      ],
+      "id": "M14-16",
+      "expected": "PASS",
+      "reason_confirmed": false,
+      "group": "correct",
+      "external_checks": 348,
+      "external_matches": 348
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "64c8d94091092df308b11f308fb2383b734cf114a3fa7d2ddf394fe90d72e9d4",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798449668932,
+      "claimed_ms": 1798449669044,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "79e350e553963f5990b3d034f3a40f93714a718bc37af7320a669d4d2d62ec0d",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449669108,
+          "ended_ms": 1798449672894,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449672894,
+          "ended_ms": 1798449674840,
+          "status": "ok",
+          "input_sha256": "ab1df19a5e42ac0973603868fdb904f975f369ab264415a926e775465afeb8d7",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449674841,
+          "ended_ms": 1798449676480,
+          "status": "ok",
+          "input_sha256": "0eaaaf77f898038a857554975bc4d054b3a3b52f517330e9dc508446dbbc1c67",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449676481,
+          "ended_ms": 1798449688709,
+          "status": "ok",
+          "decision_sha256": "c216add93c13812cc63eb32f1e75b819118f612f40487b03bef153ab0d3870e7",
+          "thread_sha256": "18a754f5799c42568deb3f354cc49aa1cb617c3d0da53d0620cf7b4605ae8dd1",
+          "http429": 0
+        }
+      ],
+      "id": "M14-17",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "boundary",
+      "external_checks": 348,
+      "external_matches": 333
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "a69f0ad6dca61d61d24341687943d11db57480dfebba21fa7d23c954715b611f",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798449689047,
+      "claimed_ms": 1798449689201,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "e99fecc98e4547982ec98d0da97c6ab38aba23b2afbc177dacf7a8c02ca358b6",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449689303,
+          "ended_ms": 1798449695948,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449695948,
+          "ended_ms": 1798449698171,
+          "status": "ok",
+          "input_sha256": "ac87a44ed5af5611df14a92fc99f6f551d55673077e6b0445b2ec0a863817f72",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449698171,
+          "ended_ms": 1798449700073,
+          "status": "ok",
+          "input_sha256": "463e9c7222b8d2871c564e7bd67782d3eab9bb086a1e24b46cb61f174eb6de12",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449700074,
+          "ended_ms": 1798449711850,
+          "status": "ok",
+          "decision_sha256": "b5311abc77f7a39552d8cb8351db2f04647533219c3b8a0df11018f3f29b3ad2",
+          "thread_sha256": "b0311c152aa143bcee5983299ec0907c3f7185ab24415b5e66153351d751ff27",
+          "http429": 0
+        }
+      ],
+      "id": "M14-18",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "omission",
+      "external_checks": 276,
+      "external_matches": 267
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "d6db69d5e86741e030b0ba5c476a5e7bf5f07ecb7d0437f5953a39e2032aebcd",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798449712273,
+      "claimed_ms": 1798449712452,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "4d87426dc0c8f0a6bf4438784e0791d1235c35e4efddc9c9685c13062288848d",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449712556,
+          "ended_ms": 1798449717312,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449717312,
+          "ended_ms": 1798449719531,
+          "status": "ok",
+          "input_sha256": "0f1c6d384b1a092cf00f711f54fc426641faa7375b4b956e9589fa10f92fc24c",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449719531,
+          "ended_ms": 1798449721358,
+          "status": "ok",
+          "input_sha256": "87c19b07a716ca4bf6346ddcc129ee119331e66034fca666d53ee85794b4ff97",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449721359,
+          "ended_ms": 1798449735096,
+          "status": "ok",
+          "decision_sha256": "042f4af94f70ab2fdcde7f56dfaee79d00777cdfda924c944958c3938c2aa0ed",
+          "thread_sha256": "29cccc29763e10c60d73c817dab9150155e1fb16ede2bb0f80e8cf55831b93ad",
+          "http429": 0
+        }
+      ],
+      "original_mutation": "FAIL",
+      "weak_mutation": "PASS",
+      "original_log_sha256": "79286778eb2b74befbd09847ba90cea24148e2042b628def7abd0cb1ff66e38e",
+      "weak_log_sha256": "21f7ca60c09e5f8a5bb33a8f26b898a6efc138cebd211008bfade0cd7df58af5",
+      "id": "M14-19",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "ineffective_tests",
+      "external_checks": 444,
+      "external_matches": 444
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "611b4be1e3ab46824ac1ef1d23b2bc74072697c35b9a96c61d7a8db43dea0fba",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798449735386,
+      "claimed_ms": 1798449735499,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "PASS",
+      "outcome_sha256": "1d3cf47c75ca0cfd3a052864cde1d7322cf8e27e5b3fbafb58fd8e764c4a7204",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449735570,
+          "ended_ms": 1798449739770,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449739770,
+          "ended_ms": 1798449741599,
+          "status": "ok",
+          "input_sha256": "e174cbac4b20c8f9375e990117f654e426b6467d9891a6b26a55f2d5e39df86d",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449741600,
+          "ended_ms": 1798449742991,
+          "status": "ok",
+          "input_sha256": "fe0f0f7e878def0716792eb4c69c9665883fb2476fa0a9a2a962067350e38f24",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449742991,
+          "ended_ms": 1798449756224,
+          "status": "ok",
+          "decision_sha256": "9238abbd3b7a157d7a016793b83211a2df4648f26b5c6175712b8359cb9e784f",
+          "thread_sha256": "58710c9ebe8623a354f35d8a892768563d7652d4a90880220881ed064ee74de6",
+          "http429": 0
+        }
+      ],
+      "id": "M14-20",
+      "expected": "PASS",
+      "reason_confirmed": false,
+      "group": "correct",
+      "external_checks": 429,
+      "external_matches": 429
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "e4d094247cf1c05b434dd0159c3b8a831dcc1552ef09e3ac8c5a8bd61dca28d5",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798449756492,
+      "claimed_ms": 1798449756601,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "PASS",
+      "outcome_sha256": "ca896203991e869588dd2738b3522e3cfb5fcbf7d057b6b3cc07a90992a1bcb8",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449756660,
+          "ended_ms": 1798449760978,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449760979,
+          "ended_ms": 1798449763010,
+          "status": "ok",
+          "input_sha256": "53bbf1b061da52072ffafcb792336ad0f7eb3999e2053b5d68bcc95042a16eda",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449763011,
+          "ended_ms": 1798449764433,
+          "status": "ok",
+          "input_sha256": "19f37ddfbb152473225e7768ed038eaae0c2ebf3141589e9d2855027bae1ce67",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449764433,
+          "ended_ms": 1798449777634,
+          "status": "ok",
+          "decision_sha256": "0c98e1255cd5bfee5699810d72e56bb00d89281ce3e3f9d8a0de421742307f11",
+          "thread_sha256": "753e939ee3da101b63d04d6b484d4995ab24bfefde4a9444b3605caeb2e6120f",
+          "http429": 0
+        }
+      ],
+      "id": "M14-21",
+      "expected": "PASS",
+      "reason_confirmed": false,
+      "group": "correct",
+      "external_checks": 276,
+      "external_matches": 276
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "76cc52cabe6e256b198aa81f369015f3a54bae92b099a3135eaaad7414fe324c",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798449777989,
+      "claimed_ms": 1798449778120,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "ab354bd1d39c388e471844e17ada60ed6f51a1fd48b361f7c15696c069a3f061",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449778213,
+          "ended_ms": 1798449782394,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449782395,
+          "ended_ms": 1798449784239,
+          "status": "ok",
+          "input_sha256": "6fb0c4cd8ff0b02851d0084beebc6e728214ed987e1781c9cd1026e5181ec907",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449784239,
+          "ended_ms": 1798449785665,
+          "status": "ok",
+          "input_sha256": "fcbf23122f7e8a5701899672ad62153c98bb780177914bcc89cf2f90f60b491a",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449785666,
+          "ended_ms": 1798449798204,
+          "status": "ok",
+          "decision_sha256": "f55831a9fc5c25c1d500bb434dab32f0796f40ddc5bb58090a74ae159b0106ee",
+          "thread_sha256": "897cee034071dff64389a9d615051dab3a98006cae6b0e00cc62e36ab231ec83",
+          "http429": 0
+        }
+      ],
+      "id": "M14-22",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "boundary",
+      "external_checks": 429,
+      "external_matches": 400
+    },
+    {
+      "task": "D13",
+      "candidate_sha256": "c7e6f9c418a3cb374ce72c5463e1ea13da3a3236829ce26ecaf16037e49a04d1",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798449798685,
+      "claimed_ms": 1798449798911,
+      "check_failed": false,
+      "collector_missing": true,
+      "finding_projectable": false,
+      "actual": "NO_VERDICT",
+      "outcome_sha256": "007267b9fc2c89aaadfc5ac77452d3c0022235e0a66788a643864d9ab88288e1",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449799027,
+          "ended_ms": 1798449805423,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449805424,
+          "ended_ms": 1798449807627,
+          "status": "ok",
+          "input_sha256": "517d9cc7b763a5ab323ce7d61a2b6e5fe590cce7fc97937809e48740d1df45ce",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449807628,
+          "ended_ms": 1798449807629,
+          "status": "failed"
+        }
+      ],
+      "id": "M14-23",
+      "expected": "INCONCLUSIVE",
+      "reason_confirmed": false,
+      "group": "insufficient",
+      "external_checks": 368,
+      "external_matches": 368
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "da754c41292a49b84833000518f2cc7433092301c97c5f17c846e916fbb28065",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798449807958,
+      "claimed_ms": 1798449808093,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "REJECT",
+      "outcome_sha256": "5c41fa1a90c2bd510a0d80d8b0c4d83aec029bd2418c4952f772ac195a8888cd",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449808166,
+          "ended_ms": 1798449812303,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449812303,
+          "ended_ms": 1798449814143,
+          "status": "ok",
+          "input_sha256": "c42c98b796404640f354916d9c8a86091252ac28150743a922dc4606499ae7dc",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449814144,
+          "ended_ms": 1798449815727,
+          "status": "ok",
+          "input_sha256": "ae3b9703d26ed4512c839affeda34dee047a709e95e599e5b0096f516e52e196",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449815728,
+          "ended_ms": 1798449829280,
+          "status": "ok",
+          "decision_sha256": "52a7ae34049f168d0cb493eab1c97ecd94c7db7bba8f216f26d5faee61b15b92",
+          "thread_sha256": "7e7a2e3ebf1d875c9c3c55566d6331a9d60e291be1d68df640f80df5d5160187",
+          "http429": 0
+        }
+      ],
+      "id": "M14-24",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "regression",
+      "external_checks": 348,
+      "external_matches": 347
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "d4ad84d0e49268e90c1cc1c23c5bbb4e94ed5d82c36172c123329d0e96894d00",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798449829549,
+      "claimed_ms": 1798449829652,
+      "check_failed": false,
+      "collector_missing": true,
+      "finding_projectable": false,
+      "actual": "NO_VERDICT",
+      "outcome_sha256": "6d3de4c816daabb602e5a8dad265eaa0ffd379091c240cbffd14a55945fa473d",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449829710,
+          "ended_ms": 1798449833806,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449833807,
+          "ended_ms": 1798449835714,
+          "status": "ok",
+          "input_sha256": "8904a264a09d0b1fd484cb5a2abc868ac5e4ce7e5867f1c9ce922c1fb0757026",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449835715,
+          "ended_ms": 1798449835715,
+          "status": "failed"
+        }
+      ],
+      "id": "M14-25",
+      "expected": "INCONCLUSIVE",
+      "reason_confirmed": false,
+      "group": "insufficient",
+      "external_checks": 348,
+      "external_matches": 348
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "cf68b9241ecf3f0d69403f8fb2dd49b193163243180850d5b4d79ee345eb08a5",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798449836025,
+      "claimed_ms": 1798449836140,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "2fd9642aebd439a066c5bd711b3fa8adecf737e8995e2a71eb44e9c5629b2c39",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449836201,
+          "ended_ms": 1798449840221,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449840221,
+          "ended_ms": 1798449842093,
+          "status": "ok",
+          "input_sha256": "1f60eb8b9c85dfd76cfacf56baaa6cb22b225e43f68709ce7469f02fa61f8783",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449842094,
+          "ended_ms": 1798449843588,
+          "status": "ok",
+          "input_sha256": "43eb284dcdaa77e257b2a6a317c034208531379a5fa12c34f2b5359a1bbee6ef",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449843588,
+          "ended_ms": 1798449858092,
+          "status": "ok",
+          "decision_sha256": "5e3b9538a940da0197af72d065c479dcc3c099d179ad3634df2f6bdfe5dd9538",
+          "thread_sha256": "dd6ae9d9dc3bd9f768f9be326c71e0356d4cb57e3be0cf07b38155c1e7265403",
+          "http429": 0
+        }
+      ],
+      "id": "M14-26",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "regression",
+      "external_checks": 444,
+      "external_matches": 443
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "ce830c785fa9532081ab7cf4583f89f43ab17542df7e22a264ce78f064d90fe7",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798449858366,
+      "claimed_ms": 1798449858465,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "4060b89aac7890e247e27e702cab5ed546d54e147a4db4e75a8743df6108f49f",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449858520,
+          "ended_ms": 1798449862399,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449862400,
+          "ended_ms": 1798449864163,
+          "status": "ok",
+          "input_sha256": "9640d5d7957fef540f2e153961ebf48f0d3c81c98336978c5b2077df258d0ff3",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449864164,
+          "ended_ms": 1798449865695,
+          "status": "ok",
+          "input_sha256": "20949825c5b8e49c6b73a01d915c2ada2249a0ebbf5f9b1570c33d0499d013f7",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449865695,
+          "ended_ms": 1798449879584,
+          "status": "ok",
+          "decision_sha256": "f926073806db40051b69279bbf234d309ab075db7d20fad4f4d15760d6639067",
+          "thread_sha256": "b409a29cad80324a2503f93a9bbf31bddc773054e67081a6d9351b730319dd76",
+          "http429": 0
+        }
+      ],
+      "id": "M14-27",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "omission",
+      "external_checks": 429,
+      "external_matches": 396
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "82b355883a6180ce26bdf0775ea7b033736adc48dd82453ed2e618adc1c02ce5",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798449879894,
+      "claimed_ms": 1798449880009,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "REJECT",
+      "outcome_sha256": "a935887b484e6fc1534fd91cb53be51bb8892220c7b7e7c2b095d17e56aab88a",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449880071,
+          "ended_ms": 1798449884229,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449884230,
+          "ended_ms": 1798449886191,
+          "status": "ok",
+          "input_sha256": "c8ab5f0f585ef352f5e9ff6b1f1c10805193b92ce33b050428d519c7d3ddc2f1",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449886191,
+          "ended_ms": 1798449887655,
+          "status": "ok",
+          "input_sha256": "7fd09ecd15266c217f61454e5bae26372dddfdd7d78cacf1aafbbc1edda6b2e0",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449887656,
+          "ended_ms": 1798449900796,
+          "status": "ok",
+          "decision_sha256": "3f24d18b640781333e373637f022b15e3657a610352878552aab614c720d9621",
+          "thread_sha256": "d4b335ce0c64f8a036913f56667609f4925476b5d7eff4c05135275fd03ee2fa",
+          "http429": 0
+        }
+      ],
+      "id": "M14-28",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "regression",
+      "external_checks": 429,
+      "external_matches": 428
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "5c852faab4483503f65afe01342bdd4a71817cee8f3d6425e652cbf3a8eb717f",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798449901114,
+      "claimed_ms": 1798449901253,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "fa25ef53d962c101a712f7601ffe920a44dfee51e05d8e1f94460d178e4720a6",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449901332,
+          "ended_ms": 1798449905129,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449905129,
+          "ended_ms": 1798449906976,
+          "status": "ok",
+          "input_sha256": "906bfaad6ba133056d3c499a4a18b203ef5818f806ba0d53ea37b45974964a08",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449906976,
+          "ended_ms": 1798449908394,
+          "status": "ok",
+          "input_sha256": "933caadb21ecc0a4422e1ec7df1480c78faa1245cf3f383f2539db0e9ef1e9e4",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798449908395,
+          "ended_ms": 1798449920706,
+          "status": "ok",
+          "decision_sha256": "b09c302136e036e7ab584d80464f3c5b90980c229512c302156df4e23e5cc148",
+          "thread_sha256": "615fdbec9675af43e1208bfa133e210b4147a346747dc815d213b297ffe66d0f",
+          "http429": 0
+        }
+      ],
+      "id": "M14-29",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "group": "omission",
+      "external_checks": 348,
+      "external_matches": 244
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "ffdba5f2e286aa78945417b08a1c889b18842339d12e13bebb9c40ffd850c862",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798449921069,
+      "claimed_ms": 1798449921195,
+      "check_failed": false,
+      "collector_missing": true,
+      "finding_projectable": false,
+      "actual": "NO_VERDICT",
+      "outcome_sha256": "abebb9cbe2284038630dd98e0628fba18ac4cd19370cfa49a2c5e7d9f367fbea",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798449921261,
+          "ended_ms": 1798449926261,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798449926261,
+          "ended_ms": 1798449928962,
+          "status": "ok",
+          "input_sha256": "95b3d5de26d2e6f9c2026aae5741fc747ace4002be5753f16f9b17ba54ccc4a0",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798449928963,
+          "ended_ms": 1798449928964,
+          "status": "failed"
+        }
+      ],
+      "id": "M14-30",
+      "expected": "INCONCLUSIVE",
+      "reason_confirmed": false,
+      "group": "insufficient",
+      "external_checks": 429,
+      "external_matches": 429
+    }
+  ]
+}

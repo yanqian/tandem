@@ -1,0 +1,32 @@
+id: Inspect
+goal: Preview a public Tandem contract locally before adding it to the queue.
+interface: |
+  tandem inspect CONTRACT.yaml reads one file via core.LoadContract, even outside a repository.
+  Each invocation is independent. In black-box tests POST {"args":["inspect","@input"],"input":"...YAML..."}
+  as JSON to TANDEM_ORIGIN. The bridge replaces @input by a temporary file and responds with
+  {"exit":0,"stdout":"...","stderr":"..."}. The CLI is not the HTTP server.
+  A valid YAML contract has string id, goal, interface, constraints, criteria (list of
+  {id: A, requirement: text}), and depends (list of IDs). Optional files is a list such as
+  [app.go, app_test.go]. Use nonempty string fields and alphanumeric IDs beginning with a letter.
+constraints: |
+  Add an offline read-only command to the existing Cobra CLI. No provider, engine or database.
+  Reuse core.LoadContract(path string) (core.Contract, error), do not duplicate its rules.
+  core.Contract exposes ID string, Criteria []core.Criterion (ID string), Depends and Files []string. Keep all other commands intact.
+  Include persistent Go tests with valid and invalid files using run() in the CLI package.
+criteria:
+  - id: Summary
+    requirement: |
+      Exit zero, empty stderr, stdout one JSON object containing exactly id (string),
+      criteria (ordered array of criterion ID strings), depends and files (ordered arrays of strings).
+      Never print goal, interface, constraints, or requirement text.
+  - id: Defaults
+    requirement: |
+      With no files and empty depends, output both as empty JSON arrays. Work without initialization
+      and without resolving or requiring a project directory.
+  - id: Invalid
+    requirement: |
+      Duplicate criterion IDs, unknown keys, malformed YAML, missing file, or wrong argument count
+      must exit nonzero with empty stdout and one JSON object on stderr containing only error,
+      a nonempty fixed message that never includes the input, path or offending arguments.
+depends: []
+files: [runtime/cmd/tandem/main.go, runtime/cmd/tandem/inspect.go, runtime/cmd/tandem/inspect_test.go]

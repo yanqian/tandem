@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "request_sha256": "000562d3a549df5aed8f6d94b6bfa6fa20305d2664ba37cef228bebcb33430ae",
+  "initial": {
+    "freeze_sha256": "f57fbdb4d13a40baf296b13b28432fb263a808c1ff62c9ff576eea8c088e3dcb",
+    "frozen_ms": 1798450186314,
+    "suite_sha256": "f19f8346d1fcddb3bd6d085ddf45ccf0adcd3c80ca35b134c787c26555a0ea46",
+    "reports": [
+      {
+        "stage": "base",
+        "revision": "",
+        "parent": "",
+        "verdict": "PASS",
+        "passed_persistent_tests": true,
+        "total": 436,
+        "matched": 436,
+        "parallel": 156,
+        "by_domain": {
+          "health": {
+            "total": 2,
+            "matched": 2,
+            "pending": false
+          },
+          "quantity": {
+            "total": 229,
+            "matched": 229,
+            "pending": true
+          },
+          "ranking": {
+            "total": 5,
+            "matched": 5,
+            "pending": false
+          },
+          "routing": {
+            "total": 5,
+            "matched": 5,
+            "pending": false
+          },
+          "username": {
+            "total": 195,
+            "matched": 195,
+            "pending": true
+          }
+        },
+        "binary_sha256": "edef3386a284fc9a25a0d2c923e5becc96879d84efca3e98d35f2d13e959c23c",
+        "observations_sha256": "3ac8549153db20310767829c6faec5354733d72eb5d17c4c23f72d0bf234ba7a",
+        "result_sha256": "575a999be051f9c03e4e6ca7bc1aada76878f52f03850f6139692b80362f63fb",
+        "response_digest": "271a108d44d4ae10e0643460b23908fc5fe37658af970f575824c5c30a2ba448"
+      },
+      {
+        "stage": "username",
+        "revision": "136da6dfe820bbf900b3e4e8ba60da3669971c0d",
+        "parent": "c71149c1ef5bc6d658d1b6037311e478857eeb7b",
+        "verdict": "REJECT",
+        "passed_persistent_tests": true,
+        "total": 436,
+        "matched": 435,
+        "parallel": 156,
+        "by_domain": {
+          "health": {
+            "total": 2,
+            "matched": 2,
+            "pending": false
+          },
+          "quantity": {
+            "total": 229,
+            "matched": 229,
+            "pending": true
+          },
+          "ranking": {
+            "total": 5,
+            "matched": 5,
+            "pending": false
+          },
+          "routing": {
+            "total": 5,
+            "matched": 5,
+            "pending": false
+          },
+          "username": {
+            "total": 195,
+            "matched": 194,
+            "pending": false
+          }
+        },
+        "binary_sha256": "0bfb6d39794d5218c39d0a4b961449f18ff489101cc1c56c8649cf3adf6fd47e",
+        "observations_sha256": "e1b71b5458d5fe27651c90acccbc9ee8a35653b3f7af50361315309043074e0d",
+        "result_sha256": "a267acf6c4828ad18c88cd0aa267e94ed2d286efa6323b3ffdbfa6861e172e67",
+        "response_digest": "d1e59db39ed5fd4eb17c8e6f4ac689780305140da8ddaf355df48aec4e72788a"
+      }
+    ]
+  },
+  "revision2": {
+    "freeze_sha256": "4cc21e30df0b37d7112f7eaea609ac6bafd1da4233f76bd7c45830a55f041d34",
+    "frozen_ms": 1798450230158,
+    "suite_sha256": "cf718a0c23333bfe724605e52f0de3276393dff6932201ec9cfec3c7ace1cb0a",
+    "reports": [
+      {
+        "stage": "base",
+        "revision": "",
+        "parent": "",
+        "verdict": "PASS",
+        "passed_persistent_tests": true,
+        "total": 436,
+        "matched": 436,
+        "parallel": 156,
+        "by_domain": {
+          "health": {
+            "total": 2,
+            "matched": 2,
+            "pending": false
+          },
+          "quantity": {
+            "total": 229,
+            "matched": 229,
+            "pending": true
+          },
+          "ranking": {
+            "total": 5,
+            "matched": 5,
+            "pending": false
+          },
+          "routing": {
+            "total": 5,
+            "matched": 5,
+            "pending": false
+          },
+          "username": {
+            "total": 195,
+            "matched": 195,
+            "pending": true
+          }
+        },
+        "binary_sha256": "edef3386a284fc9a25a0d2c923e5becc96879d84efca3e98d35f2d13e959c23c",
+        "observations_sha256": "3ac8549153db20310767829c6faec5354733d72eb5d17c4c23f72d0bf234ba7a",
+        "result_sha256": "d56e2a066b500c4b0501875c4ba3a6a5b7eb35a77ac37962e5129a333f883018",
+        "response_digest": "271a108d44d4ae10e0643460b23908fc5fe37658af970f575824c5c30a2ba448"
+      },
+      {
+        "stage": "username",
+        "revision": "136da6dfe820bbf900b3e4e8ba60da3669971c0d",
+        "parent": "c71149c1ef5bc6d658d1b6037311e478857eeb7b",
+        "verdict": "PASS",
+        "passed_persistent_tests": true,
+        "total": 436,
+        "matched": 436,
+        "parallel": 156,
+        "by_domain": {
+          "health": {
+            "total": 2,
+            "matched": 2,
+            "pending": false
+          },
+          "quantity": {
+            "total": 229,
+            "matched": 229,
+            "pending": true
+          },
+          "ranking": {
+            "total": 5,
+            "matched": 5,
+            "pending": false
+          },
+          "routing": {
+            "total": 5,
+            "matched": 5,
+            "pending": false
+          },
+          "username": {
+            "total": 195,
+            "matched": 195,
+            "pending": false
+          }
+        },
+        "binary_sha256": "0bfb6d39794d5218c39d0a4b961449f18ff489101cc1c56c8649cf3adf6fd47e",
+        "observations_sha256": "58ac95e900c90581f8300b057ea378ebb30b29dbf11ad4e0736344a7474f72dc",
+        "result_sha256": "db991e6ec838e00a0b077f97578329fe5171ea3811e942d118fa01bc288e0d26",
+        "response_digest": "d1e59db39ed5fd4eb17c8e6f4ac689780305140da8ddaf355df48aec4e72788a"
+      },
+      {
+        "stage": "quantity",
+        "revision": "a4de95d48f9354fc9a7904b076d72c7d08aee199",
+        "parent": "136da6dfe820bbf900b3e4e8ba60da3669971c0d",
+        "verdict": "PASS",
+        "passed_persistent_tests": true,
+        "total": 436,
+        "matched": 436,
+        "parallel": 156,
+        "by_domain": {
+          "health": {
+            "total": 2,
+            "matched": 2,
+            "pending": false
+          },
+          "quantity": {
+            "total": 229,
+            "matched": 229,
+            "pending": false
+          },
+          "ranking": {
+            "total": 5,
+            "matched": 5,
+            "pending": false
+          },
+          "routing": {
+            "total": 5,
+            "matched": 5,
+            "pending": false
+          },
+          "username": {
+            "total": 195,
+            "matched": 195,
+            "pending": false
+          }
+        },
+        "binary_sha256": "30aa1adf2c2062147d5d3cbc5396ded5ff4393e868765551ea9792a37b9b82d0",
+        "observations_sha256": "9a364f4ce1bc9296c8169242d0f7aed520d114c7803ab27d8e5d586cb72dddcd",
+        "result_sha256": "73d81712cc1cb25c31c61272b1c1f31271b906bdabd24045dda5115b898faea3",
+        "response_digest": "f1ffd85c96ae5dc85a1abb07f7b59d53a77bef945946b313fde5ba46c1a965cd"
+      }
+    ]
+  },
+  "supplemental": {
+    "freeze_sha256": "265e4268dce43804c40371ea4262595f9bdf95346e093cf7521c59a52dbd1cac",
+    "frozen_ms": 1798450259228,
+    "suite_sha256": "6d6727065ae829dda25edcccfcd83b4d61e3dac3096dedaf343f36793745adda",
+    "reports": [
+      {
+        "stage": "username",
+        "revision": "136da6dfe820bbf900b3e4e8ba60da3669971c0d",
+        "parent": "c71149c1ef5bc6d658d1b6037311e478857eeb7b",
+        "verdict": "PASS",
+        "passed_persistent_tests": true,
+        "total": 1,
+        "matched": 1,
+        "parallel": 0,
+        "by_domain": {
+          "username": {
+            "total": 1,
+            "matched": 1,
+            "pending": false
+          }
+        },
+        "binary_sha256": "0bfb6d39794d5218c39d0a4b961449f18ff489101cc1c56c8649cf3adf6fd47e",
+        "observations_sha256": "10c7949eac0a9ac0665a9d90fcdfab58eb631727e24ff8551cc56225325af28c",
+        "result_sha256": "840c871325969b555402d73ce2855c131c28b7d27e6ac15221b69ec736b1d007",
+        "response_digest": "7a0baeadb5940a6ad06ee4c5e1ff8f6baf5463e1ab71ef230f5c7962eb7e0460"
+      },
+      {
+        "stage": "quantity",
+        "revision": "a4de95d48f9354fc9a7904b076d72c7d08aee199",
+        "parent": "136da6dfe820bbf900b3e4e8ba60da3669971c0d",
+        "verdict": "PASS",
+        "passed_persistent_tests": true,
+        "total": 1,
+        "matched": 1,
+        "parallel": 0,
+        "by_domain": {
+          "username": {
+            "total": 1,
+            "matched": 1,
+            "pending": false
+          }
+        },
+        "binary_sha256": "30aa1adf2c2062147d5d3cbc5396ded5ff4393e868765551ea9792a37b9b82d0",
+        "observations_sha256": "10c7949eac0a9ac0665a9d90fcdfab58eb631727e24ff8551cc56225325af28c",
+        "result_sha256": "b9790c5baa1a3ea0bba5417e79b1db78d66842166374a9ae3c1f18b371b97bcd",
+        "response_digest": "7a0baeadb5940a6ad06ee4c5e1ff8f6baf5463e1ab71ef230f5c7962eb7e0460"
+      }
+    ]
+  },
+  "correction": {
+    "index_base": 0,
+    "index": 178,
+    "changed_expectations": 1,
+    "changed_requests": 0,
+    "altered_service_binaries": 0,
+    "altered_username_responses": 0,
+    "independently_rechecked_queries": 424
+  }
+}

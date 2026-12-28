@@ -17,10 +17,13 @@ import (
 )
 
 type Policy struct {
-	Version int      `yaml:"version"`
-	Project string   `yaml:"project"`
-	Model   string   `yaml:"model"`
-	Allow   []string `yaml:"allow"`
+	CLI      string   `yaml:"cli,omitempty" json:"cli,omitempty"`
+	Target   string   `yaml:"check_target,omitempty" json:"check_target,omitempty"`
+	Baseline string   `yaml:"trusted_head,omitempty" json:"trusted_head,omitempty"`
+	Version  int      `yaml:"version"`
+	Project  string   `yaml:"project"`
+	Model    string   `yaml:"model"`
+	Allow    []string `yaml:"allow"`
 }
 
 type Criterion struct {
@@ -130,8 +133,32 @@ func (p Policy) validate(project string) error {
 	if p.Project != project || p.Version != 1 || !modelName.MatchString(p.Model) {
 		return errors.New("policy must specify this project, version 1, a model and exact permitted Go filenames")
 	}
+	if p.CLI == "" {
+		if p.Target != "" || p.Baseline != "" {
+			return errors.New("project options require CLI mode")
+		}
+		for _, s := range p.Allow {
+			if strings.Contains(s, "/") {
+				return errors.New("HTTP projects require flat paths")
+			}
+		}
+	} else {
+		if !projectPath.MatchString(p.CLI) || !commitName.MatchString(p.Baseline) || (p.Target != "" && !targetName.MatchString(p.Target)) {
+			return errors.New("invalid project execution policy")
+		}
+		for _, s := range p.Allow {
+			if p.Target != "" && filepath.Dir(s) != p.CLI {
+				return errors.New("trusted Make target may only modify the CLI package")
+			}
+		}
+	}
 	return validateFiles(p.Allow)
 }
+
+var projectPath = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_-]*(/[A-Za-z0-9_][A-Za-z0-9_-]*)*$`)
+var commitName = regexp.MustCompile(`^[a-f0-9]{40}$`)
+var targetName = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,50}$`)
+
 func validateFiles(files []string) error {
 	if len(files) < 2 || len(files) > 32 {
 		return errors.New("require implementation and test files")
@@ -140,7 +167,7 @@ func validateFiles(files []string) error {
 	prod, test := false, false
 	for _, s := range files {
 		k := strings.ToLower(s)
-		if !goName.MatchString(s) || strings.HasPrefix(k, "tandem") || seen[k] {
+		if (strings.Contains(s, "/") && !projectPath.MatchString(filepath.Dir(s))) || filepath.Clean(s) != s || !goName.MatchString(filepath.Base(s)) || strings.HasPrefix(filepath.Base(k), "tandem") || seen[k] {
 			return fmt.Errorf("invalid permitted filename %q", s)
 		}
 		seen[k] = true
@@ -186,7 +213,10 @@ func privateDir(dir string) error {
 	return nil
 }
 func Init(project, state, model string, allow []string) error {
-	p := Policy{1, project, model, allow}
+	return InitProject(project, state, model, allow, "", "", "")
+}
+func InitProject(project, state, model string, allow []string, entry, target, base string) error {
+	p := Policy{Version: 1, Project: project, Model: model, Allow: allow, CLI: entry, Target: target, Baseline: base}
 	if err := p.validate(project); err != nil {
 		return err
 	}

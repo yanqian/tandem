@@ -43,7 +43,10 @@ func attemptDigest(q reader, run string) (string, error) {
 		a.Events = hash(events)
 		head = hash(encode(a))
 	}
-	return head, rows.Err()
+	if err = rows.Err(); err != nil {
+		return "", err
+	}
+	return recoveryDigest(q, run, head)
 }
 
 func verifyAttempts(q reader, run string) (string, error) {

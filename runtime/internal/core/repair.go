@@ -106,6 +106,9 @@ func (f finding) project(s snapshot, j judgment, base, files map[string]string) 
 // Revalidate the complete baseline delta, including unchanged prior edits,
 // using exactly the same policy as the original implementation.
 func revised(p proposal, base, previous map[string]string, allow []string, seen map[string]bool) (map[string]string, error) {
+	return revisedFor(p, base, previous, allow, seen, Policy{})
+}
+func revisedFor(p proposal, base, previous map[string]string, allow []string, seen map[string]bool, policy Policy) (map[string]string, error) {
 	if len(p.Files) == 0 {
 		return nil, errors.New("empty repair")
 	}
@@ -121,7 +124,7 @@ func revised(p proposal, base, previous map[string]string, allow []string, seen 
 			p.Files = append(p.Files, change{path, previous[path]})
 		}
 	}
-	files, err := candidate(p, base, allow)
+	files, err := candidateFor(p, base, allow, policy)
 	if err != nil {
 		return nil, err
 	}
@@ -150,19 +153,26 @@ func (r *run) repair(ctx context.Context, round int, base, files map[string]stri
 	if scopeErr != nil {
 		return nil, proposal{}, scopeErr
 	}
-	inputs := obj{"base": base, "candidate": files, "allowed": allow, "counterexamples": issues}
+	inputs := obj{"base": projectView(base, r.s.Policy, allow), "candidate": projectView(files, r.s.Policy, allow), "allowed": allow, "counterexamples": issues}
 	if round < maxRepairs {
 		inputs["coding_history"] = history
 		inputs["original_instructions"] = codeInstructions
+		if r.s.Policy.CLI != "" {
+			inputs["original_instructions"] = cliCode
+		}
 	}
 	var next map[string]string
 	var reply proposal
-	err := r.role(ctx, stepName("repair", round), rules+repairInstructions, inputs, proposalSchema(), func(raw []byte) error {
+	instructions := rules + repairInstructions
+	if r.s.Policy.CLI != "" {
+		instructions = cliCode + " Repair only the confirmed public counterexample, with replacement files relative to candidate. Return only changed files. Preserve every regression test."
+	}
+	err := r.role(ctx, stepName("repair", round), instructions, inputs, proposalSchema(), func(raw []byte) error {
 		var p proposal
 		if err := exact(raw, &p); err != nil {
 			return err
 		}
-		files, err := revised(p, base, files, allow, seen)
+		files, err := revisedFor(p, base, files, allow, seen, r.s.Policy)
 		if err != nil {
 			return err
 		}
@@ -211,7 +221,7 @@ func (r *run) assessCandidate(ctx context.Context, round int, base, files map[st
 	if err != nil {
 		return result, err
 	}
-	if r.s.ReviewVersion == 1 && prior == nil && !r.diagnosed && !fullFailed && result.failed {
+	if r.s.Policy.CLI == "" && r.s.ReviewVersion == 1 && prior == nil && !r.diagnosed && !fullFailed && result.failed {
 		amendment, err := r.correctProbe(ctx, round, private, observed)
 		if err != nil {
 			return result, err
@@ -228,7 +238,11 @@ func (r *run) assessCandidate(ctx context.Context, round int, base, files map[st
 			}
 		}
 	}
-	materials := obj{"baseline": base, "candidate": files, "full": full, "independent_test": private, "independent_result": observed}
+	allowed, err := r.s.Contract.scope(r.s.Policy)
+	if err != nil {
+		return result, err
+	}
+	materials := obj{"baseline": projectView(base, r.s.Policy, allowed), "candidate": projectView(files, r.s.Policy, allowed), "full": full, "independent_test": private, "independent_result": observed}
 	if result.amendment != nil {
 		materials["amendment"] = *result.amendment
 	}

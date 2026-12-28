@@ -1,0 +1,189 @@
+{
+  "accepted_ms": 1798450080034,
+  "deliveries": [
+    {
+      "base": "c71149c1ef5bc6d658d1b6037311e478857eeb7b",
+      "claimed_ms": 1798450080466,
+      "confirmed_ms": 1798450037174,
+      "delivered_ms": 1798450161760,
+      "full_attempts": 1,
+      "id": "Username",
+      "model_ms": 71128,
+      "modified": [
+        "username.go",
+        "username_test.go"
+      ],
+      "other_ms": 1613,
+      "queue_ms": 43292,
+      "receipt_sha256": "571820314e1c7b8dd34838a48731dedc3bbb2067cf281d7932df56cb6f2f1801",
+      "revision": "136da6dfe820bbf900b3e4e8ba60da3669971c0d",
+      "steps": [
+        {
+          "ms": 32800,
+          "result_sha256": "d0449a6298336550cb4ea2b5524c6c2b82bbf4b383140701616122f8b985be25",
+          "session_sha256": "68b2e482b9e77a4f3a9a2b3e7d1ee4c6019237edff3d20b3c0b03b1dc4a676c9",
+          "step": "plan"
+        },
+        {
+          "ms": 4266,
+          "result_sha256": "81027d4200f1b95271fc9c87893fa77e16c57689b6025cfa08832d2d3597bf0b",
+          "step": "preflight"
+        },
+        {
+          "ms": 25886,
+          "result_sha256": "be1e74e20cb563dfba6f127b8d121d21b07b4915e57e4bf879f0f8481719d587",
+          "session_sha256": "33a4919fc85a2b57ede08d3c1a05e25543837dbeef15fb5f25d8be326b23bdbc",
+          "step": "code"
+        },
+        {
+          "ms": 2524,
+          "result_sha256": "b3debbd3464948634ea9318e50faf89db0f3e651cea6e72dda8a6f0ed5ac61bd",
+          "step": "full"
+        },
+        {
+          "ms": 1763,
+          "result_sha256": "d985018ee4e4e22d97617ae751b39f71418ba0d17888ac2138a63eda884234f7",
+          "step": "private"
+        },
+        {
+          "ms": 12442,
+          "result_sha256": "922965329e6a8f8551a26cdce1eacff719ade05572a3cfd6da34716303e678a3",
+          "session_sha256": "9f753d77d1d9968ae30314fde5dd1ec634231d352f55c7f013ea7915a195f944",
+          "step": "review"
+        }
+      ],
+      "total_ms": 124586,
+      "verification_ms": 8553
+    },
+    {
+      "base": "136da6dfe820bbf900b3e4e8ba60da3669971c0d",
+      "claimed_ms": 1798450162276,
+      "confirmed_ms": 1798450037174,
+      "delivered_ms": 1798450243423,
+      "full_attempts": 1,
+      "id": "Quantity",
+      "model_ms": 75577,
+      "modified": [
+        "quantity.go",
+        "quantity_test.go"
+      ],
+      "other_ms": 2037,
+      "queue_ms": 125102,
+      "receipt_sha256": "86778cde1ce6db9ea3fee9b5ca68833b56489e923b3080c9f397cb613e622033",
+      "revision": "a4de95d48f9354fc9a7904b076d72c7d08aee199",
+      "steps": [
+        {
+          "ms": 33136,
+          "result_sha256": "ce14aa09c1715c2d183e9e687c94d1915daa3111c5c9b6066851c60be4b3d29a",
+          "session_sha256": "d901233c6211e75b2df828f643d452635d3f4ef747278c646f064a0d72cd1944",
+          "step": "plan"
+        },
+        {
+          "ms": 584,
+          "result_sha256": "c6742cace74d7e306c200a1d62bfd4fd06295f4c35ae7adcd39e375344c048a5",
+          "step": "preflight"
+        },
+        {
+          "ms": 29073,
+          "result_sha256": "8d54dda7eb2812cec475cf130618db5fc79b1520fbd9b5607bba765940a35d51",
+          "session_sha256": "47f05f30f07e16485fc251855399f0aec23b5c892fa6d8a8c53703b4d6894917",
+          "step": "code"
+        },
+        {
+          "ms": 1507,
+          "result_sha256": "4572b8a0e0f25fc397b1600e2c7d730cc502a3b1d0ed8a53e08d0c3952c03f1b",
+          "step": "full"
+        },
+        {
+          "ms": 1442,
+          "result_sha256": "46840c7a42e6e29624fb912e488bfaca5d43d0c1d2e8d99937d3479b8129c742",
+          "step": "private"
+        },
+        {
+          "ms": 13368,
+          "result_sha256": "a359ee077456e9469234f3997c39b2fe2f35e80a96f4597e1e778bf5a4b5a262",
+          "session_sha256": "b669d6acf500d5406921ecb1da913117835cbee547e99d12b5c52760f053352d",
+          "step": "review"
+        }
+      ],
+      "total_ms": 206249,
+      "verification_ms": 3533
+    }
+  ],
+  "model": "gpt-6.2-astra",
+  "planning_sessions_sha256": [
+    "0d969f646edb76284eb5aeafffa0432157e8f673eaf79cc26ad06eb7d0d3012a",
+    "20e03985a3197589f42482b4aae94cdfedc88f65698871ccf416a8fcc877e37b"
+  ],
+  "preview": {
+    "approved": true,
+    "features": [
+      {
+        "constraints": "Use only username.go and username_test.go in package main. Keep Go 1.23 compatibility, add no dependencies, and preserve /health and all other routes. Use the existing reply and invalid helpers. Parse the raw query with net/url.ParseQuery and reject every parse error, even when parsing also returns a name.",
+        "criteria": [
+          {
+            "id": "U1",
+            "requirement": "For exactly one name parameter with valid UTF-8, return HTTP 200 with JSON {\"valid\":true} for 3 through 12 decoded Unicode code points inclusive, and {\"valid\":false} otherwise. An empty name returns 200 with {\"valid\":false}."
+          },
+          {
+            "id": "U2",
+            "requirement": "Count spaces, including those decoded from +, and count code points without normalization. Both name=a+b and name=e%CC%81a return 200 with {\"valid\":true}. Two emoji return 200 with {\"valid\":false}."
+          },
+          {
+            "id": "U3",
+            "requirement": "Return HTTP 400 with JSON {\"error\":\"invalid_query\"} for a missing name, any unknown parameter, a repeated name, malformed percent escapes, any other query parse error, or invalid UTF-8."
+          },
+          {
+            "id": "U4",
+            "requirement": "Add a new persistent real HTTP integration test in username_test.go using httptest.NewServer(routes()). Verify status and JSON for lengths 0, 2, 3, 12 and 13, the decoding and counting cases in U2, and the rejection cases in U3, including a valid name accompanied by a malformed field."
+          }
+        ],
+        "depends": [],
+        "files": [
+          "username.go",
+          "username_test.go"
+        ],
+        "goal": "Let users check whether their display name meets the length requirement.",
+        "id": "Username",
+        "interface": "GET /username?name=... returns a JSON valid boolean for a well-formed query or an invalid_query error for an invalid query."
+      },
+      {
+        "constraints": "Use only quantity.go and quantity_test.go in package main. Keep Go 1.23 compatibility, add no dependencies, and preserve /health and all other routes. Use the existing reply and invalid helpers. Parse the raw query with net/url.ParseQuery, decode + as a space, and reject every parse error, even when parsing also returns an n value.",
+        "criteria": [
+          {
+            "id": "Q1",
+            "requirement": "For exactly one n parameter whose decoded value is a canonical ASCII decimal integer, return HTTP 200 with JSON {\"accepted\":true} for 1 through 99 inclusive and {\"accepted\":false} for 0 or any value above 99. This applies to arbitrarily long canonical digit strings."
+          },
+          {
+            "id": "Q2",
+            "requirement": "Return HTTP 400 with JSON {\"error\":\"invalid_query\"} for an empty value, a multi-digit value with a leading zero, a sign, whitespace, or any character outside ASCII 0 through 9, including non-ASCII digits."
+          },
+          {
+            "id": "Q3",
+            "requirement": "Return HTTP 400 with JSON {\"error\":\"invalid_query\"} for a missing n, any unknown parameter, a repeated n, or a malformed query, including malformed percent escapes."
+          },
+          {
+            "id": "Q4",
+            "requirement": "Add a new persistent real HTTP integration test in quantity_test.go using httptest.NewServer(routes()). Verify status and JSON for 0, 1, 99, 100, a canonical digit string longer than a machine integer can represent, and the rejection cases in Q2 and Q3. Include n=+1 for decoded whitespace, n=%2B1 for a literal sign, and a valid n accompanied by a malformed field."
+          }
+        ],
+        "depends": [],
+        "files": [
+          "quantity.go",
+          "quantity_test.go"
+        ],
+        "goal": "Let buyers check whether an order quantity falls within the accepted range.",
+        "id": "Quantity",
+        "interface": "GET /quantity?n=... returns a JSON accepted boolean for a well-formed quantity query or an invalid_query error for an invalid query."
+      }
+    ],
+    "plan_id": "ec74cb63650b636a2101529715c6a898cba7e45fd0eaf46881907449f02367d0",
+    "planning_ms": 30029,
+    "started_ms": 1798450037174
+  },
+  "queue_after": 2,
+  "queue_after_replay": 2,
+  "queue_before": 0,
+  "request_sha256": "000562d3a549df5aed8f6d94b6bfa6fa20305d2664ba37cef228bebcb33430ae",
+  "worker_sha256": "91f875860355e0971cd8c6ac1e980e9e113953d5c821398b3495cecba5ae30de"
+}
