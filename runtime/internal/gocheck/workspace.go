@@ -128,6 +128,7 @@ func (w Workspace) stageCLI(ctx context.Context, root string, files map[string]s
 const testWrapper = `#!/bin/sh
 set -eu
 dir=$(pwd -P)
+prepend=""
 relay=""
 extra=""
 goroot="/dev/null"
@@ -140,6 +141,14 @@ if [ -f "$WORK/trusted" ]; then
     exec "$@"
   fi
   if [ "$dir" = "$SRC/runtime/internal/core" ]; then
+    if [ -z "${TANDEM_SHARDED:-}" ]; then
+      exec "$WORK/shards" "$0" "$@"
+    fi
+    # Avoid the xcrun dispatch stub for the many local Git fixtures.
+    # Resolve only the fixed system installation, never the user's PATH.
+    if [ -x /Library/Developer/CommandLineTools/usr/bin/git ] && [ "$(/usr/bin/xcrun --find git)" = /Library/Developer/CommandLineTools/usr/bin/git ]; then
+      prepend=/Library/Developer/CommandLineTools/usr/bin:
+    fi
     relay=$TANDEM_FIXTURE_RELAY
     goroot=${TOOL%/bin/go}
     extra=":$goroot/bin"
@@ -161,7 +170,7 @@ elif [ -n "$TRUSTED_ENTRY" ] && [ "$dir" != "$TRUSTED_ENTRY" ]; then
 fi
 printf 'isolated %s\n' "$(pwd -P)" >> "$WORK/checks"
 tmp=$(/usr/bin/mktemp -d "$WORK/scratch.XXXXXXXX")
-exec /usr/bin/env -i PATH="/usr/bin:/bin$extra" HOME="$tmp" TMPDIR="$tmp" GOMAXPROCS=3 TANDEM_FIXTURE_RELAY="$relay" \
+exec /usr/bin/env -i PATH="${prepend}/usr/bin:/bin$extra" HOME="$tmp" TMPDIR="$tmp" GOMAXPROCS=3 TANDEM_FIXTURE_RELAY="$relay" \
  /usr/bin/sandbox-exec -D "WORK=$WORK" -D "TOOLROOT=$goroot" -D "SRC=$SRC" -D "EXE=$exe" -D "SCRATCH=$tmp" -p '
 (version 1)
 (allow default)
@@ -226,11 +235,20 @@ func (w Workspace) Run(ctx context.Context, files map[string]string, probe strin
 		}
 	}
 	var log output
-	env := []string{"PATH=" + work + ":" + filepath.Dir(tool) + ":/usr/bin:/bin", "HOME=" + work, "TMPDIR=/private/tmp", "GOMODCACHE=" + cache, "GOCACHE=" + filepath.Join(w.State, "go-build"), "GOMAXPROCS=4", "GOFLAGS=-mod=readonly -buildvcs=false", "GOWORK=off", "GOTOOLCHAIN=local", "GOENV=off", "GOTELEMETRY=off", "GOPROXY=off", "GOSUMDB=off", "CGO_ENABLED=1", "WORK=" + work, "SRC=" + root, "TRUSTED_ENTRY=" + trusted, "TOOL=" + tool, "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1"}
+	procs := "4"
+	if w.SelfHost && probe == "" {
+		procs = fmt.Sprint(min(8, runtime.GOMAXPROCS(0)))
+	}
+	env := []string{"PATH=" + work + ":" + filepath.Dir(tool) + ":/usr/bin:/bin", "HOME=" + work, "TMPDIR=/private/tmp", "GOMODCACHE=" + cache, "GOCACHE=" + filepath.Join(w.State, "go-build"), "GOMAXPROCS=" + procs, "GOFLAGS=-mod=readonly -buildvcs=false", "GOWORK=off", "GOTOOLCHAIN=local", "GOENV=off", "GOTELEMETRY=off", "GOPROXY=off", "GOSUMDB=off", "CGO_ENABLED=1", "WORK=" + work, "SRC=" + root, "TRUSTED_ENTRY=" + trusted, "TOOL=" + tool, "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1"}
 	var required []string
 	var finish func() error
+	var groups [][]string
 	if w.SelfHost && probe == "" {
 		required, err = prepareIsolation(ctx, tool, root, work, modules, env)
+		if err != nil {
+			return "", err
+		}
+		groups, err = prepareShards(ctx, tool, root, work, env)
 		if err != nil {
 			return "", err
 		}
@@ -305,14 +323,24 @@ func (w Workspace) Run(ctx context.Context, files map[string]string, probe strin
 				return text, errors.New("missing isolated dependent test")
 			}
 		}
+		if err := verifyShards(work, groups); err != nil {
+			return text, err
+		}
 		if err := finish(); err != nil {
 			return text, err
 		}
 	}
 	for _, test := range tests {
-		if !strings.Contains(text, "=== RUN   "+test+"\n") || !strings.Contains(text, "--- PASS: "+test+" (") || strings.Contains(text, "--- SKIP: "+test) {
+		if !observedRegression(text, test) {
 			return text, errors.New("unobserved workspace regression test")
 		}
 	}
 	return text + "\nPASS\n", nil
+}
+
+// Require an exact top-level test, including the separator after its name.
+// An unrelated optional test can have the candidate's name as a prefix.
+func observedRegression(text, test string) bool {
+	return strings.Contains(text, "=== RUN   "+test+"\n") && strings.Contains(text, "--- PASS: "+test+" (") &&
+		!strings.Contains(text, "--- SKIP: "+test+" (") && !strings.Contains(text, "--- SKIP: "+test+"/")
 }

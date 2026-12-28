@@ -20,6 +20,7 @@ type run struct {
 	readonly   bool
 	diagnosed  bool
 	importFix  *compileEvidence
+	fixtureFix *fixtureChange
 	regression *[]regressionProbe
 	grants     map[string]*recoveryGrant
 }

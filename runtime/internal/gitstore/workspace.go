@@ -139,31 +139,53 @@ func (r Repo) nested(ctx context.Context, tree string) (map[string]string, strin
 		names = append(names, name)
 		ids = append(ids, id)
 	}
-	batch, err := r.git(ctx, strings.Join(ids, "\n")+"\n", "cat-file", "--batch")
+	files, index, err := r.blobs(ctx, names, ids)
 	if err != nil {
 		return nil, "", err
 	}
-	files := map[string]string{}
-	var index strings.Builder
-	for i, name := range names {
-		header, rest, ok := strings.Cut(batch, "\n")
-		size, err := strconv.Atoi(strings.TrimPrefix(header, ids[i]+" blob "))
-		if !ok || err != nil || size < 0 || size >= len(rest) || rest[size] != '\n' || digestBlob("blob", rest[:size]) != ids[i] {
-			return nil, "", errTree
-		}
-		files[name] = rest[:size]
-		batch = rest[size+1:]
-		fmt.Fprintf(&index, "100644 %s 0\t%s\x00", ids[i], name)
-	}
-	if batch != "" || len(files) != len(names) || validateTree(files) != nil {
+	if validateTree(files) != nil {
 		return nil, "", errTree
 	}
 	rebuilt, err := r.treeID(ctx, files, false)
 	if err != nil || rebuilt != tree {
 		return nil, "", errTree
 	}
+	return files, index, nil
+}
+
+// Read one ordered batch. Both tree encodings supply verified object IDs;
+// independently recompute each identity before validating the snapshot.
+func (r Repo) blobs(ctx context.Context, names, ids []string) (map[string]string, string, error) {
+	if len(names) == 0 || len(names) != len(ids) {
+		return nil, "", errTree
+	}
+	batch, err := r.git(ctx, strings.Join(ids, "\n")+"\n", "cat-file", "--batch")
+	if err != nil {
+		return nil, "", err
+	}
+	return decodeBlobs(names, ids, batch)
+}
+
+func decodeBlobs(names, ids []string, batch string) (map[string]string, string, error) {
+	files := map[string]string{}
+	var index strings.Builder
+	for i, name := range names {
+		header, rest, ok := strings.Cut(batch, "\n")
+		sizeText, valid := strings.CutPrefix(header, ids[i]+" blob ")
+		size, err := strconv.Atoi(sizeText)
+		if !ok || !valid || err != nil || strconv.Itoa(size) != sizeText || size < 0 || size >= len(rest) || rest[size] != '\n' || digestBlob("blob", rest[:size]) != ids[i] {
+			return nil, "", errTree
+		}
+		files[name] = rest[:size]
+		batch = rest[size+1:]
+		fmt.Fprintf(&index, "100644 %s 0\t%s\x00", ids[i], name)
+	}
+	if batch != "" || len(files) != len(names) {
+		return nil, "", errTree
+	}
 	return files, index.String(), nil
 }
+
 func (r Repo) cleanTree(files map[string]string) error {
 	count := 0
 	err := filepath.WalkDir(r.Dir, func(path string, d fs.DirEntry, err error) error {

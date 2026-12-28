@@ -1,0 +1,39 @@
+id: D39
+goal: Apply a promotional coupon and calculate shipping for a checkout.
+interface: |
+  GET /preview retains the existing discovery query. If view is present, the only valid query
+  after decoding is view=info alone. It returns 200 {"service":"preview","version":1}.
+  Otherwise use the new inputs below. Parse the raw query with net/url.ParseQuery. Require valid
+  UTF-8 after decoding. Reject parse errors, unknown or repeated keys, missing required keys and
+  invalid values with 400 {"error":"invalid_query"}. Validate all inputs before business logic.
+  Integers are canonical ASCII decimal without signs, spaces or leading zeros except 0 itself.
+  Ranges include both endpoints. Choices are exact and case-sensitive. Use application/json
+  (optional charset) with exactly the fields shown. Object key order and whitespace do not matter.
+  Required keys are subtotal and code. The only optional key is region. All amounts are integer
+  cents.
+constraints: |
+  Extend preview in preview.go, preserving the discovery branch, /health and existing tests.
+  Use the Go standard library and supplied helpers. Requests are read-only and independent.
+  Add real HTTP tests in preview_test.go with httptest.NewServer(routes()) for invalid and
+  repeated inputs, coupon thresholds, rounding, discount caps and regional shipping.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      subtotal is an integer 1 to 50000. code is none, save or flat. region is local or outer,
+      default local.
+  - id: DISCOUNT
+    requirement: |
+      none gives zero. save discounts 15 percent of subtotal rounded down to whole cents, capped
+      at 1200, only for subtotal at least 2000. flat discounts 800 only for subtotal at least
+      5000. Below the relevant minimum give zero discount.
+  - id: SHIPPING
+    requirement: |
+      Use subtotal after discount. Local shipping is free at 4500 or more and 450 otherwise. Outer
+      shipping is 300 at 7500 or more and 900 otherwise.
+  - id: OUTPUT
+    requirement: |
+      Return 200 {"discount":D,"shipping":S,"total":T,"applied":A} with numeric discount, shipping
+      and final amount payable (subtotal minus discount plus shipping). A is a boolean true
+      exactly when a nonzero discount was given.
+depends: []

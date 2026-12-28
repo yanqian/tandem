@@ -32,12 +32,12 @@ func (d diagnostic) Error() string { return string(d) }
 const invalidArguments diagnostic = "invalid arguments, see tandem --help"
 
 type options struct {
-	project, model, entry, target     string
-	selfHost, replace, retry, regOnce bool
-	allow                             []string
-	priority                          int
-	once, keepAwake                   bool
-	constraintID                      *string
+	project, model, entry, target                                      string
+	selfHost, localEdits, preserveDiagnostics, replace, retry, regOnce bool
+	allow                                                              []string
+	priority                                                           int
+	once, keepAwake                                                    bool
+	constraintID                                                       *string
 }
 
 func run(ctx context.Context, args []string, out, stderr io.Writer) int {
@@ -69,6 +69,8 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		return cmd
 	}
 	initCmd := addCommand("init", "Create private project configuration", 0)
+	initCmd.Flags().BoolVar(&o.localEdits, "local-edits", false, "use digest-bound local edits for existing Go files")
+	initCmd.Flags().BoolVar(&o.preserveDiagnostics, "preserve-diagnostics", false, "protect existing Tandem main.go diagnostic returns during self-hosting")
 	initCmd.Flags().BoolVar(&o.selfHost, "self-host", false, "isolate the Tandem CLI, core and all packages linking them during trusted checks")
 	initCmd.Flags().StringArrayVar(&o.allow, "allow", nil, "permitted Go filename (repeat for source and test files)")
 	initCmd.Flags().StringVar(&o.model, "model", "gpt-6-astra", "Codex model")
@@ -160,7 +162,7 @@ func (o options) execute(ctx context.Context, command string, args []string) (re
 				return nil, diagnostic("invalid CLI project, package scope or check target")
 			}
 		}
-		if core.InitProject(project, state, o.model, o.allow, o.entry, o.target, base, o.selfHost) != nil {
+		if core.InitProjectWithEdits(project, state, o.model, o.allow, o.entry, o.target, base, o.selfHost, core.EditOptions{Local: o.localEdits, PreserveDiagnostics: o.preserveDiagnostics}) != nil {
 			return nil, diagnostic("cannot initialize project, check existing configuration, permissions, model and allowed Go source and test filenames")
 		}
 		// Initialize the journal here so the very first queue query is read-only.

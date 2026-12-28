@@ -187,11 +187,7 @@ func (r *run) repair(ctx context.Context, round int, base, files map[string]stri
 	if r.s.Policy.CLI != "" {
 		instructions = cliCode + " Repair only the confirmed public counterexample, with replacement files relative to candidate. Return only changed files. Preserve every regression test."
 	}
-	err := r.role(ctx, stepName("repair", round), instructions, inputs, proposalSchema(), func(raw []byte) error {
-		var p proposal
-		if err := exact(raw, &p); err != nil {
-			return err
-		}
+	err := r.codingRole(ctx, stepName("repair", round), instructions, inputs, files, allow, func(p proposal) error {
 		files, err := revisedFor(p, base, files, allow, seen, r.s.Policy)
 		if err != nil {
 			return err
@@ -312,6 +308,25 @@ func (r *run) assessCandidate(ctx context.Context, round int, base, files map[st
 		j, err = r.review(ctx, stepName("reassess", round), materials)
 		if err != nil {
 			return result, err
+		}
+	}
+	if r.s.usesSelfReview() && j.Verdict == "REJECT" {
+		if j.FixtureReview != nil && j.FixtureReview.Decision != "PASS" {
+			return result, rejection{"unresolved private fixture assessment"}
+		}
+		if f := j.Finding; f != nil && f.File == r.s.Policy.CLI+"/main.go" && strings.Contains(f.Source, "diagnostic(") && citesBaseline(f, base) {
+			d := disputedDiagnostic(r.s, j, base, files)
+			if result.failed || d == nil {
+				return result, rejection{"unresolved diagnostic finding"}
+			}
+			materials["dispute"] = d
+			j, err = r.review(ctx, stepName("reconsider", round), materials)
+			if err != nil {
+				return result, err
+			}
+			if j.Verdict == "REJECT" && (j.DiagnosticReview.Decision != "PASS" || citesBaseline(j.Finding, base)) {
+				return result, rejection{"unresolved diagnostic finding"}
+			}
 		}
 	}
 	result.decision = j

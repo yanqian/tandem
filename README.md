@@ -6,6 +6,14 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Milestones 22–25 — Faster full checks and local edits
+
+Self-hosting runs the core suite in separate sandboxes and checks each group against the Go test inventory. New projects can use `init --local-edits` to bind changes to the current file digest and exact source snippets. A repair uses the last checked candidate. Independent planning, durable tests, Full and final review still apply. The optional `--preserve-diagnostics` guard protects existing CLI diagnostic returns during self-hosting.
+
+[Full verification](docs/M22.md) · [Local edits](docs/M23.md) · [Acceptance review](docs/M24.md) · [Ten new Go tasks](docs/M25.md) · [Results](docs/M25-report.md)
+
+Nine of ten new HTTP tasks delivered verified local commits within five minutes. The observed P90 was **126.335 seconds** from confirmation, including the blocked task in the denominator. Every delivered commit passed external verification. On the full Tandem repository, three separate cold self-host checks took **67.43–73.69 seconds**.
+
 ## Milestones 19–21 — Developing Tandem with Tandem
 
 An external controller keeps a verified version of Tandem outside the checkout. In self-host mode, Tandem can work on approved CLI and core files together. Tests that link either package run in isolation. A delivery remains local until a separate operator action, and selecting a new runtime requires a verified receipt and a full regression of that exact commit. A fresh clone starts the next generation.

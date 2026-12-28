@@ -30,6 +30,11 @@ func (j judgment) aggregate() string {
 	if j.ImportReview != nil {
 		parts = append(parts, j.ImportReview.Decision)
 	}
+	for _, review := range []*revisionReview{j.FixtureReview, j.DiagnosticReview} {
+		if review != nil {
+			parts = append(parts, review.Decision)
+		}
+	}
 	result := "PASS"
 	for _, d := range parts {
 		switch d {
@@ -47,6 +52,11 @@ func decodeReview(raw []byte, c Contract, s snapshot) (judgment, error) {
 	var x judgment
 	if err := exact(raw, &x); err != nil {
 		return judgment{}, err
+	}
+	for _, review := range []*revisionReview{x.FixtureReview, x.DiagnosticReview} {
+		if review != nil && (!s.usesSelfReview() || review.Decision != "PASS" && review.Decision != "INCONCLUSIVE" || strings.TrimSpace(review.Evidence) == "") {
+			return judgment{}, errors.New("invalid self-host review")
+		}
 	}
 	if v := x.ImportReview; v != nil {
 		const file = "tandem_probe_test.go"

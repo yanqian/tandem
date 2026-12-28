@@ -263,6 +263,8 @@ func (e *Engine) Status() ([]Status, error) {
 }
 
 type snapshot struct {
+	ConstrainedEdits                 bool   `json:"constrained_edits,omitempty"`
+	SelfReviewVersion                int    `json:"self_review_version,omitempty"`
 	ObligationVersion                int    `json:"obligation_version,omitempty"`
 	Early                            bool   `json:"early,omitempty"`
 	Confirmation                     string `json:"confirmation,omitempty"`
@@ -300,7 +302,7 @@ func (e *Engine) boundRun(state, want string) (snapshot, error) {
 	if err != nil {
 		return s, err
 	}
-	if json.Unmarshal(raw, &s) != nil || !bytes.Equal(raw, encode(s)) || s.ObligationVersion != 1 || s.RepairVersion != 1 || s.ReviewVersion != 1 || s.PreflightVersion != 1 || s.Runtime != e.runtimeID || s.Run != run || s.Contract.ID != id || string(encode(s.Contract)) != string(contract) || s.PolicyHash != policy || s.Confirmed != t || string(encode(e.policy)) != string(encode(s.Policy)) || policy != e.fingerprint {
+	if json.Unmarshal(raw, &s) != nil || !bytes.Equal(raw, encode(s)) || s.ConstrainedEdits != e.policy.LocalEdits || s.SelfReviewVersion != selfReviewVersion(e.policy) || s.ObligationVersion != 1 || s.RepairVersion != 1 || s.ReviewVersion != 1 || s.PreflightVersion != 1 || s.Runtime != e.runtimeID || s.Run != run || s.Contract.ID != id || string(encode(s.Contract)) != string(contract) || s.PolicyHash != policy || s.Confirmed != t || string(encode(e.policy)) != string(encode(s.Policy)) || policy != e.fingerprint {
 		return s, errors.New("active run no longer matches approved policy or contract")
 	}
 	if s.Confirmation != confirmation(id, t, policy, contract) || verifyConfirmation(e.db, id, t, policy, contract) != nil {
@@ -383,7 +385,7 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 			if len(contract.Depends) != 0 || !runIDPattern.MatchString(*pending) {
 				return s, errors.New("invalid planning reservation")
 			}
-			s = snapshot{Early: true, Confirmation: confirmation(id, confirmed, policy, raw), ObligationVersion: 1, RepairVersion: 1, ReviewVersion: 1, PreflightVersion: 1, Runtime: e.runtimeID, Run: *pending, PolicyHash: policy, Policy: e.policy, Contract: contract, Confirmed: confirmed, Upstream: upstream}
+			s = snapshot{ConstrainedEdits: e.policy.LocalEdits, SelfReviewVersion: selfReviewVersion(e.policy), Early: true, Confirmation: confirmation(id, confirmed, policy, raw), ObligationVersion: 1, RepairVersion: 1, ReviewVersion: 1, PreflightVersion: 1, Runtime: e.runtimeID, Run: *pending, PolicyHash: policy, Policy: e.policy, Contract: contract, Confirmed: confirmed, Upstream: upstream}
 			if !bytes.Equal(reserved, encode(s)) {
 				return s, errors.New("changed planning reservation")
 			}

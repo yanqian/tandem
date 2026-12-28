@@ -77,6 +77,10 @@ func (r Repo) git(ctx context.Context, input string, args ...string) (string, er
 	var out output
 	if r.Workspace {
 		out.limit = workspaceLimit + 1<<20
+	} else if len(args) == 2 && args[0] == "cat-file" && args[1] == "--batch" {
+		// The aggregate payload and its per-object framing have separate
+		// bounds. Each frame is shorter than its stage-zero index record.
+		out.limit = 2 * maxBytes
 	}
 	cmd.Stdout = &out
 	err = cmd.Run()
@@ -178,10 +182,8 @@ func (r Repo) snapshot(ctx context.Context, commit string) (map[string]string, s
 	if err != nil {
 		return nil, "", err
 	}
-	files := map[string]string{}
-	var index strings.Builder
+	var names, ids []string
 	var previous string
-	size := 0
 	for tree != "" {
 		entry, rest, ok := strings.Cut(tree, "\x00")
 		name, regular := strings.CutPrefix(entry, "100644 ")
@@ -191,21 +193,17 @@ func (r Repo) snapshot(ctx context.Context, commit string) (map[string]string, s
 		previous = name
 		id := hex.EncodeToString([]byte(rest[:sha1.Size]))
 		tree = rest[sha1.Size:]
-		data, err := r.object(ctx, "blob", id)
-		if err != nil {
-			return nil, "", err
-		}
-		size += len(data)
-		if size > maxBytes {
-			return nil, "", errors.New("snapshot exceeds 128 KiB")
-		}
-		files[name] = data
-		fmt.Fprintf(&index, "100644 %s 0\t%s\x00", id, name)
+		names = append(names, name)
+		ids = append(ids, id)
+	}
+	files, index, err := r.blobs(ctx, names, ids)
+	if err != nil {
+		return nil, "", err
 	}
 	if err := validate(files); err != nil {
 		return nil, "", err
 	}
-	return files, index.String(), nil
+	return files, index, nil
 }
 
 func (r Repo) Files(ctx context.Context, commit string) (map[string]string, error) {

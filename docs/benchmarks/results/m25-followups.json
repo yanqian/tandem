@@ -1,0 +1,239 @@
+{
+  "exclude_from_m25": true,
+  "D38_followup": {
+    "task": "D38",
+    "state": "delivered",
+    "verdict": "PASS",
+    "on_time_correct": true,
+    "elapsed_ms": 112607,
+    "queue_ms": 82,
+    "candidates": 1,
+    "supplements": 0,
+    "model_calls": 3,
+    "distinct_sessions": 3,
+    "http429": 0,
+    "revision": "837522a2bcde94b772399748c1980750d3d97497",
+    "receipt": "53ff9e068d05a7f8e4883d8fb90e6d6d5411ead74966cf134f80a20410fad2e7",
+    "matched": 492,
+    "executed": 492,
+    "total": 492,
+    "suite_sha256": "191e1dc2c6e46589d85f9a2d2357c169435b7605d7d94f3bf8a2d70934234a65",
+    "grade_sha256": "50f03fdd07690c6cc3fdce637c4272ca1522d14939ed55080121006381e097ef",
+    "steps": [
+      {
+        "step": "plan",
+        "number": 1,
+        "outcome": "ok",
+        "elapsed_ms": 48938,
+        "http429": 0
+      },
+      {
+        "step": "preflight",
+        "number": 1,
+        "outcome": "ok",
+        "elapsed_ms": 4048,
+        "http429": 0
+      },
+      {
+        "step": "code",
+        "number": 1,
+        "outcome": "ok",
+        "elapsed_ms": 42416,
+        "http429": 0
+      },
+      {
+        "step": "full",
+        "number": 1,
+        "outcome": "ok",
+        "elapsed_ms": 2020,
+        "http429": 0
+      },
+      {
+        "step": "private",
+        "number": 1,
+        "outcome": "ok",
+        "elapsed_ms": 1334,
+        "http429": 0
+      },
+      {
+        "step": "review",
+        "number": 1,
+        "outcome": "ok",
+        "elapsed_ms": 13169,
+        "http429": 0
+      }
+    ],
+    "tool_sha256": "da623501dc6ed6f9faca0fd0f6599a516a84a33b87e02beeea04a14cd0aef3ee",
+    "freeze_sha256": "71cb50b8c068da1ecfd793f630174d5d0fb21d0f5101775d0717615f5024a22a"
+  },
+  "self_host": [
+    {
+      "self_review_version": 1,
+      "base": "9f10bb5a29f89e85bf3c98ce97d85296aeadccbd",
+      "request_sha256": "37c357a4dc65a0d2dd7fc80ae97ee9677741f789c1c90df4173d0af9d50b1063",
+      "plan_sha256": "eb08c69bad0879dda035658232c9ded5870bf453b0988d4569951b9d2c50babd",
+      "criteria": 6,
+      "state": "blocked",
+      "tool_sha256": "dfdbd132ba5d7cf396fbc1700ecb5d3d43b8f2c48d99ec3ef7b4fbb8ca85973e",
+      "planning_ms": 31488,
+      "confirmation_and_wait_ms": 8588,
+      "distinct_sessions": 7,
+      "http429": 0,
+      "steps": [
+        {
+          "step": "feature_planner",
+          "elapsed_ms": 22353,
+          "outcome": "ok",
+          "model": true
+        },
+        {
+          "step": "plan_auditor",
+          "elapsed_ms": 8968,
+          "outcome": "ok",
+          "model": true
+        },
+        {
+          "step": "plan",
+          "elapsed_ms": 41499,
+          "outcome": "ok",
+          "model": true
+        },
+        {
+          "step": "preflight",
+          "elapsed_ms": 3569,
+          "outcome": "ok",
+          "model": false
+        },
+        {
+          "step": "code",
+          "elapsed_ms": 43408,
+          "outcome": "ok",
+          "model": true
+        },
+        {
+          "step": "full",
+          "elapsed_ms": 65874,
+          "outcome": "ok",
+          "model": false
+        },
+        {
+          "step": "private",
+          "elapsed_ms": 3977,
+          "outcome": "ok",
+          "model": false
+        },
+        {
+          "step": "review",
+          "elapsed_ms": 44715,
+          "outcome": "failed",
+          "model": true
+        },
+        {
+          "step": "review",
+          "elapsed_ms": 46290,
+          "outcome": "ok",
+          "model": true
+        },
+        {
+          "step": "supplement",
+          "elapsed_ms": 3249,
+          "outcome": "ok",
+          "model": false
+        },
+        {
+          "step": "reassess",
+          "elapsed_ms": 18401,
+          "outcome": "ok",
+          "model": true
+        }
+      ],
+      "revision": null,
+      "receipt": null,
+      "delivery_ms": null,
+      "worker_observed_ms": 311484,
+      "candidate_sha256": "aaec955b8ff48d9cc849750f6e18e48c3a82e93652c6102193b2ba64d613f583",
+      "audit_sha256": "99f693de3996ca4ace1448f1577d0711cdd04b7de8a6093489f4bb70196a340b",
+      "external_total": 192,
+      "external_matched": 192,
+      "external_freeze_sha256": "de35569896c48ab21c09fa7a17d34d38629471bbaf79794f91cee47a674dc861",
+      "checks": {
+        "private": "FAIL",
+        "supplement": "PASS"
+      }
+    },
+    {
+      "self_review_version": 2,
+      "base": "ed82b1278c258f7a70d8f40aae7862ec2b82c372",
+      "request_sha256": "37c357a4dc65a0d2dd7fc80ae97ee9677741f789c1c90df4173d0af9d50b1063",
+      "plan_sha256": "4c7a63db63a33e5d64e131c186ec224222022cc108cd6f3724f7f58fae95bdaf",
+      "criteria": 7,
+      "state": "delivered",
+      "tool_sha256": "2ddfd500789bf20c35b2c7e4ed1b8dc0255ac9a5d1e021c585a7115faa84785e",
+      "planning_ms": 29403,
+      "confirmation_and_wait_ms": 5594,
+      "distinct_sessions": 5,
+      "http429": 0,
+      "steps": [
+        {
+          "step": "feature_planner",
+          "elapsed_ms": 20691,
+          "outcome": "ok",
+          "model": true
+        },
+        {
+          "step": "plan_auditor",
+          "elapsed_ms": 8556,
+          "outcome": "ok",
+          "model": true
+        },
+        {
+          "step": "plan",
+          "elapsed_ms": 44248,
+          "outcome": "ok",
+          "model": true
+        },
+        {
+          "step": "preflight",
+          "elapsed_ms": 7675,
+          "outcome": "ok",
+          "model": false
+        },
+        {
+          "step": "code",
+          "elapsed_ms": 41743,
+          "outcome": "ok",
+          "model": true
+        },
+        {
+          "step": "full",
+          "elapsed_ms": 65631,
+          "outcome": "ok",
+          "model": false
+        },
+        {
+          "step": "private",
+          "elapsed_ms": 3982,
+          "outcome": "ok",
+          "model": false
+        },
+        {
+          "step": "review",
+          "elapsed_ms": 20202,
+          "outcome": "ok",
+          "model": true
+        }
+      ],
+      "revision": "7bc1dcc67defdf2b04bb899a9f7571ca41d9830b",
+      "receipt": "59531f04b4a84e260b1e352900f61cc3a2e475bae03e304b047081e3c9eaa0a9",
+      "delivery_ms": 221744,
+      "worker_observed_ms": 221765,
+      "regression_total": 90,
+      "regression_matched": 90,
+      "regression_audit_sha256": "27df86b3b2d4cb91ed574c352888617a89f2cb1bf5e647ec70da2c45c797e3fd",
+      "audit_sha256": "3e5711b272a5c7518c64252d65be5a0e931f70dc7af9de9c4d28578795e053eb",
+      "external_total": 192,
+      "external_matched": 192,
+      "external_freeze_sha256": "de35569896c48ab21c09fa7a17d34d38629471bbaf79794f91cee47a674dc861"
+    }
+  ]
+}

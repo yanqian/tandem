@@ -13,6 +13,7 @@ import (
 )
 
 func TestWorkspaceCLI(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "darwin" {
 		t.Skip("macOS sandbox")
 	}
@@ -80,5 +81,12 @@ func TestTandemProbe(t *testing.T){
 	files["cli/old_test.go"] = ""
 	if _, err = w.Run(ctx, files, ""); err == nil {
 		t.Fatal("baseline mutation accepted")
+	}
+}
+
+func TestObservedRegressionExactName(t *testing.T) {
+	log := "=== RUN   TestStation\n--- PASS: TestStation (0.01s)\n--- SKIP: TestStationControllerHost (0.01s)\n"
+	if !observedRegression(log, "TestStation") || observedRegression(log, "TestStat") || observedRegression(log+"--- SKIP: TestStation/sub (0.01s)\n", "TestStation") || observedRegression(log+"--- SKIP: TestStation (0.00s)\n", "TestStation") {
+		t.Fatal("incorrect skip scope")
 	}
 }

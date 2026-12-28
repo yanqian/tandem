@@ -1,0 +1,40 @@
+id: D40
+goal: Find a contiguous row of seats closest to a preferred seat.
+interface: |
+  GET /preview retains the existing discovery query. If view is present, the only valid query
+  after decoding is view=info alone. It returns 200 {"service":"preview","version":1}.
+  Otherwise use the new inputs below. Parse the raw query with net/url.ParseQuery. Require valid
+  UTF-8 after decoding. Reject parse errors, unknown or repeated keys, missing required keys and
+  invalid values with 400 {"error":"invalid_query"}. Validate all inputs before business logic.
+  Integers are canonical ASCII decimal without signs, spaces or leading zeros except 0 itself.
+  Ranges include both endpoints. Choices are exact and case-sensitive. Use application/json
+  (optional charset) with exactly the fields shown. Object key order and whitespace do not matter.
+  Required keys are row, count and target. The only optional key is aisle. Each row has seats
+  numbered 1 through 14 and an aisle between 7 and 8. Occupied seats are A [3,9,13], B [1,7,8,14]
+  and C [4,5,11].
+constraints: |
+  Extend preview in preview.go, preserving the discovery branch, /health and existing tests.
+  Use the Go standard library and supplied helpers. Requests are read-only and independent.
+  Add real HTTP tests in preview_test.go with httptest.NewServer(routes()) for invalid and
+  repeated inputs, aisle separation, center ties, edge seats and no fit.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      row is A, B or C. count is an integer 1 to 7. target is an integer 1 to 14. aisle is yes or
+      no, default no.
+  - id: FILTER
+    requirement: |
+      Consider blocks of exactly count consecutive unoccupied seats within the requested row.
+      Never cross the aisle. With aisle yes require a block containing seat 7 or 8. With no either
+      kind qualifies.
+  - id: CHOOSE
+    requirement: |
+      Minimize the absolute distance between target and the block center (first plus last divided
+      by two, retaining half seats). Break ties by smaller first seat.
+  - id: OUTPUT
+    requirement: |
+      Return 200 {"seats":S,"distance2":D} with S the array of numeric seat numbers in ascending
+      order and D twice the center distance as a number. If no block qualifies return [] for S and
+      null for D.
+depends: []

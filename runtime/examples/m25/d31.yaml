@@ -1,0 +1,39 @@
+id: D31
+goal: Calculate a bus fare after transfer credits and a daily cap.
+interface: |
+  GET /preview retains the existing discovery query. If view is present, the only valid query
+  after decoding is view=info alone. It returns 200 {"service":"preview","version":1}.
+  Otherwise use the new inputs below. Parse the raw query with net/url.ParseQuery. Require valid
+  UTF-8 after decoding. Reject parse errors, unknown or repeated keys, missing required keys and
+  invalid values with 400 {"error":"invalid_query"}. Validate all inputs before business logic.
+  Integers are canonical ASCII decimal without signs, spaces or leading zeros except 0 itself.
+  Ranges include both endpoints. Choices are exact and case-sensitive. Use application/json
+  (optional charset) with exactly the fields shown. Object key order and whitespace do not matter.
+  Required keys are zones, elapsed and paid. The only optional key is rider.
+constraints: |
+  Extend preview in preview.go, preserving the discovery branch, /health and existing tests.
+  Use the Go standard library and supplied helpers. Requests are read-only and independent.
+  Add real HTTP tests in preview_test.go with httptest.NewServer(routes()) for invalid and
+  repeated inputs, transfer cutoffs, concession rounding and cap limits.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      zones is an integer 1 to 6. elapsed is none for a first trip or an integer 0 to 180 minutes
+      since the previous trip. paid is an integer 0 to 1200 cents already paid today. rider is
+      adult or youth, default adult.
+  - id: FARE
+    requirement: |
+      The regular fare in cents is 125 plus 37 per zone above the first. Youth pay half this fare
+      rounded up to the next whole cent when fractional. This gives the base price.
+  - id: TRANSFER
+    requirement: |
+      If elapsed is numeric, deduct 90 cents through minute 30, 40 cents for minutes 31 to 60,
+      otherwise zero. Never deduct more than the base price. First trips have no deduction.
+  - id: CAP
+    requirement: |
+      The daily cap is 900 cents for adults and 450 for youth. Charge the lesser of the discounted
+      price and the nonnegative remaining cap. Return 200
+      {"base":B,"credit":C,"charge":P,"capped":F} with numeric base, actual transfer deduction and
+      charge, and a boolean true exactly when the cap reduced this trip's charge.
+depends: []

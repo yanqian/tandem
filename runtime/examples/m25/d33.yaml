@@ -1,0 +1,38 @@
+id: D33
+goal: Find the cheapest ticket bundle that covers a group with limited unused passes.
+interface: |
+  GET /preview retains the existing discovery query. If view is present, the only valid query
+  after decoding is view=info alone. It returns 200 {"service":"preview","version":1}.
+  Otherwise use the new inputs below. Parse the raw query with net/url.ParseQuery. Require valid
+  UTF-8 after decoding. Reject parse errors, unknown or repeated keys, missing required keys and
+  invalid values with 400 {"error":"invalid_query"}. Validate all inputs before business logic.
+  Integers are canonical ASCII decimal without signs, spaces or leading zeros except 0 itself.
+  Ranges include both endpoints. Choices are exact and case-sensitive. Use application/json
+  (optional charset) with exactly the fields shown. Object key order and whitespace do not matter.
+  Required keys are guests and spare. The only optional key is tier. Passes are sold singly or in
+  packs of 4 and 9.
+constraints: |
+  Extend preview in preview.go, preserving the discovery branch, /health and existing tests.
+  Use the Go standard library and supplied helpers. Requests are read-only and independent.
+  Add real HTTP tests in preview_test.go with httptest.NewServer(routes()) for invalid and
+  repeated inputs, overbuy limits, member rates and tie breaking.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      guests is an integer 1 to 60. spare is an integer 0 to 8. tier is public or club, default
+      public.
+  - id: PACKS
+    requirement: |
+      Consider all combinations of nonnegative integer counts of singles, four-packs and
+      nine-packs with total passes between guests and guests plus spare. Each single costs 6. Each
+      four-pack costs 20. A nine-pack costs 40 for public and 34 for club.
+  - id: CHOOSE
+    requirement: |
+      Minimize total cost, then minimize unused passes, then prefer more nine-packs, then more
+      four-packs.
+  - id: QUOTE
+    requirement: |
+      Return 200 {"single":S,"four":F,"nine":N,"unused":U,"cost":C} with numeric counts of each
+      pack type, the number of unused passes and total price for the chosen combination.
+depends: []

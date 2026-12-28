@@ -148,6 +148,8 @@ func TestValue(t *testing.T){t.Fatal("not part of probe")}`}
 		}
 	}
 	t.Run("CompileProbe", func(t *testing.T) { checkProbeCompilation(t, r) })
+	// CompileProbe mutates PATH inside its own subtest. Wait for its cleanup.
+	t.Parallel()
 	probe := `package main
 import ("testing";"net/http";"os";"errors";"net")
 func TestTandemProbe(t *testing.T){t.Run("A1",func(t *testing.T){

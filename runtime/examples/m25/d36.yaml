@@ -1,0 +1,38 @@
+id: D36
+goal: Merge maintenance outages separated by short quiet gaps.
+interface: |
+  GET /preview retains the existing discovery query. If view is present, the only valid query
+  after decoding is view=info alone. It returns 200 {"service":"preview","version":1}.
+  Otherwise use the new inputs below. Parse the raw query with net/url.ParseQuery. Require valid
+  UTF-8 after decoding. Reject parse errors, unknown or repeated keys, missing required keys and
+  invalid values with 400 {"error":"invalid_query"}. Validate all inputs before business logic.
+  Integers are canonical ASCII decimal without signs, spaces or leading zeros except 0 itself.
+  Ranges include both endpoints. Choices are exact and case-sensitive. Use application/json
+  (optional charset) with exactly the fields shown. Object key order and whitespace do not matter.
+  Required keys are site and gap. The only optional key is until. Outages use half-open minute
+  intervals [start,end). At west they are [2,7), [5,11), [14,16), [16,21), [30,35). At east they
+  are [4,6), [7,9), [11,17), [15,19), [22,24), [28,37).
+constraints: |
+  Extend preview in preview.go, preserving the discovery branch, /health and existing tests.
+  Use the Go standard library and supplied helpers. Requests are read-only and independent.
+  Add real HTTP tests in preview_test.go with httptest.NewServer(routes()) for invalid and
+  repeated inputs, clipping, overlapping outages, exact gaps and empty output.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      site is east or west. gap is an integer 0 to 10. until is an integer 1 to 40, default 40.
+  - id: CLIP
+    requirement: |
+      Ignore intervals starting at or after until. Clip remaining ends to at most until.
+  - id: MERGE
+    requirement: |
+      In time order, merge consecutive intervals whenever the next start minus the current merged
+      end is at most gap, including overlaps and touching endpoints. Extend to the later end,
+      including all bridged quiet time in the merged interval.
+  - id: OUTPUT
+    requirement: |
+      Return 200 {"windows":W,"minutes":M}. W is the array of merged [start,end] numeric pairs in
+      ascending order, using [] when empty. M is the numeric sum of end minus start over these
+      windows.
+depends: []

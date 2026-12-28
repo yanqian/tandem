@@ -1,0 +1,39 @@
+id: D35
+goal: Select a parcel locker by fit and collection deadline.
+interface: |
+  GET /preview retains the existing discovery query. If view is present, the only valid query
+  after decoding is view=info alone. It returns 200 {"service":"preview","version":1}.
+  Otherwise use the new inputs below. Parse the raw query with net/url.ParseQuery. Require valid
+  UTF-8 after decoding. Reject parse errors, unknown or repeated keys, missing required keys and
+  invalid values with 400 {"error":"invalid_query"}. Validate all inputs before business logic.
+  Integers are canonical ASCII decimal without signs, spaces or leading zeros except 0 itself.
+  Ranges include both endpoints. Choices are exact and case-sensitive. Use application/json
+  (optional charset) with exactly the fields shown. Object key order and whitespace do not matter.
+  Required keys are size, arrival and deadline. The only optional key is cold. Lockers are
+  ID/capacity/ready minute/refrigerated A/4/540/no, B/8/525/yes, C/4/570/yes, D/8/525/yes,
+  E/12/480/no and F/6/600/yes.
+constraints: |
+  Extend preview in preview.go, preserving the discovery branch, /health and existing tests.
+  Use the Go standard library and supplied helpers. Requests are read-only and independent.
+  Add real HTTP tests in preview_test.go with httptest.NewServer(routes()) for invalid and
+  repeated inputs, eligibility, ties, deadline boundaries and no match.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      size is an integer 1 to 15. arrival and deadline are integers 480 to 720 with deadline at
+      least arrival. cold is yes or no, default no.
+  - id: FILTER
+    requirement: |
+      Require capacity at least size and a refrigerated locker if cold is yes. For cold no allow
+      either kind. Collection minute equals max(arrival, ready minute). Exclude collection after
+      deadline.
+  - id: ORDER
+    requirement: |
+      Choose the smallest qualifying capacity, then earliest collection minute, then
+      alphabetically smallest ID.
+  - id: RESULT
+    requirement: |
+      Return 200 {"locker":I,"minute":T,"wait":W} with string ID, numeric collection minute and
+      numeric minutes waited after arrival. If no locker qualifies, use null for all three fields.
+depends: []

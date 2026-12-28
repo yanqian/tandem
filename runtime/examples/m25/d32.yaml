@@ -1,0 +1,40 @@
+id: D32
+goal: Forecast water storage and unserved demand over a four-day irrigation cycle.
+interface: |
+  GET /preview retains the existing discovery query. If view is present, the only valid query
+  after decoding is view=info alone. It returns 200 {"service":"preview","version":1}.
+  Otherwise use the new inputs below. Parse the raw query with net/url.ParseQuery. Require valid
+  UTF-8 after decoding. Reject parse errors, unknown or repeated keys, missing required keys and
+  invalid values with 400 {"error":"invalid_query"}. Validate all inputs before business logic.
+  Integers are canonical ASCII decimal without signs, spaces or leading zeros except 0 itself.
+  Ranges include both endpoints. Choices are exact and case-sensitive. Use application/json
+  (optional charset) with exactly the fields shown. Object key order and whitespace do not matter.
+  Required keys are start, capacity and weather. The only optional key is reserve. Rainfall for
+  each day is dry [0,0,0,0], storm [70,0,15,80] or mixed [15,20,5,25]. Demand is [20,30,10,40].
+constraints: |
+  Extend preview in preview.go, preserving the discovery branch, /health and existing tests.
+  Use the Go standard library and supplied helpers. Requests are read-only and independent.
+  Add real HTTP tests in preview_test.go with httptest.NewServer(routes()) for invalid and
+  repeated inputs, overflow, reserve protection and repeated shortages.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      start and reserve are integers 0 to 100, each at most capacity. reserve defaults to 0.
+      capacity is an integer 10 to 100. weather is dry, storm or mixed. Initial storage is start,
+      including when below reserve.
+  - id: RAIN
+    requirement: |
+      Process four days in order. Each morning add that day's rainfall and immediately discard any
+      water above capacity, accumulating overflow.
+  - id: DRAW
+    requirement: |
+      Each afternoon serve as much of that day's demand as possible without drawing from the
+      reserve. If already below reserve serve nothing. Subtract only the served amount. Unserved
+      demand never carries forward.
+  - id: TOTAL
+    requirement: |
+      Return 200 {"levels":L,"short":S,"spill":W} with L the numeric array of four end-of-day
+      levels, S the array of 1-based days with any unserved demand in ascending order ([] if
+      none), and W the total overflow volume as a number.
+depends: []

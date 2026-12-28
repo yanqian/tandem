@@ -17,14 +17,16 @@ import (
 )
 
 type Policy struct {
-	SelfHost bool     `yaml:"self_host,omitempty" json:"self_host,omitempty"`
-	CLI      string   `yaml:"cli,omitempty" json:"cli,omitempty"`
-	Target   string   `yaml:"check_target,omitempty" json:"check_target,omitempty"`
-	Baseline string   `yaml:"trusted_head,omitempty" json:"trusted_head,omitempty"`
-	Version  int      `yaml:"version"`
-	Project  string   `yaml:"project"`
-	Model    string   `yaml:"model"`
-	Allow    []string `yaml:"allow"`
+	PreserveDiagnostics bool     `yaml:"preserve_diagnostics,omitempty" json:"preserve_diagnostics,omitempty"`
+	LocalEdits          bool     `yaml:"local_edits,omitempty" json:"local_edits,omitempty"`
+	SelfHost            bool     `yaml:"self_host,omitempty" json:"self_host,omitempty"`
+	CLI                 string   `yaml:"cli,omitempty" json:"cli,omitempty"`
+	Target              string   `yaml:"check_target,omitempty" json:"check_target,omitempty"`
+	Baseline            string   `yaml:"trusted_head,omitempty" json:"trusted_head,omitempty"`
+	Version             int      `yaml:"version"`
+	Project             string   `yaml:"project"`
+	Model               string   `yaml:"model"`
+	Allow               []string `yaml:"allow"`
 }
 
 type Criterion struct {
@@ -139,6 +141,9 @@ func (p Policy) allowsDirectory(name string) bool {
 }
 
 func (p Policy) validate(project string) error {
+	if p.PreserveDiagnostics && !p.SelfHost {
+		return errors.New("diagnostic protection requires Tandem self-host")
+	}
 	if p.SelfHost && (p.CLI != "runtime/cmd/tandem" || p.Target != "check") {
 		return errors.New("self-host requires the Tandem CLI and trusted check recipe")
 	}
@@ -228,7 +233,13 @@ func Init(project, state, model string, allow []string) error {
 	return InitProject(project, state, model, allow, "", "", "", false)
 }
 func InitProject(project, state, model string, allow []string, entry, target, base string, selfHost bool) error {
-	p := Policy{SelfHost: selfHost, Version: 1, Project: project, Model: model, Allow: allow, CLI: entry, Target: target, Baseline: base}
+	return InitProjectWithEdits(project, state, model, allow, entry, target, base, selfHost, EditOptions{})
+}
+
+type EditOptions struct{ Local, PreserveDiagnostics bool }
+
+func InitProjectWithEdits(project, state, model string, allow []string, entry, target, base string, selfHost bool, edits EditOptions) error {
+	p := Policy{LocalEdits: edits.Local, PreserveDiagnostics: edits.PreserveDiagnostics, SelfHost: selfHost, Version: 1, Project: project, Model: model, Allow: allow, CLI: entry, Target: target, Baseline: base}
 	if err := p.validate(project); err != nil {
 		return err
 	}

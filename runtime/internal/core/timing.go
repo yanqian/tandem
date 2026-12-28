@@ -18,6 +18,7 @@ import (
 type Timing struct {
 	derivedReview     bool
 	preflightRequired bool
+	selfReview        bool
 
 	ID               string            `json:"id"`
 	State            string            `json:"state"`
@@ -112,6 +113,7 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 		var s snapshot
 		if t.Run != nil || raw != nil {
 			if json.Unmarshal(raw, &s) != nil ||
+				!s.validEdits(true) || !s.validSelfReview(true) ||
 				(s.ObligationVersion != 0 && s.ObligationVersion != 1) ||
 				(s.ObligationVersion == 0 && s.Contract.Engineering != nil) ||
 				s.ReviewVersion != 0 && (s.ReviewVersion != 1 || s.RepairVersion != 1) ||
@@ -120,6 +122,7 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 			}
 			t.Early, t.derivedReview = s.Early, s.ReviewVersion == 1
 			t.preflightRequired = s.PreflightVersion == 1
+			t.selfReview = s.usesSelfReview()
 		}
 		if t.Run != nil {
 			if err = t.readIntervals(ctx, tx, s); err != nil {
@@ -182,7 +185,7 @@ func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx, s snapshot) erro
 		return err
 	}
 	defer rows.Close()
-	var amended bool
+	var amended, fixtureAmended bool
 	var criterion string
 	var absent []string
 	for rows.Next() {
@@ -210,6 +213,13 @@ func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx, s snapshot) erro
 					return ErrTimeline
 				}
 				a.Decision = expected.Verdict
+			case "fixture":
+				v, err := decodeFixture(raw, s.Contract)
+				if err != nil || !t.selfReview {
+					return ErrTimeline
+				}
+				a.Decision = v.Decision
+				fixtureAmended = v.Decision == "AMEND"
 			case "preflight":
 				if !t.preflightRequired || len(raw) == 0 {
 					return ErrTimeline
@@ -244,10 +254,14 @@ func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx, s snapshot) erro
 					criterion = v.Criterion
 				}
 				a.Decision = v.Action
-			case "review", "reassess":
+			case "review", "reassess", "reconsider":
 				if t.derivedReview {
 					v, err := decodeReview(raw, s.Contract, s)
-					if err != nil || (v.ImportReview != nil) != (t.ProbeImportRepairs > 0) || (v.Revision != nil) != amended || amended && validateRevision(v, criterion) != nil {
+					if err != nil || (v.FixtureReview != nil) != fixtureAmended ||
+						fixtureAmended && !fixtureEvidence(v.FixtureReview.Evidence, s.Contract) ||
+						(v.DiagnosticReview != nil) != (kind == "reconsider") ||
+						(v.ImportReview != nil) != (t.ProbeImportRepairs > 0) ||
+						(v.Revision != nil) != amended || amended && validateRevision(v, criterion) != nil {
 						return ErrTimeline
 					}
 					a.Decision = v.Verdict
@@ -498,6 +512,18 @@ func (t *Timing) measureAttempts(end int64) error {
 			step = "code"
 			if t.preflightRequired {
 				step = "preflight"
+				if t.selfReview && n+1 < len(t.Attempts) && t.Attempts[n+1].Step == "fixture" {
+					step = "fixture"
+				}
+			}
+		case "fixture":
+			switch a.Decision {
+			case "AMEND", "KEEP":
+				step = "preflight"
+			case "INCONCLUSIVE":
+				step = ""
+			default:
+				return ErrTimeline
 			}
 		case "preflight":
 			step = "code"
@@ -561,7 +587,7 @@ func (t *Timing) measureAttempts(end int64) error {
 			failed = failed || a.TestFailed
 			required = append(required, round+1)
 			step = "reassess"
-		case "review", "reassess":
+		case "review", "reassess", "reconsider":
 			contradiction := t.derivedReview && a.Decision == "PASS" && (failed || privateFailed)
 			if contradiction {
 				a.Decision = "INCONCLUSIVE"
@@ -573,6 +599,10 @@ func (t *Timing) measureAttempts(end int64) error {
 				approved = !failed && !privateFailed
 				step = ""
 			case "REJECT":
+				if t.selfReview && step != "reconsider" && !failed && !privateFailed && n+1 < len(t.Attempts) && t.Attempts[n+1].Step == stepName("reconsider", round) {
+					step = "reconsider"
+					continue
+				}
 				step = "repair"
 				round++
 			case "INCONCLUSIVE":

@@ -1,0 +1,39 @@
+id: D38
+goal: Route arriving work to two processing lanes by earliest finish time.
+interface: |
+  GET /preview retains the existing discovery query. If view is present, the only valid query
+  after decoding is view=info alone. It returns 200 {"service":"preview","version":1}.
+  Otherwise use the new inputs below. Parse the raw query with net/url.ParseQuery. Require valid
+  UTF-8 after decoding. Reject parse errors, unknown or repeated keys, missing required keys and
+  invalid values with 400 {"error":"invalid_query"}. Validate all inputs before business logic.
+  Integers are canonical ASCII decimal without signs, spaces or leading zeros except 0 itself.
+  Ranges include both endpoints. Choices are exact and case-sensitive. Use application/json
+  (optional charset) with exactly the fields shown. Object key order and whitespace do not matter.
+  Required keys are batch, left and right. The only optional key is speed. Work sizes in arrival
+  order are light [2,3,1,5,2], heavy [9,6,6,1,8,9] and even [4,4,4,4].
+constraints: |
+  Extend preview in preview.go, preserving the discovery branch, /health and existing tests.
+  Use the Go standard library and supplied helpers. Requests are read-only and independent.
+  Add real HTTP tests in preview_test.go with httptest.NewServer(routes()) for invalid and
+  repeated inputs, finish ties, unequal availability and fractional durations.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      batch is light, heavy or even. left and right are integer initial availability times 0 to
+      30. speed is an integer 1 to 4, default 1.
+  - id: DURATION
+    requirement: |
+      All work is ready at time zero. A job of size n takes n minutes on lane L and n divided by
+      speed rounded up to whole minutes on lane R.
+  - id: ASSIGN
+    requirement: |
+      Process jobs in given order. For each job select the lane with earlier projected finish
+      time, its current availability plus this job's duration there. On equal finish select L.
+      Update only the chosen lane's availability to that finish.
+  - id: RESULT
+    requirement: |
+      Return 200 {"lanes":A,"left":L,"right":R,"done":D} with A the array of lane strings L or R
+      in assignment order. L and R are the numeric final availabilities. D is the larger of these
+      two numbers, including initial work.
+depends: []

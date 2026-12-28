@@ -1,0 +1,669 @@
+{
+  "registration_sha256": "b7b4510db3d7acc0cc80e55dfc91b357278fc74c478c940430aa334aceb44905",
+  "summary": {
+    "count": 10,
+    "correct": 9,
+    "on_time": 9,
+    "p50_ms": 112801,
+    "p90_ms": 126335,
+    "unique_sessions": 30
+  },
+  "trials": [
+    {
+      "task": "D31",
+      "state": "delivered",
+      "verdict": "PASS",
+      "on_time_correct": true,
+      "elapsed_ms": 126335,
+      "queue_ms": 76,
+      "candidates": 1,
+      "supplements": 0,
+      "model_calls": 3,
+      "distinct_sessions": 3,
+      "http429": 0,
+      "revision": "dcd286ad2bb0db04f15077b4009c39aa697a1be3",
+      "receipt": "c4ac0fd0307e7e41eab7fb7169f18e04d2722fb3e35d40591e7a3dba80b83557",
+      "matched": 492,
+      "executed": 492,
+      "total": 492,
+      "audit_ms": 1566,
+      "suite_sha256": "1fe94cee19c2f3e07d243ff1f09c57ae45e83e3e3497daa7615896755cf8575a",
+      "grade_sha256": "89c536b1a963a8353a83bd99591eabbd5139cf643724decb323f5cbacf5056c0",
+      "steps": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 60438,
+          "http429": 0
+        },
+        {
+          "step": "preflight",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 4565,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 40639,
+          "http429": 0
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 2943,
+          "http429": 0
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 2249,
+          "http429": 0
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 14750,
+          "http429": 0
+        }
+      ],
+      "observed_ms": 126335,
+      "other_ms": 675
+    },
+    {
+      "task": "D32",
+      "state": "delivered",
+      "verdict": "PASS",
+      "on_time_correct": true,
+      "elapsed_ms": 105674,
+      "queue_ms": 87,
+      "candidates": 1,
+      "supplements": 0,
+      "model_calls": 3,
+      "distinct_sessions": 3,
+      "http429": 0,
+      "revision": "73f378c13d3e4a1415e4f155dd78611a21b65ec9",
+      "receipt": "22b5e04c159dad5f9e52240730cb51b9ffeaf896339a080681e9f8e4c7ad7b46",
+      "matched": 535,
+      "executed": 535,
+      "total": 535,
+      "audit_ms": 1783,
+      "suite_sha256": "25eeae24e29729e3e90bc3d2c41137c170ac3ba81d42612bf0073cd10f737cac",
+      "grade_sha256": "90f8eedf79693df63b482cfcbfa9f8f40bcd0ba1d06a63b001c4272f8636271d",
+      "steps": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 43766,
+          "http429": 0
+        },
+        {
+          "step": "preflight",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 3696,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 39589,
+          "http429": 0
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 2412,
+          "http429": 0
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 1764,
+          "http429": 0
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 13702,
+          "http429": 0
+        }
+      ],
+      "observed_ms": 105674,
+      "other_ms": 658
+    },
+    {
+      "task": "D33",
+      "state": "delivered",
+      "verdict": "PASS",
+      "on_time_correct": true,
+      "elapsed_ms": 111468,
+      "queue_ms": 110,
+      "candidates": 1,
+      "supplements": 0,
+      "model_calls": 3,
+      "distinct_sessions": 3,
+      "http429": 0,
+      "revision": "e4691dae64814e340da9fb8fc843f64aacffdd72",
+      "receipt": "518f64c14c0fb2da3a8762c1b55af402deaade8535d368a9bc0dba7f4fd9ddbd",
+      "matched": 475,
+      "executed": 475,
+      "total": 475,
+      "audit_ms": 1548,
+      "suite_sha256": "af398acd32c401e3a2723876bb1d9b54d88e35d7bd1e0e06862e7221528532e4",
+      "grade_sha256": "7dad73a546b66d95d1534e7a479d2a71a2e6c8ccdfb14916a43de515c5c5ed2f",
+      "steps": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 43616,
+          "http429": 0
+        },
+        {
+          "step": "preflight",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 5133,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 43390,
+          "http429": 0
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 3483,
+          "http429": 0
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 1854,
+          "http429": 0
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 13193,
+          "http429": 0
+        }
+      ],
+      "observed_ms": 111468,
+      "other_ms": 689
+    },
+    {
+      "task": "D34",
+      "state": "delivered",
+      "verdict": "PASS",
+      "on_time_correct": true,
+      "elapsed_ms": 115274,
+      "queue_ms": 88,
+      "candidates": 1,
+      "supplements": 0,
+      "model_calls": 3,
+      "distinct_sessions": 3,
+      "http429": 0,
+      "revision": "72ca9631a1bc62c77da9b52ced316e49b9f92256",
+      "receipt": "bfc113584c8a7e2257879719c106130034423896aa64d19182b9bffa87609935",
+      "matched": 474,
+      "executed": 474,
+      "total": 474,
+      "audit_ms": 3507,
+      "suite_sha256": "a731f741507c9c13bbd24a1724fd71661d6099887c397f1d3ce159dfe09a81de",
+      "grade_sha256": "a2e5f399f20942bc3c74660a9f69e185ddfe4dd88414ff0553e43dd6be845d51",
+      "steps": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 46688,
+          "http429": 0
+        },
+        {
+          "step": "preflight",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 7668,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 38414,
+          "http429": 0
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 2943,
+          "http429": 0
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 4174,
+          "http429": 0
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 14223,
+          "http429": 0
+        }
+      ],
+      "observed_ms": 115274,
+      "other_ms": 1076
+    },
+    {
+      "task": "D35",
+      "state": "delivered",
+      "verdict": "PASS",
+      "on_time_correct": true,
+      "elapsed_ms": 112435,
+      "queue_ms": 206,
+      "candidates": 1,
+      "supplements": 0,
+      "model_calls": 3,
+      "distinct_sessions": 3,
+      "http429": 0,
+      "revision": "ee8dc97e75d582c9e170fc5e296a94c4070a0335",
+      "receipt": "be51ff3e4bcc7c6e5c95443b417d8fc96d57450039277524a30275a3629d06f9",
+      "matched": 538,
+      "executed": 538,
+      "total": 538,
+      "audit_ms": 1315,
+      "suite_sha256": "4045c1352ec9f6b08721e6b9c611e8e2445061a69a1e33aaf7740a07333a5388",
+      "grade_sha256": "4d9c2db66ae6472003831bc564c9a2ca664ff51f599e13dcb73259eb7cd87305",
+      "steps": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 48089,
+          "http429": 0
+        },
+        {
+          "step": "preflight",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 4538,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 42096,
+          "http429": 0
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 1784,
+          "http429": 0
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 1482,
+          "http429": 0
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 13445,
+          "http429": 0
+        }
+      ],
+      "observed_ms": 112435,
+      "other_ms": 795
+    },
+    {
+      "task": "D36",
+      "state": "delivered",
+      "verdict": "PASS",
+      "on_time_correct": true,
+      "elapsed_ms": 115686,
+      "queue_ms": 83,
+      "candidates": 1,
+      "supplements": 0,
+      "model_calls": 3,
+      "distinct_sessions": 3,
+      "http429": 0,
+      "revision": "3f49db7ae5baaabec89a95e011857aef2a23cda3",
+      "receipt": "82f7fff715d94d76a305fdfeefd48a13e89b4cfaac3ca463aa8be4288c5f6e51",
+      "matched": 473,
+      "executed": 473,
+      "total": 473,
+      "audit_ms": 2246,
+      "suite_sha256": "f5a09a645157c63d482a8f5c3e77e072fd8f1c3c9c64a2a8ec96890c1fe4b323",
+      "grade_sha256": "44f3fc8a3b9cd9114beab5ffbd18be764a1a61fb2635e6b2d8f71021e5e7b54b",
+      "steps": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 51995,
+          "http429": 0
+        },
+        {
+          "step": "preflight",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 4061,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 40593,
+          "http429": 0
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 2090,
+          "http429": 0
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 2559,
+          "http429": 0
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 13306,
+          "http429": 0
+        }
+      ],
+      "observed_ms": 115686,
+      "other_ms": 999
+    },
+    {
+      "task": "D37",
+      "state": "delivered",
+      "verdict": "PASS",
+      "on_time_correct": true,
+      "elapsed_ms": 112801,
+      "queue_ms": 113,
+      "candidates": 1,
+      "supplements": 0,
+      "model_calls": 3,
+      "distinct_sessions": 3,
+      "http429": 0,
+      "revision": "157192bbfee3cf40e393b9840794c05e9294dd05",
+      "receipt": "86b78b89b2de69ffc6d4f9a2321d7a017ae1fda7ba39bf1711bc02449ba8c609",
+      "matched": 457,
+      "executed": 457,
+      "total": 457,
+      "audit_ms": 1522,
+      "suite_sha256": "87136455cd0b5754339720ef6e4ab175348aba11bf4955702f2ce7c6e67636a7",
+      "grade_sha256": "b72593da11b3f52c64fca0b884ecc937b24880d90272548f1174afe447553910",
+      "steps": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 47366,
+          "http429": 0
+        },
+        {
+          "step": "preflight",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 3901,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 43634,
+          "http429": 0
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 1994,
+          "http429": 0
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 1393,
+          "http429": 0
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 13824,
+          "http429": 0
+        }
+      ],
+      "observed_ms": 112801,
+      "other_ms": 576
+    },
+    {
+      "task": "D38",
+      "state": "blocked",
+      "verdict": "INCONCLUSIVE",
+      "on_time_correct": false,
+      "elapsed_ms": null,
+      "queue_ms": 78,
+      "candidates": 0,
+      "supplements": 0,
+      "model_calls": 3,
+      "distinct_sessions": 3,
+      "http429": 0,
+      "revision": null,
+      "receipt": null,
+      "matched": 0,
+      "executed": 0,
+      "total": 492,
+      "audit_ms": 267,
+      "suite_sha256": "191e1dc2c6e46589d85f9a2d2357c169435b7605d7d94f3bf8a2d70934234a65",
+      "grade_sha256": "d256c166c0979d70e8c1bb2ee75cf71ea97658e5d2e99ed7fa623791ff865a5a",
+      "steps": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 40553,
+          "http429": 0
+        },
+        {
+          "step": "preflight",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 3836,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "failed",
+          "elapsed_ms": 38365,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 2,
+          "outcome": "failed",
+          "elapsed_ms": 38860,
+          "http429": 0
+        }
+      ],
+      "observed_ms": 121867,
+      "other_ms": 175
+    },
+    {
+      "task": "D39",
+      "state": "delivered",
+      "verdict": "PASS",
+      "on_time_correct": true,
+      "elapsed_ms": 112254,
+      "queue_ms": 77,
+      "candidates": 1,
+      "supplements": 0,
+      "model_calls": 3,
+      "distinct_sessions": 3,
+      "http429": 0,
+      "revision": "e1ae084955e5268d94c9df3c642cc0e66a5d8472",
+      "receipt": "3dc27246f91c1ebff3cf4df7c21a09ee24177791bb2ed52b70f23a9583dd90c2",
+      "matched": 509,
+      "executed": 509,
+      "total": 509,
+      "audit_ms": 1828,
+      "suite_sha256": "4d4ed32a3f923ee5494fddd5c229e4dc64f75406a18979ff1f6c3b0d298bd55f",
+      "grade_sha256": "f4ffd4de050de680c4b0272330431e3fc4e2384baa819d6183ae504005a01b81",
+      "steps": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 48938,
+          "http429": 0
+        },
+        {
+          "step": "preflight",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 3787,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 41209,
+          "http429": 0
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 1972,
+          "http429": 0
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 1386,
+          "http429": 0
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 14348,
+          "http429": 0
+        }
+      ],
+      "observed_ms": 112254,
+      "other_ms": 537
+    },
+    {
+      "task": "D40",
+      "state": "delivered",
+      "verdict": "PASS",
+      "on_time_correct": true,
+      "elapsed_ms": 113713,
+      "queue_ms": 76,
+      "candidates": 1,
+      "supplements": 0,
+      "model_calls": 3,
+      "distinct_sessions": 3,
+      "http429": 0,
+      "revision": "5e7508f792cb656bf2cce6898c52e410411a0476",
+      "receipt": "43a1abd8009e9ee3d49f7c59db245c8749155d64737637ce84f31d0479e131f3",
+      "matched": 492,
+      "executed": 492,
+      "total": 492,
+      "audit_ms": 1523,
+      "suite_sha256": "17bbb04b745591e4a7e092e71d24c3a9cda2ff01e32839c5ad277bb7e2fe5da5",
+      "grade_sha256": "c594d285d87cb6d15b5ec51e132fba915483227ddbbd0ef954aa2c2454eedd27",
+      "steps": [
+        {
+          "step": "plan",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 44845,
+          "http429": 0
+        },
+        {
+          "step": "preflight",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 3865,
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 45828,
+          "http429": 0
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 2011,
+          "http429": 0
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 1429,
+          "http429": 0
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "outcome": "ok",
+          "elapsed_ms": 15110,
+          "http429": 0
+        }
+      ],
+      "observed_ms": 113713,
+      "other_ms": 549
+    }
+  ]
+}

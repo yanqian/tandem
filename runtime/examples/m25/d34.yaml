@@ -1,0 +1,39 @@
+id: D34
+goal: Allocate warehouse stock by expiry date while protecting a minimum shelf life.
+interface: |
+  GET /preview retains the existing discovery query. If view is present, the only valid query
+  after decoding is view=info alone. It returns 200 {"service":"preview","version":1}.
+  Otherwise use the new inputs below. Parse the raw query with net/url.ParseQuery. Require valid
+  UTF-8 after decoding. Reject parse errors, unknown or repeated keys, missing required keys and
+  invalid values with 400 {"error":"invalid_query"}. Validate all inputs before business logic.
+  Integers are canonical ASCII decimal without signs, spaces or leading zeros except 0 itself.
+  Ranges include both endpoints. Choices are exact and case-sensitive. Use application/json
+  (optional charset) with exactly the fields shown. Object key order and whitespace do not matter.
+  Required keys are day and units. The only optional key is life. Lots are given as ID/expiry
+  day/units A/12/5, B/8/6, C/12/9, D/21/4 and E/18/7.
+constraints: |
+  Extend preview in preview.go, preserving the discovery branch, /health and existing tests.
+  Use the Go standard library and supplied helpers. Requests are read-only and independent.
+  Add real HTTP tests in preview_test.go with httptest.NewServer(routes()) for invalid and
+  repeated inputs, shelf-life boundaries, tie order and partial fulfillment.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      day is an integer 1 to 24. units is an integer 1 to 40. life is an integer 0 to 10, default
+      0.
+  - id: USABLE
+    requirement: |
+      A lot is eligible when expiry day minus day is at least life. Expiry day itself is usable
+      with life zero.
+  - id: PICK
+    requirement: |
+      Process eligible lots by earliest expiry then ascending ID. From each, take as many units as
+      possible up to remaining demand and available quantity. Stop when demand is met or eligible
+      stock runs out.
+  - id: RESULT
+    requirement: |
+      Return 200 {"lots":L,"missing":M}. L contains one object {"id":I,"units":U} per lot actually
+      used in picking order with string ID and numeric units, or [] if none. M is the numeric
+      unfilled quantity.
+depends: []

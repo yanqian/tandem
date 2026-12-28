@@ -1,0 +1,38 @@
+id: D37
+goal: Rank quiz teams after dropping their weakest result.
+interface: |
+  GET /preview retains the existing discovery query. If view is present, the only valid query
+  after decoding is view=info alone. It returns 200 {"service":"preview","version":1}.
+  Otherwise use the new inputs below. Parse the raw query with net/url.ParseQuery. Require valid
+  UTF-8 after decoding. Reject parse errors, unknown or repeated keys, missing required keys and
+  invalid values with 400 {"error":"invalid_query"}. Validate all inputs before business logic.
+  Integers are canonical ASCII decimal without signs, spaces or leading zeros except 0 itself.
+  Ranges include both endpoints. Choices are exact and case-sensitive. Use application/json
+  (optional charset) with exactly the fields shown. Object key order and whitespace do not matter.
+  Required keys are paper and limit. The only optional key is floor. Team ID and three scores are
+  A 7/9/6, B 8/8/7, C 10/3/6, D 4/8/8, E 9/7/9 and F 6/6/10.
+constraints: |
+  Extend preview in preview.go, preserving the discovery branch, /health and existing tests.
+  Use the Go standard library and supplied helpers. Requests are read-only and independent.
+  Add real HTTP tests in preview_test.go with httptest.NewServer(routes()) for invalid and
+  repeated inputs, tied scores, cutoff ties, filtering and empty output.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      paper is best or all. limit is an integer 1 to 6. floor is an integer 0 to 30, default 0.
+  - id: POINTS
+    requirement: |
+      For best sum only the highest two scores per team, including ties. For all sum all three.
+      Exclude teams whose points are strictly below floor.
+  - id: RANK
+    requirement: |
+      Sort by descending points then ascending ID. Keep the first limit teams plus every
+      additional team tied on points with the last kept team. If fewer than limit qualify keep
+      all.
+  - id: RESULT
+    requirement: |
+      Return 200 {"teams":T} where T is an array of {"id":I,"points":P,"rank":R} in that order
+      with string ID and numeric points and rank. Rank equals one plus the number of qualifying
+      teams with strictly higher points. Use [] when none qualify.
+depends: []

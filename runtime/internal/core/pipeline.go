@@ -31,15 +31,17 @@ type plan struct {
 	Probe string `json:"probe"`
 }
 type judgment struct {
-	ImportReview *revisionReview `json:"import_review,omitempty"`
-	Finding      *finding        `json:"finding,omitempty"`
-	Revision     *revisionReview `json:"probe_revision,omitempty"`
-	Verdict      string          `json:"verdict,omitempty"`
-	Code         string          `json:"code"`
-	Tests        string          `json:"tests"`
-	Rationale    string          `json:"rationale"`
-	Supplement   string          `json:"supplement"`
-	Criteria     []struct {
+	FixtureReview    *revisionReview `json:"fixture_review,omitempty"`
+	DiagnosticReview *revisionReview `json:"diagnostic_review,omitempty"`
+	ImportReview     *revisionReview `json:"import_review,omitempty"`
+	Finding          *finding        `json:"finding,omitempty"`
+	Revision         *revisionReview `json:"probe_revision,omitempty"`
+	Verdict          string          `json:"verdict,omitempty"`
+	Code             string          `json:"code"`
+	Tests            string          `json:"tests"`
+	Rationale        string          `json:"rationale"`
+	Supplement       string          `json:"supplement"`
+	Criteria         []struct {
 		ID       string `json:"id"`
 		Decision string `json:"decision"`
 		Evidence string `json:"evidence"`
@@ -145,6 +147,9 @@ func candidateFor(p proposal, base map[string]string, allow []string, policy Pol
 		}
 		if old, exists := base[name]; exists && old == string(contents) {
 			return nil, errors.New("only return changed files")
+		}
+		if policy.PreserveDiagnostics && name == policy.CLI+"/main.go" && !keptDiagnostics(base[name], string(contents)) {
+			return nil, errors.New("removed or altered protected CLI diagnostic return")
 		}
 		next[name] = string(contents)
 	}
@@ -264,6 +269,8 @@ func (r *run) review(ctx context.Context, name string, materials obj) (judgment,
 		materials["engineering_constraints"] = engineering
 		fields["finding"] = groundedFindingSchema(r.s.Contract, engineering)
 	}
+	contextReview, _ := materials["dispute"].(*diagnosticDispute)
+	extra := r.selfReviewFields(fields, materials, contextReview)
 	shape := schema(fields)
 	instruction := reviewRequirements + ` Verdict is REJECT if any component rejects, else INCONCLUSIVE if any unclear, else PASS. Give a concise reason.`
 	if r.s.RepairVersion == 1 {
@@ -288,9 +295,12 @@ func (r *run) review(ctx context.Context, name string, materials obj) (judgment,
 	if name == "reassess" || strings.HasPrefix(name, "reassess.") {
 		instruction += " Resolve the prior gaps using the actual supplementary assertions and new observations. Preserve any remaining uncertainty."
 	}
-	err := r.role(ctx, name, instruction, materials, shape, func(raw []byte) error {
+	err := r.role(ctx, name, instruction+extra, materials, shape, func(raw []byte) error {
 		x, err := decodeReview(raw, r.s.Contract, r.s)
 		if err != nil {
+			return err
+		}
+		if err := validateSelfReview(x, r.fixtureFix, contextReview, r.s.Contract); err != nil {
 			return err
 		}
 		if (x.ImportReview != nil) != (r.importFix != nil) {
@@ -333,6 +343,12 @@ func (r *run) plan(ctx context.Context) (string, error) {
 	}
 	if r.s.Policy.CLI != "" {
 		instructions = cliPlan
+		if r.s.usesSelfReview() {
+			instructions += hostProbeGuidance
+			if r.s.SelfReviewVersion == 2 {
+				instructions += hostInputGuidance
+			}
+		}
 	}
 	err := r.role(ctx, "plan", instructions, obj{}, schema(obj{"probe": str}), func(raw []byte) error {
 		var p plan
@@ -352,6 +368,12 @@ func (r *run) plan(ctx context.Context) (string, error) {
 // Replay builds each request from its real predecessors. A read-only replay
 // cannot invoke a role or launch a test, even on missing or corrupt evidence.
 func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
+	if !r.s.validEdits(r.readonly) {
+		return nil, errors.New("invalid local edit protocol")
+	}
+	if !r.s.validSelfReview(r.readonly) {
+		return nil, errors.New("invalid self-host review protocol")
+	}
 	if r.s.ObligationVersion != 1 && (!r.readonly || r.s.ObligationVersion != 0 || r.s.Contract.Engineering != nil) {
 		return nil, errors.New("unknown obligation protocol")
 	}
@@ -373,6 +395,12 @@ func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
 		r.prev = hash(encode(struct{ Snapshot, Plan string }{hash(encode(r.s)), r.prev}))
 	}
 	if r.s.PreflightVersion == 1 {
+		if r.s.usesSelfReview() {
+			private, err = r.auditFixture(ctx, private)
+			if err != nil {
+				return nil, err
+			}
+		}
 		private, err = r.preflight(ctx, private)
 		if err != nil {
 			return nil, err
@@ -389,11 +417,8 @@ func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
 	if r.s.Policy.CLI != "" {
 		guidance = cliCode
 	}
-	err = r.role(ctx, "code", guidance, obj{"base": projectView(base, r.s.Policy, allow), "allowed": allow}, proposalSchema(), func(raw []byte) error {
-		var p proposal
-		if err := exact(raw, &p); err != nil {
-			return err
-		}
+	inputs := obj{"base": projectView(base, r.s.Policy, allow), "allowed": allow}
+	err = r.codingRole(ctx, "code", guidance, inputs, base, allow, func(p proposal) error {
 		var err error
 		first = p
 		files, err = candidateFor(p, base, allow, r.s.Policy)
