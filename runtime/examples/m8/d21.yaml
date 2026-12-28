@@ -1,0 +1,47 @@
+id: D21
+goal: Consolidate pickup lines into one order and check the requested warehouse for shortages.
+interface: |
+  GET /preview requires site and lines. No optional keys. Use net/url.ParseQuery on the raw query.
+  Require valid UTF-8 in decoded keys and values. Reject parse errors, missing required keys,
+  unknown or repeated keys, and invalid values with 400 {"error":"invalid_query"}. Validate the
+  entire input before any business decision. All integers in requests are canonical ASCII decimal,
+  with no signs, whitespace or leading zeroes except the single digit 0 where allowed. Ranges are
+  inclusive unless stated otherwise. All string choices are exact and case-sensitive. All
+  responses must use application/json (optional charset) and exactly the specified fields. JSON
+  whitespace and object key order do not matter.
+  Each request sees a fresh inventory. The columns are SKU | north stock | south stock | unit
+  weight in grams.
+  AX | 8 | 3 | 90
+  BZ | 0 | 12 | 125
+  CK | 16 | 5 | 30
+  DP | 25 | 0 | 210
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering malformed lines and queries, error precedence,
+  nonadjacent duplicates, shortage order, exact stock and total weight. Each request is read-only
+  and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: LINES
+    requirement: |
+      site must be north or south. The decoded lines value must contain 1 through 8
+      comma-separated entries. Each is exactly SKU:quantity with two uppercase ASCII letters for
+      SKU and an integer from 1 through 20 for quantity. Whitespace and empty entries are invalid.
+      Validate every entry before inventory lookup.
+  - id: MERGE
+    requirement: |
+      If any SKU is unknown, return 404 {"error":"unknown_sku","sku":S} naming the first unknown
+      SKU in input order. Otherwise sum quantities by SKU, preserving the order of first
+      appearance. The per-entry quantity bound does not apply to merged totals.
+  - id: STOCK
+    requirement: |
+      For each merged line in that order, compare its total to stock at site. On the first
+      shortage return 409 {"error":"shortage","sku":S,"missing":M} with the SKU and the numeric
+      requested total minus available stock. Unknown SKUs take precedence over all shortages.
+  - id: ORDER
+    requirement: |
+      On sufficient stock return 200 {"items":L,"grams":G}. L contains one {"sku":S,"quantity":Q}
+      per merged SKU in first-appearance order, with numeric total quantity Q. G is the sum over
+      all items of total quantity times unit weight, in grams. Never deduct stock.
+depends: []

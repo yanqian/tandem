@@ -1,0 +1,46 @@
+id: D11
+goal: Find available meeting rooms for an interval and party size, ranked by fit.
+interface: |
+  GET /preview requires room-independent inputs start, end and seats. The only optional key is
+  screen. Use net/url.ParseQuery on the raw query. Require valid UTF-8 in decoded keys and values.
+  Reject parse errors, missing required keys, unknown or repeated keys, and invalid values with
+  400 {"error":"invalid_query"}. Validate the entire input before any business decision. All
+  integers in requests are canonical ASCII decimal, with no signs, whitespace or leading zeroes
+  except the single digit 0 where allowed. Ranges are inclusive unless stated otherwise. All
+  string choices are exact and case-sensitive. All responses must use application/json (optional
+  charset) and exactly the specified fields. JSON whitespace and object key order do not matter.
+  Each request uses the following rooms. Times are integer minutes from midnight. Each booking is
+  a half-open interval [start,end).
+  Room ID | capacity | has screen | existing bookings
+  A | 6 | yes | [540,600), [780,870)
+  B | 4 | no | [600,660)
+  C | 6 | no | [570,630), [720,780)
+  D | 12 | yes | [660,750)
+  E | 4 | yes | [900,960)
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering invalid and repeated inputs, interval
+  boundaries, screen and capacity filters, ranking ties and no available rooms. Each request is
+  read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: WINDOW
+    requirement: |
+      start and end must be integers from 480 through 1080, both multiples of 15. The duration end
+      minus start must be from 30 through 180. Invalid windows are invalid queries.
+  - id: FIT
+    requirement: |
+      seats must be an integer from 1 through 20. screen must be yes or no and defaults to no.
+      Keep only rooms with sufficient capacity. With yes require a screen. With no either kind of
+      room qualifies.
+  - id: CONFLICT
+    requirement: |
+      Exclude a room if the requested half-open interval overlaps any of its bookings for a
+      positive duration. Touching a booking at either endpoint is allowed.
+  - id: RANK
+    requirement: |
+      Return 200 {"rooms":R,"minutes":M} with R the array of all qualifying room IDs sorted by
+      capacity ascending then ID ascending, and M the numeric requested duration. Use [] for no
+      matches.
+depends: []

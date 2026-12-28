@@ -1,0 +1,95 @@
+{
+  "development": [
+    {
+      "id": "D13",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 120648,
+      "queue_ms": 146,
+      "candidates": 1,
+      "verified": true
+    },
+    {
+      "id": "D14",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 118659,
+      "queue_ms": 127,
+      "candidates": 1,
+      "verified": true
+    },
+    {
+      "id": "D15",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": null,
+      "queue_ms": 155,
+      "candidates": 1,
+      "verified": false
+    },
+    {
+      "id": "D16",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 108613,
+      "queue_ms": 141,
+      "candidates": 1,
+      "verified": true
+    },
+    {
+      "id": "D17",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 110791,
+      "queue_ms": 131,
+      "candidates": 1,
+      "verified": true
+    },
+    {
+      "id": "D18",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 130428,
+      "queue_ms": 128,
+      "candidates": 1,
+      "verified": true
+    },
+    {
+      "id": "D19",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 114678,
+      "queue_ms": 144,
+      "candidates": 1,
+      "verified": true
+    },
+    {
+      "id": "D20",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 113337,
+      "queue_ms": 124,
+      "candidates": 1,
+      "verified": true
+    },
+    {
+      "id": "D21",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 115409,
+      "queue_ms": 123,
+      "candidates": 1,
+      "verified": true
+    },
+    {
+      "id": "D22",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 111133,
+      "queue_ms": 154,
+      "candidates": 1,
+      "verified": true
+    }
+  ],
+  "acceptance": []
+}

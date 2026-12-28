@@ -1,4 +1,4 @@
-// Command normalpilot measures one M6 requirement on a fresh empty queue.
+// Command normalpilot measures isolated requirements on fresh empty queues.
 // Independent grading runs against the receipt's exact commit after delivery.
 package main
 
@@ -28,27 +28,22 @@ var tasks = map[string]task{
 }
 
 func main() {
-	id := flag.String("run", "", "run a real subscription trial for D05 or D08")
+	id := flag.String("run", "", "real subscription trial: D05, D08, D13-D22, or the M8 batch")
 	flag.Parse()
-	t, ok := tasks[*id]
-	if !ok || flag.NArg() != 0 {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if flag.NArg() != 0 || *id == "" {
 		flag.Usage()
 		os.Exit(2)
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	if err := run(ctx, *id, t); err != nil {
+	if err := execute(ctx, *id); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context, id string, t task) error {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return err
-	}
-	root := filepath.Join(home, ".local/share/tandem/m7")
+func run(ctx context.Context, id string, t task, root, runtimeBinary string) error {
+	var err error
 	if err = os.MkdirAll(root, 0700); err != nil {
 		return err
 	}
@@ -62,6 +57,10 @@ func run(ctx context.Context, id string, t task) error {
 		return err
 	}
 	fixture := filepath.Join("fixtures", "normal", strings.ToLower(id))
+	group, baseline := "normal", "M6 "+id+" baseline"
+	if runtimeBinary != "" {
+		fixture, group, baseline = filepath.Join("fixtures", "m8"), "m8", "M8 shared baseline"
+	}
 	entries, err := os.ReadDir(fixture)
 	if err != nil {
 		return err
@@ -78,7 +77,7 @@ func run(ctx context.Context, id string, t task) error {
 			return e
 		}
 	}
-	contract, err := os.ReadFile(filepath.Join("runtime", "examples", "normal", strings.ToLower(id)+".yaml"))
+	contract, err := os.ReadFile(filepath.Join("runtime", "examples", group, strings.ToLower(id)+".yaml"))
 	if err != nil {
 		return err
 	}
@@ -96,7 +95,7 @@ func run(ctx context.Context, id string, t task) error {
 		b, e := c.Output()
 		return strings.TrimSpace(string(b)), e
 	}
-	for _, args := range [][]string{{"init", "-q", "--object-format=sha1"}, {"add", "."}, {"commit", "-qm", "M6 " + id + " baseline"}} {
+	for _, args := range [][]string{{"init", "-q", "--object-format=sha1"}, {"add", "."}, {"commit", "-qm", baseline}} {
 		if _, err = git(args...); err != nil {
 			return err
 		}
@@ -110,10 +109,11 @@ func run(ctx context.Context, id string, t task) error {
 		return err
 	}
 	bin := filepath.Join(lab, "tandem")
-	build := exec.CommandContext(ctx, "go", "build", "-o", bin, "./cmd/tandem")
-	build.Dir = "runtime"
-	build.Stderr = os.Stderr
-	if err = build.Run(); err != nil {
+	if runtimeBinary != "" {
+		if err = os.Link(runtimeBinary, bin); err != nil {
+			return err
+		}
+	} else if err = buildRuntime(ctx, bin); err != nil {
 		return err
 	}
 	log, err := os.OpenFile(filepath.Join(lab, "observations.jsonl"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
@@ -121,6 +121,7 @@ func run(ctx context.Context, id string, t task) error {
 		return err
 	}
 	defer log.Close()
+
 	record := func(phase string, started time.Time, data any) error {
 		err := json.NewEncoder(log).Encode(map[string]any{"event": phase, "started_ms": started.UnixMilli(), "ended_ms": time.Now().UnixMilli(), "data": data})
 		if err != nil {

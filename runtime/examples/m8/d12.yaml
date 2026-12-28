@@ -1,0 +1,41 @@
+id: D12
+goal: Split a tip into integer cents across three stations without losing rounding remainders.
+interface: |
+  GET /preview requires cents, bar, floor and kitchen. The only optional key is first. Use
+  net/url.ParseQuery on the raw query. Require valid UTF-8 in decoded keys and values. Reject
+  parse errors, missing required keys, unknown or repeated keys, and invalid values with 400
+  {"error":"invalid_query"}. Validate the entire input before any business decision. All integers
+  in requests are canonical ASCII decimal, with no signs, whitespace or leading zeroes except the
+  single digit 0 where allowed. Ranges are inclusive unless stated otherwise. All string choices
+  are exact and case-sensitive. All responses must use application/json (optional charset) and
+  exactly the specified fields. JSON whitespace and object key order do not matter.
+  bar, floor and kitchen are allocation weights. Monetary amounts are always integer cents.
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering input bounds and malformed queries, zero
+  weights, exact allocations, fractional allocations and rotated tie priority. Each request is
+  read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: WEIGHTS
+    requirement: |
+      cents must be an integer from 1 through 1000000. Each weight must be an integer from 0
+      through 100. At least one weight must be positive. first defaults to bar and must be bar,
+      floor or kitchen.
+  - id: BASE
+    requirement: |
+      For each station compute the exact numerator cents times its weight. Divide by the sum of
+      all weights, retaining the integer quotient as the base share and the remainder for that
+      station. Do all calculations with integers.
+  - id: RESIDUAL
+    requirement: |
+      Distribute the remaining cents in order of descending remainder, adding one cent per station
+      until none remain. Break ties by the cyclic order bar, floor, kitchen rotated to start with
+      first. Zero-weight stations always receive zero.
+  - id: OUTPUT
+    requirement: |
+      Return 200 {"bar":B,"floor":F,"kitchen":K,"extra":E} with numeric final shares summing to
+      cents. E is the array of station names that received one extra cent in actual award order.
+      Use [] when all divisions are exact.
+depends: []

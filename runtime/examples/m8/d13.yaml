@@ -1,0 +1,44 @@
+id: D13
+goal: Decide access to a document from role, ownership, sharing and archive restrictions.
+interface: |
+  GET /preview requires doc, user, role and action. No optional keys. Use net/url.ParseQuery on
+  the raw query. Require valid UTF-8 in decoded keys and values. Reject parse errors, missing
+  required keys, unknown or repeated keys, and invalid values with 400 {"error":"invalid_query"}.
+  Validate the entire input before any business decision. All integers in requests are canonical
+  ASCII decimal, with no signs, whitespace or leading zeroes except the single digit 0 where
+  allowed. Ranges are inclusive unless stated otherwise. All string choices are exact and
+  case-sensitive. All responses must use application/json (optional charset) and exactly the
+  specified fields. JSON whitespace and object key order do not matter.
+  The fixed snapshot below is doc ID | owner ID | shared with all users | archived.
+  11 | 2 | yes | no
+  12 | 4 | no | no
+  13 | 2 | no | yes
+  14 | 8 | yes | yes
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering invalid requests, missing documents, ownership
+  and role grants, shared access, archive restrictions and reason precedence. Each request is
+  read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: LOOKUP
+    requirement: |
+      doc and user must each be integers from 1 through 99. role must be guest, editor or admin.
+      action must be read, edit or delete. All valid users exist. After validation, absent
+      documents return 404 {"error":"document_not_found"}.
+  - id: ARCHIVE
+    requirement: |
+      If the document is archived and the action is edit or delete, deny with reason archived even
+      for owners and admins. Archived documents still follow the normal read policy.
+  - id: GRANT
+    requirement: |
+      In all other cases choose the first matching grant. An admin can perform any action with
+      reason admin. The owner can perform any action with reason owner. An editor can read or edit
+      any document with reason editor. Anyone can read a shared document with reason shared.
+      Otherwise deny with reason forbidden.
+  - id: RESULT
+    requirement: |
+      On a grant return 200 {"allowed":true,"reason":R}. On a denial return 403
+      {"allowed":false,"reason":R}. R is the exact reason string determined by the rules above.
+depends: []

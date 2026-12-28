@@ -1,0 +1,44 @@
+id: D14
+goal: Choose a parcel carrier and quote shipping using eligibility, billable weight and delivery days.
+interface: |
+  GET /preview requires zone, grams and maxDays. The only optional key is mode. Use
+  net/url.ParseQuery on the raw query. Require valid UTF-8 in decoded keys and values. Reject
+  parse errors, missing required keys, unknown or repeated keys, and invalid values with 400
+  {"error":"invalid_query"}. Validate the entire input before any business decision. All integers
+  in requests are canonical ASCII decimal, with no signs, whitespace or leading zeroes except the
+  single digit 0 where allowed. Ranges are inclusive unless stated otherwise. All string choices
+  are exact and case-sensitive. All responses must use application/json (optional charset) and
+  exactly the specified fields. JSON whitespace and object key order do not matter.
+  Each carrier row is name | zones served | maximum grams | delivery days | base cents | cents per
+  500 grams.
+  air | local,regional,remote | 3000 | 1 | 700 | 75
+  bike | local | 2000 | 1 | 400 | 100
+  rail | local,regional | 12000 | 3 | 300 | 150
+  van | local,regional,remote | 8000 | 3 | 500 | 100
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering invalid and repeated keys, exact and partial
+  weight units, eligibility limits, both selection modes, ties and unavailable service. Each
+  request is read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      zone must be local, regional or remote. grams must be an integer from 1 through 20000 and
+      maxDays an integer from 1 through 7. mode must be cheap or fast and defaults to cheap.
+  - id: ELIGIBILITY
+    requirement: |
+      Keep carriers that serve zone, accept the requested weight up to and including their maximum
+      and deliver in at most maxDays. If none remain, return 409 {"error":"no_service"}.
+  - id: PRICE
+    requirement: |
+      For each eligible carrier round grams up to whole units of 500 grams. Compute the charge as
+      base cents plus the number of units times the carrier rate. Apply no other charges.
+  - id: CHOICE
+    requirement: |
+      For cheap choose the least expensive carrier, then fewest days, then lexicographically
+      smallest name. For fast choose fewest days, then lowest cost, then lexicographically
+      smallest name. Return 200 {"carrier":C,"days":D,"cents":P} with the selected name, numeric
+      delivery days and numeric charge.
+depends: []

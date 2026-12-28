@@ -1,0 +1,46 @@
+id: D17
+goal: Estimate a metered plan charge after allowances, progressive usage tiers and a monthly cap.
+interface: |
+  GET /preview requires plan and units. Optional keys are rollover and discount. Use
+  net/url.ParseQuery on the raw query. Require valid UTF-8 in decoded keys and values. Reject
+  parse errors, missing required keys, unknown or repeated keys, and invalid values with 400
+  {"error":"invalid_query"}. Validate the entire input before any business decision. All integers
+  in requests are canonical ASCII decimal, with no signs, whitespace or leading zeroes except the
+  single digit 0 where allowed. Ranges are inclusive unless stated otherwise. All string choices
+  are exact and case-sensitive. All responses must use application/json (optional charset) and
+  exactly the specified fields. JSON whitespace and object key order do not matter.
+  Rows are plan | base cents | included units | maximum rollover units | monthly usage charge cap
+  in cents.
+  basic | 500 | 100 | 40 | 1250
+  plus | 900 | 300 | 120 | 1800
+  team | 1600 | 600 | 200 | 2500
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering invalid inputs, rollover bounds, included
+  usage, both tier boundaries, capped and uncapped charges, discount rounding and calculation
+  order. Each request is read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: ALLOWANCE
+    requirement: |
+      plan must be basic, plus or team. units must be an integer from 0 through 10000. rollover
+      defaults to 0 and must be an integer from 0 through the plan maximum rollover. discount must
+      be none or member and defaults to none. Billable units are units minus included units minus
+      rollover, floored at zero.
+  - id: TIERS
+    requirement: |
+      Charge only the billable units. The first 50 cost 9 cents each, the next 100 cost 6 cents
+      each and every remaining unit costs 4 cents. Add these tier amounts to get the raw usage
+      charge.
+  - id: CAP
+    requirement: |
+      Limit the raw usage charge to the plan cap. For member, then subtract 15 percent of the
+      capped charge, rounding the amount subtracted down to whole cents. Base cents are never
+      discounted or capped.
+  - id: BILL
+    requirement: |
+      Return 200 {"billable":U,"usage":C,"total":T,"capped":B} with numeric billable units, final
+      usage cents after cap and discount, and base cents plus final usage cents. B is true exactly when
+      raw usage charge strictly exceeds the cap.
+depends: []

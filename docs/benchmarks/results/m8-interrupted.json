@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "batch": "batch-2275528874",
+  "registration_sha256": "cb271a1c3e7b95798cda73dbd01cd4742e2833650028444a29f9db7ad35d1072",
+  "confirmed": [
+    {
+      "id": "D11",
+      "trial": "d11.3736067610",
+      "confirmed_ms": 1798446480278,
+      "claimed_ms": 1798446480431,
+      "journal_state": "blocked",
+      "worker_ended_ms": 1798446588363,
+      "observations_sha256": "05e8bb7d9dff9a3286b2c960af5bd44bb6053a8ffc68668777495e4e2fd7b858",
+      "receipt": null,
+      "elapsed_ms": null,
+      "verified": false,
+      "attempts": [
+        {
+          "step": "plan",
+          "number": 1,
+          "started_ms": 1798446480617,
+          "ended_ms": 1798446539348,
+          "outcome": "ok",
+          "error": null,
+          "events_sha256": "cc6e0f18127c922e308b325e15ccaa58c233d09f422448f8e8b9800213e5b1ee",
+          "thread_sha256": [
+            "961156e04c3a3d582f46e787e473132809ff7678bafb53c07cf545d763ccd53a"
+          ],
+          "http429": 0
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "started_ms": 1798446539423,
+          "ended_ms": 1798446588358,
+          "outcome": "ok",
+          "error": null,
+          "events_sha256": "31c33a0e94cc8262f4405fb4f92334c9e5edbc07c5d600acf125d9515857b239",
+          "thread_sha256": [
+            "eaba408c03e63b36307afe5a3ad1ce3a523420fdee6f9bbfa93a7ab001083c06"
+          ],
+          "http429": 0
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798446588359,
+          "ended_ms": 1798446588360,
+          "outcome": "failed",
+          "error": "not a standard library import: io",
+          "events_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "thread_sha256": [],
+          "http429": 0
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "trial": "d12.2435562356",
+      "confirmed_ms": 1798446589100,
+      "claimed_ms": 1798446589266,
+      "journal_state": "active",
+      "worker_ended_ms": 1798446628567,
+      "observations_sha256": "4b7142dd9f4ca6cf1b5f9f1ad146e2b2547a564e141c68c0acda5cd285ea8c2a",
+      "receipt": null,
+      "elapsed_ms": null,
+      "verified": false,
+      "attempts": [
+        {
+          "step": "plan",
+          "number": 1,
+          "started_ms": 1798446589483,
+          "ended_ms": 1798446628565,
+          "outcome": "interrupted",
+          "error": "context canceled",
+          "events_sha256": "01741887178a52a8c9e7f9a542b50eb1de6d95c704b94dfda81d2d95231fc1a3",
+          "thread_sha256": [
+            "92241cc181967cc315ae47b4028ba94831dfc2bdef3c3a8a3957e4ed95b6d1a0"
+          ],
+          "http429": 0
+        }
+      ]
+    }
+  ],
+  "unconfirmed": [
+    "D13",
+    "D14",
+    "D15",
+    "D16",
+    "D17",
+    "D18",
+    "D19",
+    "D20"
+  ]
+}

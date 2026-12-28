@@ -1,0 +1,48 @@
+id: D16
+goal: Plan a package installation in dependency order while reusing a fixed set of installed packages.
+interface: |
+  GET /preview requires target. The only optional key is preset. Use net/url.ParseQuery on the raw
+  query. Require valid UTF-8 in decoded keys and values. Reject parse errors, missing required
+  keys, unknown or repeated keys, and invalid values with 400 {"error":"invalid_query"}. Validate
+  the entire input before any business decision. All integers in requests are canonical ASCII
+  decimal, with no signs, whitespace or leading zeroes except the single digit 0 where allowed.
+  Ranges are inclusive unless stated otherwise. All string choices are exact and case-sensitive.
+  All responses must use application/json (optional charset) and exactly the specified fields.
+  JSON whitespace and object key order do not matter.
+  Known packages and their ordered direct dependencies are listed here. A dash means none.
+  base | -
+  codec | base
+  fonts | base
+  viewer | fonts,codec
+  editor | codec,viewer
+  sync | base,codec
+  studio | editor,sync,viewer
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering malformed inputs, unknown packages, shared
+  dependencies, traversal order and both partial and fully installed targets. Each request is
+  read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      target must consist of 1 through 12 lowercase ASCII letters. preset must be one of the
+      literal strings "empty", "media", "desk" and defaults to "empty". A present blank value
+      is invalid. A valid but unknown target returns 404
+      {"error":"package_not_found"}.
+  - id: PRESET
+    requirement: |
+      The empty preset has no installed packages. media has base and codec installed. desk has
+      base, codec, fonts and viewer installed. Use a fresh snapshot for each request.
+  - id: ORDER
+    requirement: |
+      Visit target recursively. Skip installed packages and previously emitted packages. Otherwise
+      visit all direct dependencies from left to right in their listed order, then append this
+      package name to the installation list. Shared dependencies must appear at most once.
+  - id: RESULT
+    requirement: |
+      Return 200 {"install":L,"count":C,"ready":B}. L is the installation list in visit completion
+      order and C its numeric length. B is true exactly when target was already installed, in
+      which case L is [] and C is 0.
+depends: []

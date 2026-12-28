@@ -1,0 +1,49 @@
+id: D20
+goal: Preview promotions from a course waitlist without splitting parties or exceeding capacity.
+interface: |
+  GET /preview requires course and seats. The only optional key is policy. Use net/url.ParseQuery
+  on the raw query. Require valid UTF-8 in decoded keys and values. Reject parse errors, missing
+  required keys, unknown or repeated keys, and invalid values with 400 {"error":"invalid_query"}.
+  Validate the entire input before any business decision. All integers in requests are canonical
+  ASCII decimal, with no signs, whitespace or leading zeroes except the single digit 0 where
+  allowed. Ranges are inclusive unless stated otherwise. All string choices are exact and
+  case-sensitive. All responses must use application/json (optional charset) and exactly the
+  specified fields. JSON whitespace and object key order do not matter.
+  Each row is course | numeric party ID | priority | join minute | party size.
+  art | 15 | regular | 100 | 2
+  art | 19 | member | 120 | 3
+  art | 3 | member | 120 | 1
+  art | 24 | regular | 90 | 4
+  art | 6 | member | 140 | 2
+  music | 1 | regular | 180 | 2
+  music | 8 | regular | 90 | 5
+  music | 2 | member | 210 | 4
+  The valid course drama has no waiting parties.
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering malformed and duplicate inputs, unknown
+  courses, priority ties, both policies, exact fits, oversized parties and empty lists. Each
+  request is read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: LOOKUP
+    requirement: |
+      course must consist of 1 through 12 lowercase ASCII letters. seats must be an integer from 0
+      through 20. policy must be skip or strict and defaults to skip. Valid course names other
+      than art, music and drama return 404 {"error":"course_not_found"}.
+  - id: QUEUE
+    requirement: |
+      Consider only the specified course. Serve members before regular parties. Within each
+      priority serve earliest join minute first, then smallest numeric party ID.
+  - id: SEATING
+    requirement: |
+      Begin with seats places available. Promote a party only if it fits in full, then subtract
+      its size. Under skip, pass over a party that does not fit and keep scanning. Under strict,
+      stop immediately at the first party that does not fit.
+  - id: OUTPUT
+    requirement: |
+      Return 200 {"promoted":P,"waiting":W,"left":L} where P lists promoted party IDs and W lists
+      all other party IDs for this course, including any not reached. Both are numeric arrays in
+      queue order. Use [] for empty arrays. L is the numeric number of unused seats.
+depends: []

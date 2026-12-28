@@ -29,9 +29,18 @@ type normalAttempt struct {
 }
 
 type normalTrial struct {
-	Registration struct{ ID, Model string }
-	Timing       struct {
+	Registration struct {
+		ID, Model, Base, Tree string
+		Contract              string `json:"contract_sha256"`
+	}
+	Runtime   string `json:"runtime_sha256"`
+	GradeHash string `json:"grade_sha256"`
+	Timing    struct {
 		ID, State     string
+		Observed      int64  `json:"observed_ms"`
+		FullAttempts  int    `json:"full_attempts"`
+		Overlap       int64  `json:"queue_overlap_ms"`
+		Changed       bool   `json:"policy_changed"`
 		Confirmed     int64  `json:"confirmed_ms"`
 		Claimed       *int64 `json:"claimed_ms"`
 		Delivered     *int64 `json:"delivered_ms"`
@@ -49,11 +58,16 @@ type normalTrial struct {
 	Grading struct {
 		Revision, Verdict string
 		Matched, Total    int
+		Executed          *int   `json:"executed"`
+		Freeze            string `json:"freeze_sha256"`
+		Suite             string `json:"suite_sha256"`
+		Tool              string `json:"tool_sha256"`
 	}
 	Sessions int `json:"unique_sessions"`
 	Calls    []struct {
 		normalAttempt
-		HTTP429 int `json:"http429"`
+		Thread  string `json:"thread_sha256"`
+		HTTP429 int    `json:"http429"`
 	} `json:"provider_attempts"`
 }
 

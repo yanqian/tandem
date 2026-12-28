@@ -1,0 +1,53 @@
+id: D15
+goal: Summarize net sales by shop over a day range with optional channel filtering.
+interface: |
+  GET /preview requires start and end. Optional keys are channel and minOrders. Use
+  net/url.ParseQuery on the raw query. Require valid UTF-8 in decoded keys and values. Reject
+  parse errors, missing required keys, unknown or repeated keys, and invalid values with 400
+  {"error":"invalid_query"}. Validate the entire input before any business decision. All integers
+  in requests are canonical ASCII decimal, with no signs, whitespace or leading zeroes except the
+  single digit 0 where allowed. Ranges are inclusive unless stated otherwise. All string choices
+  are exact and case-sensitive. All responses must use application/json (optional charset) and
+  exactly the specified fields. JSON whitespace and object key order do not matter.
+  The immutable ledger lists day | shop | channel | signed amount in cents. Positive rows are
+  orders, negative rows are refunds.
+  1 | oak | web | 500
+  1 | ash | store | 700
+  2 | oak | web | -100
+  2 | elm | store | 400
+  3 | oak | store | 300
+  3 | ash | web | -300
+  4 | elm | web | 300
+  4 | oak | web | -300
+  5 | ash | store | 200
+  5 | elm | store | -900
+  6 | oak | store | 600
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering malformed inputs, date bounds, optional
+  filters, refunds without sales, zero or negative net totals, ties and empty summaries. Each
+  request is read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: RANGE
+    requirement: |
+      start and end must be integers from 1 through 7, with start at most end. channel must be
+      web, store or all and defaults to all. minOrders must be an integer from 0 through 10 and
+      defaults to 0.
+  - id: GROUP
+    requirement: |
+      Keep rows whose day is in the inclusive range and whose channel matches, with all matching
+      both channels. Group by shop. Count only orders but sum all signed amounts, including
+      refunds. Do not create a group for a shop with no matching rows.
+  - id: THRESHOLD
+    requirement: |
+      Include each group whose order count is at least minOrders, even if its net amount is zero
+      or negative. Compute the combined net amount across included groups only.
+  - id: REPORT
+    requirement: |
+      Return 200 {"shops":L,"net":N} with N the numeric combined net cents. L contains one
+      {"shop":S,"orders":C,"net":A} per included group, with shop name S, numeric count C and
+      numeric net cents A. Sort by net cents descending then shop name ascending. With no groups L
+      is [] and N is 0.
+depends: []

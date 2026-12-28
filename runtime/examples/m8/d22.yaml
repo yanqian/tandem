@@ -1,0 +1,46 @@
+id: D22
+goal: Replay a sensor history to report when sustained high readings open and clear an alarm.
+interface: |
+  GET /preview requires sensor, threshold and count. The only optional key is last. Use
+  net/url.ParseQuery on the raw query. Require valid UTF-8 in decoded keys and values. Reject
+  parse errors, missing required keys, unknown or repeated keys, and invalid values with 400
+  {"error":"invalid_query"}. Validate the entire input before any business decision. All integers
+  in requests are canonical ASCII decimal, with no signs, whitespace or leading zeroes except the
+  single digit 0 where allowed. Ranges are inclusive unless stated otherwise. All string choices
+  are exact and case-sensitive. All responses must use application/json (optional charset) and
+  exactly the specified fields. JSON whitespace and object key order do not matter.
+  Readings are in chronological order, numbered 1 through 12. A dash marks a missing reading.
+  east | 40 70 70 85 30 40 90 90 95 50 60 71
+  west | 80 90 - 90 80 81 10 - 20 20 85 95
+  hill | 50 50 50 50 50 50 50 50 50 50 50 50
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering invalid queries, threshold equality,
+  consecutive readings, missing readings in both states, clearing and reopening, and stopping
+  partway through the history. Each request is read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      sensor must be east, west or hill. threshold must be an integer from 1 through 100. count
+      must be an integer from 1 through 4. last must be an integer from 1 through 12 and
+      defaults to 12. Process readings 1 to last inclusive, starting with the alarm off
+      and all streaks zero.
+  - id: OPEN
+    requirement: |
+      A reading is high if its value is at least threshold. While off, count consecutive high
+      readings. Open the alarm on the reading that reaches count and record its index. A lower
+      reading breaks this streak. While on, further high readings do not open new alarms.
+  - id: CLEAR
+    requirement: |
+      While on, clear the alarm on the second consecutive reading strictly below threshold and
+      record its index. A high reading breaks this low streak. Missing readings reset both streaks
+      without changing alarm state. Reset both streaks on any state change. The next reading
+      starts fresh.
+  - id: HISTORY
+    requirement: |
+      Return 200 {"opened":O,"cleared":C,"active":A}. O and C are numeric arrays of all opening
+      and clearing indices respectively, in chronological order. Use [] for empty arrays. A is
+      true exactly when the alarm is on after the last processed reading.
+depends: []

@@ -1,0 +1,47 @@
+id: D18
+goal: Locate the nearest open pickup point that supports a requested parcel and service window.
+interface: |
+  GET /preview requires x, y and at. Optional keys are size and radius. Use net/url.ParseQuery on
+  the raw query. Require valid UTF-8 in decoded keys and values. Reject parse errors, missing
+  required keys, unknown or repeated keys, and invalid values with 400 {"error":"invalid_query"}.
+  Validate the entire input before any business decision. All integers in requests are canonical
+  ASCII decimal, with no signs, whitespace or leading zeroes except the single digit 0 where
+  allowed. Ranges are inclusive unless stated otherwise. All string choices are exact and
+  case-sensitive. All responses must use application/json (optional charset) and exactly the
+  specified fields. JSON whitespace and object key order do not matter.
+  Locations are ID | x | y | open minute | close minute | maximum size. Each location is open once
+  per day.
+  11 | 2 | 2 | 480 | 1020 | large
+  3 | 6 | 2 | 480 | 1080 | small
+  7 | 4 | 6 | 540 | 1020 | medium
+  21 | 8 | 8 | 0 | 1440 | large
+  9 | 0 | 0 | 600 | 900 | small
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering malformed inputs, opening and closing
+  boundaries, size constraints, radius limits, ties and no qualifying location. Each request is
+  read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      x and y must be integers from 0 through 20. at is an integer minute from 0 through 1439.
+      size must be small, medium or large and defaults to small. radius is an integer from 0
+      through 40 and defaults to 40.
+  - id: OPEN
+    requirement: |
+      Consider only points open at the requested minute. Opening is inclusive and closing
+      exclusive. A point accepts sizes no larger than its maximum, ordered small then medium then
+      large.
+  - id: NEAREST
+    requirement: |
+      Distance is the sum of absolute differences in x and y. Exclude points whose distance
+      exceeds radius. Choose the remaining point with the shortest distance, then latest closing
+      minute, then smallest numeric ID.
+  - id: OUTPUT
+    requirement: |
+      If no point qualifies return 404 {"error":"no_location"}. Otherwise return 200
+      {"id":I,"distance":D,"remaining":M} with numeric point ID, distance and minutes from at
+      until its closing minute.
+depends: []

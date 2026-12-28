@@ -1,0 +1,43 @@
+id: D19
+goal: Compute the support response deadline using a weekly schedule, a holiday and a service tier.
+interface: |
+  GET /preview requires day, minute and tier. The only optional key is pause. Use
+  net/url.ParseQuery on the raw query. Require valid UTF-8 in decoded keys and values. Reject
+  parse errors, missing required keys, unknown or repeated keys, and invalid values with 400
+  {"error":"invalid_query"}. Validate the entire input before any business decision. All integers
+  in requests are canonical ASCII decimal, with no signs, whitespace or leading zeroes except the
+  single digit 0 where allowed. Ranges are inclusive unless stated otherwise. All string choices
+  are exact and case-sensitive. All responses must use application/json (optional charset) and
+  exactly the specified fields. JSON whitespace and object key order do not matter.
+  Use an abstract calendar of consecutive days numbered from 1. Day 1 is Monday and weekdays
+  repeat every seven days. There are no clock adjustments. Day 10 is the only holiday. Times are
+  integer minutes from midnight.
+constraints: |
+  Implement preview in preview.go and add preview_test.go. Preserve /health and its tests. Use Go
+  standard library and the supplied reply and invalid helpers. Include persistent HTTP integration
+  tests with httptest.NewServer(routes()) covering invalid and repeated inputs, opening and
+  closing boundaries, exact end-of-day completion, weekends, holiday carry and pause across
+  multiple days. Each request is read-only and independent. Do not add endpoints.
+files: [preview.go, preview_test.go]
+criteria:
+  - id: INPUT
+    requirement: |
+      day must be an integer from 1 through 28 and minute an integer from 0 through 1439. tier
+      must be urgent, normal or economy. pause is an integer from 0 through 960 and defaults to 0.
+  - id: START
+    requirement: |
+      Service runs Monday through Friday from minute 540 inclusive to 1020 exclusive except for
+      the holiday. Start at the first service minute at or after the supplied timestamp, advancing
+      to the next opening if necessary.
+  - id: BUDGET
+    requirement: |
+      The response budget is 60 service minutes for urgent, 240 for normal and 600 for economy.
+      Add pause to this budget in service minutes. Count only minutes inside service hours. The
+      deadline is the end of the last consumed minute. Finishing exactly at 1020 stays at 1020 on
+      that day.
+  - id: OUTPUT
+    requirement: |
+      Return 200 {"day":D,"minute":M,"elapsed":E} where D and M are the numeric deadline day and
+      minute. D may exceed 28. E is numeric wall-clock minutes from the originally supplied
+      timestamp to the deadline, including all non-service time.
+depends: []
