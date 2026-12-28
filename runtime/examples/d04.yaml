@@ -1,0 +1,77 @@
+id: D04
+goal: |
+  Add pagination to the product catalog. Users must know how many
+  products match the current filter. Existing clients that omit both
+  pagination parameters must continue to receive the complete result.
+
+  Consider a hypothetical category with visible IDs 2, 5, 8, 13 and 21.
+  With two products per page, page 2 returns IDs 8 and 13. Page 4
+  returns an empty array. Both report total 5. The actual fixture uses
+  the catalog described below.
+interface: |
+  Public task v1. The project is a single Go 1.23+ standard-library service
+  in package main. The function routes() http.Handler serves GET /products.
+  Running go run . prints its IPv4 loopback base URL on the first stdout
+  line. Every request sees the same read-only catalog. No reset is needed.
+
+  Success is HTTP 200 with a JSON object containing an items array and
+  integer total. Each product has integer id, string category and string
+  name. For example, GET /products?page_size=1 returns
+  {"items":[{"id":1,"category":"games","name":"Item 001"}],"total":110}.
+  Empty results have an empty JSON array. IDs are unique and range from 1
+  through 137 in ascending order. Multiples of five are hidden. The remainder
+  of the ID divided by three determines books (0), games (1) or tools (2).
+  Names are Item, a space and a three-digit ID.
+
+  An omitted category selects all visible products. An explicit category
+  matches exactly after URL decoding. An empty or unknown category yields
+  an empty array. A malformed query or repeated category returns HTTP 400
+  with the JSON object {"error":"invalid_query"}.
+constraints: |
+  Keep the existing tests, visibility rules and public response fields.
+  Add repeatable regression tests for pagination, filtering, invalid input
+  and legacy clients. Exercise critical behavior through integration tests
+  and real end-to-end HTTP requests. Use the real listing path and follow
+  the project's existing conventions. Run `go test -count=1 ./...`.
+  The baseline handler tests are TestCatalog and TestInvalidQuery. The
+  baseline loopback HTTP test is TestCatalogHTTP. Run them separately with
+  `go test -run 'TestCatalog$|TestInvalidQuery' -count=1` and
+  `go test -run '^TestCatalogHTTP$' -count=1` when needed.
+  UI changes, new sort orders, cursor pagination, cross-request snapshot
+  consistency and database migrations are out of scope.
+criteria:
+  - id: AC01
+    requirement: |
+      When both page and page_size are omitted, preserve the existing success
+      response, filters, ordering and complete list of matching products.
+  - id: AC02
+    requirement: |
+      Supplying either parameter enables pagination. Pages start at 1.
+      An omitted page defaults to 1 and an omitted page_size defaults to 20.
+  - id: AC03
+    requirement: |
+      Apply existing visibility and category filtering before pagination
+      in the original order. With unchanged data, concatenating all pages
+      sequentially must reproduce the original full list exactly.
+  - id: AC04
+    requirement: |
+      Return HTTP 200 on success. Each paginated items array contains at
+      most page_size products. The last page may be short. A page beyond
+      the last returns an empty array.
+  - id: AC05
+    requirement: |
+      total is the count of all visible products matching the current filter,
+      independent of page and page_size. It is 0 when there are no matches.
+  - id: AC06
+    requirement: |
+      Accept page from 1 through 2147483647 and page_size from 1 through
+      100, inclusive. Each may appear at most once. After URL decoding,
+      values must consist solely of ASCII decimal digits with a nonzero
+      first digit.
+  - id: AC07
+    requirement: |
+      Any invalid pagination parameter, including an empty, repeated,
+      malformed or out-of-range value, must return HTTP 400 with the
+      existing JSON object {"error":"invalid_query"}. Never silently adjust
+      the value or return partial products.
+depends: []

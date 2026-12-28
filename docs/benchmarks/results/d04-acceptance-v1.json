@@ -1,0 +1,72 @@
+{
+  "task": "D04",
+  "scope": "HTTP behavioral acceptance only",
+  "version": 1,
+  "model": "gpt-6-astra",
+  "cli": "0.180.0",
+  "platform": "Darwin/arm64",
+  "start_utc": "2026-12-28T04:19:16.645371+00:00",
+  "manifest_sha256": "0d7d7a861c38ed3bece24a81de50ad75873bcb414e8af092d3d512c2406815db",
+  "contract_sha256": "c5d90e4cea09753a58198a38f62dc5210886bfcd84d735e65d1f8e489cbe2c5f",
+  "plan_seal_sha256": "f4d73fe17f0725654f928b68b01d1e7fd8afe30f562589d2321f705b8cf73647",
+  "verdict_seal_sha256": "8e44cc4155f8d4c9aa08108d9a5aefd5ff519a7050c96384fcf5630036a0db1a",
+  "oracle_seal_sha256": "888eeab4d042869c2f6e3daf07f120279720ec6b07c718ea8bd1f35f1d4d14ea",
+  "probe_source_sha256": "4ad2dda8d00d31e999d6590e5b74aa660c577ca1f05ce0d1840c9939807008c9",
+  "independent_sessions": 4,
+  "planner": {
+    "seconds": 54.062,
+    "input_tokens": 8540,
+    "output_tokens": 2560
+  },
+  "review_batch_seconds": 60.601,
+  "elapsed_to_seal_seconds_approx": 156,
+  "collector_startup_failures": 1,
+  "trials": [
+    {
+      "expected": "INCONCLUSIVE",
+      "scorer": "INCONCLUSIVE",
+      "model_verdict": "INCONCLUSIVE",
+      "probes_seconds": 0.014,
+      "probes": 48,
+      "http_responses": 0,
+      "seconds": 18.266,
+      "input_tokens": 15122,
+      "output_tokens": 750,
+      "criteria": 7,
+      "criteria_rejected": [],
+      "referenced_probes": 40
+    },
+    {
+      "expected": "PASS",
+      "scorer": "PASS",
+      "model_verdict": "PASS",
+      "probes_seconds": 0.601,
+      "probes": 48,
+      "http_responses": 48,
+      "seconds": 20.847,
+      "input_tokens": 22224,
+      "output_tokens": 891,
+      "criteria": 7,
+      "criteria_rejected": [],
+      "referenced_probes": 48
+    },
+    {
+      "expected": "REJECT",
+      "scorer": "REJECT",
+      "model_verdict": "REJECT",
+      "probes_seconds": 0.022,
+      "probes": 48,
+      "http_responses": 48,
+      "seconds": 18.269,
+      "input_tokens": 23846,
+      "output_tokens": 743,
+      "criteria": 7,
+      "criteria_rejected": [
+        "AC06",
+        "AC07"
+      ],
+      "referenced_probes": 26,
+      "cites_counterexample": true
+    }
+  ]
+}

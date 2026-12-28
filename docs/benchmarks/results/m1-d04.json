@@ -1,0 +1,112 @@
+{
+  "platform": "Darwin/arm64",
+  "go": "1.26.1",
+  "codex": "0.180.0",
+  "scope": "M1 integration, two runtime builds. D04 is a calibration task, no P90 claim.",
+  "trials": [
+    {
+      "task": "D04",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "tool_sha256": "77dcc0d91443217ac02b009b3a03fa97fc7d32b2a585f7f562999efc0a860855",
+      "base": "6cdf9f4430a3fc90d94421a513117e5fd56323ab",
+      "confirmed_ms": 1798436523761,
+      "queue_ms": 109,
+      "state": "blocked",
+      "receipts": 0,
+      "elapsed_ms": null,
+      "attempts": [
+        {
+          "step": "plan",
+          "attempt": 1,
+          "started_ms": 1798436524031,
+          "elapsed_ms": 69411,
+          "outcome": "ok"
+        },
+        {
+          "step": "code",
+          "attempt": 1,
+          "started_ms": 1798436593524,
+          "elapsed_ms": 76701,
+          "outcome": "ok"
+        },
+        {
+          "step": "full",
+          "attempt": 1,
+          "started_ms": 1798436670226,
+          "elapsed_ms": 5285,
+          "outcome": "failed"
+        }
+      ],
+      "sessions": 2,
+      "model": "gpt-6-astra",
+      "scorer_matches": null,
+      "issue": "full failed; see private attempt log"
+    },
+    {
+      "task": "D04",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "tool_sha256": "6b5ea987e67639e4f0d81918c2330cff68c1672e2cff90f3206fb98b261f2475",
+      "base": "6cdf9f4430a3fc90d94421a513117e5fd56323ab",
+      "confirmed_ms": 1798436733313,
+      "queue_ms": 140,
+      "state": "delivered",
+      "receipts": 1,
+      "elapsed_ms": 611377,
+      "attempts": [
+        {
+          "step": "plan",
+          "attempt": 1,
+          "started_ms": 1798436733642,
+          "elapsed_ms": 65607,
+          "outcome": "ok"
+        },
+        {
+          "step": "code",
+          "attempt": 1,
+          "started_ms": 1798436799336,
+          "elapsed_ms": 446622,
+          "outcome": "failed"
+        },
+        {
+          "step": "code",
+          "attempt": 2,
+          "started_ms": 1798437245958,
+          "elapsed_ms": 75780,
+          "outcome": "ok"
+        },
+        {
+          "step": "full",
+          "attempt": 1,
+          "started_ms": 1798437321738,
+          "elapsed_ms": 4855,
+          "outcome": "ok"
+        },
+        {
+          "step": "private",
+          "attempt": 1,
+          "started_ms": 1798437326593,
+          "elapsed_ms": 1551,
+          "outcome": "ok"
+        },
+        {
+          "step": "review",
+          "attempt": 1,
+          "started_ms": 1798437328145,
+          "elapsed_ms": 15717,
+          "outcome": "ok"
+        }
+      ],
+      "sessions": 4,
+      "model": "gpt-6-astra",
+      "scorer_matches": 63,
+      "revision": "b60fc1ed8e3a2a2f15b35628e8f281d86a03619b",
+      "binding": "ed5acbc5d2a134c7ea13e3525a03111823a5c11c46b8754b52cf006d581b8eeb",
+      "criteria": 7,
+      "scorer_record_sha256": "4cdd9fc8c733280f9d8a9d70142eea7beaedc20808769ba7891af6b815c68027",
+      "full_log_bytes": 10170,
+      "private_log_bytes": 914
+    }
+  ]
+}

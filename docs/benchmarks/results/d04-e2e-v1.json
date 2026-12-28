@@ -1,0 +1,136 @@
+{
+  "task": "D04",
+  "version": 1,
+  "workload": "isolated",
+  "difficulty": "Normal",
+  "model": "gpt-6-astra",
+  "cli": "codex-cli 0.180.0",
+  "go": "go version go1.26.1 darwin/arm64",
+  "platform": "Darwin/arm64",
+  "base": "6cdf9f4430a3fc90d94421a513117e5fd56323ab",
+  "repetitions": 1,
+  "deadline_s": 1200,
+  "goal_ms": 300000,
+  "scope": "D04 calibration only, prewarmed Go cache, empty queue, three fresh CLI sessions, local fixture, controlled interruption",
+  "manifest_sha256": "0d7d7a861c38ed3bece24a81de50ad75873bcb414e8af092d3d512c2406815db",
+  "operator_sha256": "89727e9bad137cf75c43ed8b1269ddf38188102ba1aa8c1b1b3f9d0e9c132638",
+  "contract_sha256": "c5d90e4cea09753a58198a38f62dc5210886bfcd84d735e65d1f8e489cbe2c5f",
+  "receipt_binding_sha256": "5e5620ee5a7a998a514f3f6a1e06a35855eceb1b72500bd142312a605992dd77",
+  "evidence_sha256": "06adb2ddf74deef62b376e07a2355cde800b884e05f6c9d2c15d967e75bce84a",
+  "commit": "bbdd7a288f273a7bb75766f76eae1a9e7bcdea84",
+  "tree": "c9f9c4fb69d3b31fd20be5d21072bc4bf3906403",
+  "sessions": 3,
+  "calls": {
+    "planning": {
+      "seconds": 57.293,
+      "input_tokens": 8529,
+      "output_tokens": 2721
+    },
+    "coding": {
+      "seconds": 60.754,
+      "input_tokens": 10076,
+      "output_tokens": 2873
+    },
+    "review": {
+      "seconds": 24.987,
+      "input_tokens": 35458,
+      "output_tokens": 1078
+    }
+  },
+  "runs": 1,
+  "candidates": 1,
+  "full": 1,
+  "supplements": 0,
+  "repairs": 0,
+  "top_level_tests": 4,
+  "criteria": 7,
+  "private_probes": 48,
+  "http_responses": 48,
+  "distinct_referenced_probes": 48,
+  "review": "PASS",
+  "code": "PASS",
+  "tests": "PASS",
+  "controlled_exits": 1,
+  "receipts": 1,
+  "new_commits": 1,
+  "launches": {
+    "coding": 1,
+    "full": 1,
+    "planning": 1,
+    "probes": 1,
+    "review": 1
+  },
+  "recovery_relaunches": 0,
+  "post_delivery_matches": 63,
+  "post_delivery_verdict": "PASS",
+  "elapsed_ms": 146846,
+  "queue_ms": 0,
+  "timeline": {
+    "confirmed": {
+      "elapsed_ms": 0,
+      "utc": "2026-12-28T04:55:48.141591+00:00"
+    },
+    "claimed": {
+      "elapsed_ms": 0,
+      "utc": "2026-12-28T04:55:48.142101+00:00"
+    },
+    "planned": {
+      "elapsed_ms": 57483,
+      "probes": 48,
+      "seal": "bb920f1c68116e0d4e9e51b9f55afe86ae20aeaff7c93d6fe9518ba0aed8d184",
+      "utc": "2026-12-28T04:56:45.625719+00:00"
+    },
+    "frozen": {
+      "elapsed_ms": 118499,
+      "tree": "c9f9c4fb69d3b31fd20be5d21072bc4bf3906403",
+      "utc": "2026-12-28T04:57:46.641427+00:00"
+    },
+    "checked": {
+      "elapsed_ms": 120223,
+      "top_level_tests": 4,
+      "utc": "2026-12-28T04:57:48.365639+00:00"
+    },
+    "observed": {
+      "elapsed_ms": 121118,
+      "responses": 48,
+      "utc": "2026-12-28T04:57:49.260202+00:00"
+    },
+    "decided": {
+      "code": "PASS",
+      "criteria": 7,
+      "elapsed_ms": 146318,
+      "tests": "PASS",
+      "utc": "2026-12-28T04:58:14.460510+00:00",
+      "verdict": "PASS"
+    },
+    "prepared": {
+      "elapsed_ms": 146442,
+      "intent": "5e5620ee5a7a998a514f3f6a1e06a35855eceb1b72500bd142312a605992dd77",
+      "utc": "2026-12-28T04:58:14.584496+00:00"
+    },
+    "interrupted": {
+      "elapsed_ms": 146651,
+      "exit": 86,
+      "receipts": 0,
+      "utc": "2026-12-28T04:58:14.793401+00:00"
+    },
+    "delivered": {
+      "commit": "bbdd7a288f273a7bb75766f76eae1a9e7bcdea84",
+      "elapsed_ms": 146846,
+      "receipts": 1,
+      "utc": "2026-12-28T04:58:14.988357+00:00"
+    },
+    "replayed": {
+      "elapsed_ms": 146955,
+      "receipts": 1,
+      "utc": "2026-12-28T04:58:15.097835+00:00"
+    },
+    "rescored": {
+      "elapsed_ms": 147951,
+      "matched": 63,
+      "oracle": "0eb407fb8438782ae5beff58d74b7bdc5de8e2ebadae8a8697fc63b4e2c4b35c",
+      "utc": "2026-12-28T04:58:16.093634+00:00",
+      "verdict": "PASS"
+    }
+  }
+}

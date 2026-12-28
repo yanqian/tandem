@@ -1,0 +1,65 @@
+# Tandem
+
+**Two agents. One contract. Continuous delivery.**
+
+Tandem is a local-first software engineering harness for implementing and independently verifying features. The design goal is to deliver ordinary features in under five minutes at P90 while keeping every required acceptance check.
+
+**[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
+
+## Milestone 1 — Local runtime
+
+[Run the CLI (中文)](docs/M1.md) · [Validation report (中文)](docs/M1-report.md) · [Public contract](runtime/examples/d04.yaml)
+
+The first runtime supports small single-package Go HTTP services on Apple Silicon macOS. The worker uses the current Codex subscription, a private SQLite journal, a declared file scope and a local Git ref. The original checkout stays in place. Code, service tests and independent HTTP probes run with separate access boundaries.
+
+```sh
+make check
+out=$(mktemp -d)
+(cd runtime && go build -o "$out/tandem" ./cmd/tandem)
+"$out/tandem" --help
+```
+
+The normal suite does not contact a model. The [walkthrough](docs/M1.md#从空目录复现) creates an isolated repository and explicitly starts real development. Private state contains source code, hidden tests and model output. Only enroll projects authorized for subscription processing.
+
+## Target delivery model
+
+1. The user and the main agent agree on a public contract. The Acceptance Agent derives private scenarios from that contract and freezes them before coding starts.
+2. The Coding Agent implements the feature and writes regression tests without seeing the hidden plan.
+3. The harness freezes a candidate and runs the required checks. The Acceptance Agent reviews the implementation, the actual assertions and the evidence for each scenario.
+4. Missing evidence triggers targeted verification in the same run. A confirmed defect goes back to coding with a concrete counterexample. Each revised candidate needs evidence valid for that revision.
+5. Once all required checks and independent review pass, the harness records a local commit and a delivery receipt. High-risk or unknown changes require Full before delivery. Release requires Full on the exact release commit.
+
+M1 processes one feature at a time. Users can add and reprioritize queued work while the worker runs. An unresolved defect blocks that feature. Automatic repair loops, parallel scheduling, background regression and release remain future work.
+
+## Milestone 0 — Benchmark
+
+| Question | Measure |
+| --- | --- |
+| How quickly can a feature ship locally? | Time from user confirmation to a valid local commit and receipt, including queueing and retries. Report P50, P90 and unfinished work. |
+| Can we trust acceptance? | Compare verdicts against independently labeled correct, defective and inconclusive candidates. Track missed defects and false rejections separately. |
+| Can work resume safely? | Interrupt individual tasks, change inputs and corrupt evidence. Check for duplicate work, stale approvals and unintended side effects. |
+
+The benchmark keeps its expected results separate from both agents. A missed time target never authorizes delivery.
+
+## Design notes
+
+The core and the independent benchmark driver will use Go. Target projects can use other languages. See the [technology choices (中文)](docs/architecture.md#技术选型) for component boundaries and the validation plan.
+
+- [Architecture and delivery model (中文)](docs/architecture.md) — roles, recovery, evidence reuse and publication.
+- [M0 benchmark protocol (中文)](docs/benchmark.md) — independent scoring, single-worker queue tests and calibration criteria.
+- [M0 results and reproducibility (中文)](docs/benchmarks/M0-report.md) — development timing, independent controls and recovery evidence.
+- [Offline scoring (中文)](docs/benchmarks/metrics.md) — unfinished work, latency and the verdict matrix.
+- [D04 public task (中文)](docs/benchmarks/D04-pagination.md) — the frozen pagination contract for the first calibration exercise.
+
+## Run the M0 checks
+
+The Go scorer and [standalone pre-feature catalog](fixtures/d04/README.md) use the standard library. Run both modules with Go 1.23 or newer, local loopback access and a race-detector toolchain.
+
+```sh
+go vet ./...
+go test -race -count=1 ./...
+(cd fixtures/d04 && go vet ./... && go test -race -count=1 ./...)
+go run ./cmd/m0stats < docs/benchmarks/results/m0-observations-v1.json
+```
+
+The [M0 report](docs/benchmarks/M0-report.md) explains how to verify the result, which materials stay with the operator, and what remains unmeasured. Only the standalone fixture and public task belong in a participant workspace.

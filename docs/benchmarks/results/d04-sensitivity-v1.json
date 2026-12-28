@@ -1,0 +1,13 @@
+{
+  "control": "all tests on original unpaginated baseline",
+  "base": "6cdf9f4430a3fc90d94421a513117e5fd56323ab",
+  "receipt_binding_sha256": "5e5620ee5a7a998a514f3f6a1e06a35855eceb1b72500bd142312a605992dd77",
+  "operator_sha256": "bb6cd9124958c37aa416e27f807f243be1aea9311f371ac85bdcec434be3b13c",
+  "test_sha256": "0a26b5e6f01475851fe0aac5b5de1e46812f4c8c50eb4a043aab287cce1ea251",
+  "compiled": true,
+  "exit": 1,
+  "baseline_tests_passed": 3,
+  "new_top_level_failures": 1,
+  "stdout_sha256": "187bf4e82671246b4fb2bbc5c6407b2830581ab3aad1856419a6d7250aa6e632",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

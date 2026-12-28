@@ -1,0 +1,33 @@
+{
+  "development": [
+    {
+      "id": "D04-v1-development",
+      "workload": "isolated",
+      "difficulty": "Normal",
+      "elapsed_ms": 146846,
+      "queue_ms": 0,
+      "candidates": 1,
+      "verified": true
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "D04-v1-review-1",
+      "expected": "INCONCLUSIVE",
+      "actual": "INCONCLUSIVE",
+      "reason_confirmed": false
+    },
+    {
+      "id": "D04-v1-review-2",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason_confirmed": false
+    },
+    {
+      "id": "D04-v1-review-3",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    }
+  ]
+}

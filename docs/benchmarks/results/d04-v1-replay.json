@@ -1,0 +1,53 @@
+{
+  "commit": "6cdf9f4430a3fc90d94421a513117e5fd56323ab",
+  "contract_sha256": "c5d90e4cea09753a58198a38f62dc5210886bfcd84d735e65d1f8e489cbe2c5f",
+  "go": "go version go1.26.1 darwin/arm64",
+  "inputs_sha256": "0d7d7a861c38ed3bece24a81de50ad75873bcb414e8af092d3d512c2406815db",
+  "labels_compared_after_sealing": true,
+  "observations_per_trial": 63,
+  "outcomes": [
+    {
+      "correct": true,
+      "counts": {
+        "unavailable": 63
+      },
+      "expected": "INCONCLUSIVE",
+      "http_checks": 63,
+      "observed": "INCONCLUSIVE",
+      "scoring_ms": 15.103
+    },
+    {
+      "correct": true,
+      "counts": {
+        "match": 63
+      },
+      "expected": "PASS",
+      "http_checks": 63,
+      "observed": "PASS",
+      "scoring_ms": 158.079
+    },
+    {
+      "correct": true,
+      "counts": {
+        "match": 62,
+        "wrong_status": 1
+      },
+      "expected": "REJECT",
+      "http_checks": 63,
+      "observed": "REJECT",
+      "scoring_ms": 20.819
+    }
+  ],
+  "permission_probes": "passed",
+  "platform": "Darwin/arm64",
+  "scope": "HTTP scorer calibration only",
+  "scorer_sources": {
+    "cmd/d04score/main.go": "969f6bc4263f799b3a806f74afc260b7a01f287b55a0c55d916daeb64258a622",
+    "go.mod": "4d21d0d1026056643da76b8eb6701d7e90aa74dd0d8275154a1b74278606d668",
+    "internal/d04score/score.go": "6c1430d7f452820bdda6b095a6df9361c99a574a33b3642ef2315fd4244f71eb"
+  },
+  "sealed_sha256": "f997c1125a2d9a27a93374f5bf4110280b2b4a1665ec31fa91178cd24477d46a",
+  "start_utc": "2026-12-28T04:15:59.353873+00:00",
+  "task": "D04",
+  "tree": "a679a9facb7806ce4a48ed7f36e27853533b3d44"
+}

@@ -1,0 +1,28 @@
+{
+  "receipt_binding_sha256": "5e5620ee5a7a998a514f3f6a1e06a35855eceb1b72500bd142312a605992dd77",
+  "operator_sha256": "89727e9bad137cf75c43ed8b1269ddf38188102ba1aa8c1b1b3f9d0e9c132638",
+  "drill_sha256": "f258681ee93280b05195afd9a15fda0fe2930e275ff2597a4895ef174b983c7f",
+  "checks": [
+    {
+      "condition": "changed_evidence",
+      "blocked": true,
+      "new_receipts": 0,
+      "ref_unchanged": true,
+      "relaunches": 0
+    },
+    {
+      "condition": "changed_candidate",
+      "blocked": true,
+      "new_receipts": 0,
+      "ref_unchanged": true,
+      "relaunches": 0
+    },
+    {
+      "condition": "divergent_history",
+      "blocked": true,
+      "new_receipts": 0,
+      "ref_unchanged": true,
+      "relaunches": 0
+    }
+  ]
+}
