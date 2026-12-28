@@ -114,8 +114,11 @@ func (r Runner) RunHTTP(ctx context.Context, files map[string]string, probe stri
 	}
 	test.Env = append(test.Env, "TANDEM_ORIGIN="+origin)
 	transcript, err := log.execute(ctx, test, args, tests)
-	if err == nil {
-		err = owner()
+	if err == nil || errors.Is(err, ErrTestFailure) {
+		// A disappearing service invalidates negative observations too.
+		if ownershipErr := owner(); ownershipErr != nil {
+			return transcript, ownershipErr
+		}
 	}
 	return transcript, err
 }

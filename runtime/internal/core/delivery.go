@@ -15,6 +15,7 @@ import (
 type binding struct {
 	Git                                gitstore.Intent
 	Run, Snapshot, Evidence, Candidate string
+	Attempts                           string `json:"attempts,omitempty"`
 }
 
 // History validates the chain independently of the process that created it.
@@ -111,6 +112,17 @@ func (e *Engine) checkBound(ctx context.Context, s snapshot, b binding) error {
 	if err != nil {
 		return err
 	}
+	if s.RepairVersion == 1 {
+		head, err := verifyAttempts(e.db, s.Run)
+		if err != nil {
+			return err
+		}
+		if b.Attempts != head {
+			return errors.New("attempts differ from delivery intent")
+		}
+	} else if s.RepairVersion != 0 || b.Attempts != "" {
+		return errors.New("unknown delivery format")
+	}
 	if b.Evidence != r.prev || b.Candidate != hash(encode(files)) {
 		return errors.New("candidate or evidence differs from delivery intent")
 	}
@@ -136,7 +148,11 @@ func (e *Engine) prepare(ctx context.Context, s snapshot) (binding, error) {
 	if err != nil {
 		return binding{}, err
 	}
-	b := binding{intent, s.Run, hash(encode(s)), r.prev, hash(encode(files))}
+	head, err := verifyAttempts(e.db, s.Run)
+	if err != nil {
+		return binding{}, err
+	}
+	b := binding{Git: intent, Run: s.Run, Snapshot: hash(encode(s)), Evidence: r.prev, Candidate: hash(encode(files)), Attempts: head}
 	body := encode(b)
 	_, err = e.db.ExecContext(ctx, "INSERT INTO intents(run,body,seal) VALUES (?,?,?)", s.Run, body, hash(body))
 	return b, err

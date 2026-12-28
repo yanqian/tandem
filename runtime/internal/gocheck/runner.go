@@ -17,6 +17,10 @@ import (
 	"time"
 )
 
+// ErrTestFailure identifies a complete, unsuccessful suite. It is evidence
+// for independent review, not proof that the implementation is at fault.
+var ErrTestFailure = errors.New("completed tests reported failure")
+
 type Runner struct{ Project, State string }
 
 // Keep the executable readable for dyld. No project, private staging directory,
@@ -196,6 +200,9 @@ func (log *output) execute(ctx context.Context, test *exec.Cmd, args []string, t
 	transcript := log.data.String()
 	if err == nil {
 		err = verify(transcript[start:], tests)
+	} else if exit, ok := err.(*exec.ExitError); ok && exit.ExitCode() == 1 &&
+		completeFailure(transcript[start:], tests) {
+		err = ErrTestFailure
 	}
 	return strings.ReplaceAll(transcript, "\x16", ""), err
 }

@@ -93,7 +93,7 @@ func (f *scripted) Call(ctx context.Context, request, _ []byte) ([]byte, []byte,
 				extra = strings.Replace(exampleProbe, "private-witness", "new probe", 1)
 			}
 		}
-		a = obj{"verdict": verdict, "code": "PASS", "tests": "PASS", "rationale": "reviewed test", "criteria": []obj{{"id": "A", "decision": verdict, "evidence": "TestTandemProbe/A checked version"}}, "supplement": extra}
+		a = obj{"finding": finding{Kind: "none"}, "verdict": verdict, "code": "PASS", "tests": "PASS", "rationale": "reviewed test", "criteria": []obj{{"id": "A", "decision": verdict, "evidence": "TestTandemProbe/A checked version"}}, "supplement": extra}
 	default:
 		return nil, nil, errors.New("unknown request")
 	}

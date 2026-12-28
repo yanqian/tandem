@@ -2,6 +2,7 @@ package gocheck
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -56,7 +57,7 @@ func TestDetailed(t *testing.T){ t.Log(strings.Repeat("events",16384)); t.Log("l
 		t.Fatalf("%v\n%s", err, log)
 	}
 	files["sample.go"] = "package sample\nfunc Value()int{return 8}"
-	if log, err := r.Run(ctx, files, ""); err == nil || !strings.Contains(log, "wrong value") {
+	if log, err := r.Run(ctx, files, ""); !errors.Is(err, ErrTestFailure) || !strings.Contains(log, "wrong value") || !strings.HasSuffix(log, "FAIL\n") {
 		t.Fatalf("%v\n%s", err, log)
 	}
 	delete(files, "base_test.go")
@@ -110,10 +111,10 @@ func TestTandemProbe(t *testing.T){t.Run("A1",func(t *testing.T){
 	if log, err := r.Run(ctx, files, probe); err != nil || strings.Contains(log, "TestValue") || strings.Contains(log, "go vet") || !strings.Contains(log, "--- PASS: TestTandemProbe/A1") {
 		t.Fatalf("%v\n%s", err, log)
 	}
-	if log, err := r.Run(ctx, files, strings.Replace(probe, "!=404", "!=200", 1)); err == nil || !strings.Contains(log, "FAIL") {
+	if log, err := r.Run(ctx, files, strings.Replace(probe, "!=404", "!=200", 1)); !errors.Is(err, ErrTestFailure) || !strings.HasSuffix(log, "FAIL\n") {
 		t.Fatalf("%v\n%s", err, log)
 	}
-	if log, err := r.Run(ctx, files, strings.Replace(probe, "if res.", "t.Skip();if res.", 1)); err == nil || !strings.Contains(log, "SKIP") {
+	if log, err := r.Run(ctx, files, strings.Replace(probe, "if res.", "t.Skip();if res.", 1)); err == nil || errors.Is(err, ErrTestFailure) || !strings.Contains(log, "SKIP") {
 		t.Fatalf("%v\n%s", err, log)
 	}
 	// A successful parent and realistic printed lines cannot stand in for
@@ -132,6 +133,22 @@ func TestTandemProbe(t *testing.T){` + tc.body + `}`
 		if tc.reason == "" && err != nil || tc.reason != "" && (err == nil || !strings.Contains(err.Error(), tc.reason)) {
 			t.Fatalf("%s: %v\n%s", tc.body, err, log)
 		}
+	}
+	// A probe reporting a mismatch after the server has gone away cannot
+	// establish a reliable counterexample. Close the listener before replying.
+	files["sample.go"] = `package main
+import ("fmt";"net";"net/http";"time")
+func main(){
+ l,_:=net.Listen("tcp","127.0.0.1:0")
+ fmt.Printf("http://%s\n",l.Addr())
+ http.Serve(l,http.HandlerFunc(func(w http.ResponseWriter,_ *http.Request){
+  l.Close()
+  w.WriteHeader(200)
+ }))
+ time.Sleep(time.Minute)
+}`
+	if log, err := r.Run(ctx, files, probe); err == nil || errors.Is(err, ErrTestFailure) || !strings.Contains(err.Error(), "does not own") || !strings.HasSuffix(log, "FAIL\n") {
+		t.Fatalf("%v\n%s", err, log)
 	}
 	files["sample.go"] = `package main
 func main(){}`

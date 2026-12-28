@@ -6,6 +6,14 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Milestone 3 — Repair after independent rejection
+
+[Repair and recovery (中文)](docs/M3.md) · [Validation report (中文)](docs/M3-report.md) · [Controlled trials](docs/benchmarks/results/m3-d04.json)
+
+When independent review confirms a defect, the worker can repair it in the same run. Tandem reconstructs the public coding conversation for two attempts and starts with fresh context for one last attempt. Reviewers can identify a public requirement, defect category and location in the candidate. Their private probes, logs and explanations stay hidden from coding.
+
+Each changed candidate gets its own Full, independent probes and verdict. Evidence gaps alone trigger targeted checks on the existing candidate. See `timing ID` for per-candidate costs, observed test failures and decisions. The receipt binds the successful candidate, the evidence chain and the complete attempt history.
+
 ## Milestone 2 — Timing and recovery
 
 [Measure a feature (中文)](docs/M2.md) · [Trial report (中文)](docs/M2-report.md) · [Timing and external results](docs/benchmarks/results/m2-d04.json)
@@ -43,7 +51,7 @@ The normal suite does not contact a model. The [walkthrough](docs/M1.md#从空�
 4. Missing evidence triggers targeted verification in the same run. A confirmed defect goes back to coding with a concrete counterexample. Each revised candidate needs evidence valid for that revision.
 5. Once all required checks and independent review pass, the harness records a local commit and a delivery receipt. High-risk or unknown changes require Full before delivery. Release requires Full on the exact release commit.
 
-The worker processes one feature at a time. Users can add and reprioritize queued work while the worker runs. An unresolved defect blocks that feature. Automatic repair loops, parallel scheduling, background regression and release remain future work.
+The worker processes one feature at a time. Users can add and reprioritize queued work while the worker runs. An unresolved defect blocks that feature. Parallel scheduling, background regression and release remain future work.
 
 ## Milestone 0 — Benchmark
 

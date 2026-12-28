@@ -3,41 +3,61 @@ package core
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"time"
 )
 
 // Timing describes a journal snapshot. Neither Git validity nor independent
 // correctness follows from recorded timestamps or a receipt row.
 type Timing struct {
-	ID              string        `json:"id"`
-	State           string        `json:"state"`
-	Run             *string       `json:"run"`
-	Benchmark       string        `json:"benchmark"`
-	PolicyChanged   bool          `json:"policy_changed"`
-	Confirmed       int64         `json:"confirmed_ms"`
-	Claimed         *int64        `json:"claimed_ms"`
-	CandidateFrozen *int64        `json:"candidate_frozen_ms"`
-	Verdict         *int64        `json:"verdict_ms"`
-	Delivered       *int64        `json:"delivered_ms"`
-	Observed        int64         `json:"observed_ms"`
-	Queue           int64         `json:"queue_ms"`
-	Model           int64         `json:"model_ms"`
-	Verification    int64         `json:"verification_ms"`
-	Other           int64         `json:"other_ms"`
-	Total           int64         `json:"total_ms"`
-	Under300s       *bool         `json:"under_300s"`
-	Candidates      int           `json:"candidates"`
-	ModelAttempts   int           `json:"model_attempts"`
-	FullAttempts    int           `json:"full_attempts"`
-	Supplements     int           `json:"supplements"`
-	Attempts        []AttemptTime `json:"attempts"`
-	Resumptions     []Interval    `json:"resumptions"`
-	Resumption      int64         `json:"resumption_ms"`
+	ID               string            `json:"id"`
+	State            string            `json:"state"`
+	Run              *string           `json:"run"`
+	Benchmark        string            `json:"benchmark"`
+	PolicyChanged    bool              `json:"policy_changed"`
+	Confirmed        int64             `json:"confirmed_ms"`
+	Claimed          *int64            `json:"claimed_ms"`
+	CandidateFrozen  *int64            `json:"candidate_frozen_ms"`
+	Verdict          *int64            `json:"verdict_ms"`
+	Delivered        *int64            `json:"delivered_ms"`
+	Observed         int64             `json:"observed_ms"`
+	Queue            int64             `json:"queue_ms"`
+	Model            int64             `json:"model_ms"`
+	Verification     int64             `json:"verification_ms"`
+	Other            int64             `json:"other_ms"`
+	Total            int64             `json:"total_ms"`
+	Under300s        *bool             `json:"under_300s"`
+	Candidates       int               `json:"candidates"`
+	CandidateTimings []CandidateTiming `json:"candidate_timings"`
+	ModelAttempts    int               `json:"model_attempts"`
+	FullAttempts     int               `json:"full_attempts"`
+	Supplements      int               `json:"supplements"`
+	Rechecks         int               `json:"rechecks"`
+	Attempts         []AttemptTime     `json:"attempts"`
+	Resumptions      []Interval        `json:"resumptions"`
+	Resumption       int64             `json:"resumption_ms"`
+}
+
+// CandidateTiming counts only frozen candidates. A retry of the same model
+// step before a successful freeze remains visible in the attempt history.
+type CandidateTiming struct {
+	Number        int    `json:"number"`
+	Frozen        int64  `json:"frozen_ms"`
+	Verdict       *int64 `json:"verdict_ms"`
+	Decision      string `json:"decision,omitempty"`
+	Retries       int    `json:"retries"`
+	ModelAttempts int    `json:"model_attempts"`
+	Model         int64  `json:"model_ms"`
+	Verification  int64  `json:"verification_ms"`
+	FullAttempts  int    `json:"full_attempts"`
+	Supplements   int    `json:"supplements"`
+	Rechecks      int    `json:"rechecks"`
 }
 
 type Interval struct {
@@ -49,6 +69,9 @@ type Interval struct {
 type AttemptTime struct {
 	Step   string `json:"step"`
 	Number int    `json:"number"`
+	// An ok attempt can record a failed assertion or a negative verdict.
+	TestFailed bool   `json:"test_failed,omitempty"`
+	Decision   string `json:"decision,omitempty"`
 	Interval
 }
 
@@ -81,7 +104,7 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 		return nil, err
 	}
 	defer tx.Rollback()
-	t := &Timing{ID: id, Benchmark: "unverified", Attempts: []AttemptTime{}, Resumptions: []Interval{}}
+	t := &Timing{ID: id, Benchmark: "unverified", Attempts: []AttemptTime{}, CandidateTimings: []CandidateTiming{}, Resumptions: []Interval{}}
 	var policy string
 	err = tx.QueryRowContext(ctx, `SELECT j.state,j.run,j.confirmed,j.claimed,r.delivered,j.policy
  FROM jobs j LEFT JOIN receipts r USING(run) WHERE j.id=?`, id).Scan(&t.State, &t.Run, &t.Confirmed, &t.Claimed, &t.Delivered, &policy)
@@ -110,15 +133,40 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 }
 
 func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx) error {
-	rows, err := tx.QueryContext(ctx, "SELECT step,number,started,ended,outcome FROM attempts WHERE run=? ORDER BY rowid", *t.Run)
+	rows, err := tx.QueryContext(ctx, `SELECT a.step,a.number,a.started,a.ended,a.outcome,r.value
+ FROM attempts a LEFT JOIN results r
+ ON a.run=r.run AND a.step=r.step AND a.number=r.attempt
+ AND a.step NOT IN ('plan','code') AND a.step NOT LIKE 'repair.%'
+ WHERE a.run=? ORDER BY a.rowid`, *t.Run)
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var a AttemptTime
-		if err = rows.Scan(&a.Step, &a.Number, &a.Started, &a.Ended, &a.Outcome); err != nil {
+		var raw []byte
+		if err = rows.Scan(&a.Step, &a.Number, &a.Started, &a.Ended, &a.Outcome, &raw); err != nil {
 			return err
+		}
+		// Carry only fixed decision labels and the check failure bit across the
+		// reporting boundary, never transcripts or model explanations.
+		if a.Outcome == "ok" {
+			kind, _, _ := strings.Cut(a.Step, ".")
+			switch kind {
+			case "full", "private", "supplement", "recheck":
+				if len(raw) == 0 {
+					return ErrTimeline
+				}
+				a.TestFailed = failedCheck(raw)
+			case "review", "reassess":
+				var v struct {
+					Verdict string `json:"verdict"`
+				}
+				if json.Unmarshal(raw, &v) != nil || !validDecision(v.Verdict) {
+					return ErrTimeline
+				}
+				a.Decision = v.Verdict
+			}
 		}
 		t.Attempts = append(t.Attempts, a)
 	}
@@ -198,56 +246,17 @@ func (t *Timing) calculate() error {
 		return ErrTimeline
 	}
 	t.Queue = *t.Claimed - t.Confirmed
-	prev := *t.Claimed
-	// Validate journal order rather than sorting away a backwards clock jump.
-	stages := []string{"plan", "code", "full", "private", "review", "supplement", "reassess"}
-	stage, number := 0, 1
-	for n := range t.Attempts {
-		a := &t.Attempts[n]
-		if stage >= len(stages) || a.Step != stages[stage] || a.Number != number || a.Ended == nil && (t.State != "active" || n != len(t.Attempts)-1) {
-			return ErrTimeline
-		}
-		var err error
-		if prev, err = a.measure(prev, end); err != nil {
-			return err
-		}
-		switch a.Step {
-		case "full", "private", "supplement":
-			t.Verification += a.Elapsed
-			if a.Step == "full" {
-				t.FullAttempts++
-			}
-			if a.Step == "supplement" {
-				t.Supplements++
-			}
-		default:
-			t.Model += a.Elapsed
-			t.ModelAttempts++
-		}
-		number++
-		if a.Outcome == "ok" {
-			stage++
-			number = 1
-			switch a.Step {
-			case "code":
-				t.Candidates++
-				t.CandidateFrozen = a.Ended
-			case "review", "reassess":
-				t.Verdict = a.Ended
-			}
-		}
+	if err := t.measureAttempts(end); err != nil {
+		return err
 	}
 	t.Other = t.Total - t.Queue - t.Model - t.Verification
 	if t.Delivered != nil {
-		if (stage != 5 && stage != 7) || number != 1 {
-			return ErrTimeline
-		}
 		under := t.Total < 300_000
 		t.Under300s = &under
 	}
 	// Reconciliation is a separate view of elapsed time, never a fifth
 	// additive bucket. Receipt publication atomically ends recovery.
-	prev = *t.Claimed
+	prev := *t.Claimed
 	for n := range t.Resumptions {
 		r := &t.Resumptions[n]
 		if r.Ended == nil && (t.State != "active" || n != len(t.Resumptions)-1) {
@@ -258,6 +267,119 @@ func (t *Timing) calculate() error {
 			return err
 		}
 		t.Resumption += r.Elapsed
+	}
+	return nil
+}
+
+// Walk the journal in insertion order. Only a successful freeze creates a
+// candidate and only an independent rejection permits a new repair round.
+func (t *Timing) measureAttempts(end int64) error {
+	prev := *t.Claimed
+	step, round, number := "plan", 0, 1
+	var required []int // candidate numbers with a supplementary probe
+	var pending []int
+	var current *CandidateTiming
+	var failed, approved bool
+	for n := range t.Attempts {
+		a := &t.Attempts[n]
+		expected := stepName(step, round)
+		if step == "recheck" {
+			expected = recheckName(round, pending[0])
+		}
+		if step == "" || round > maxRepairs || a.Step != expected || a.Number != number ||
+			a.Ended == nil && (t.State != "active" || n != len(t.Attempts)-1) {
+			return ErrTimeline
+		}
+		var err error
+		if prev, err = a.measure(prev, end); err != nil {
+			return err
+		}
+		// Keep the cost of failed coding attempts, but count the candidate
+		// only once coding has actually frozen a new tree.
+		if (step == "code" || step == "repair") && number == 1 {
+			current = &CandidateTiming{Number: round + 1}
+		}
+		if current != nil && number > 1 {
+			current.Retries++
+		}
+		switch step {
+		case "full", "private", "supplement", "recheck":
+			current.Verification += a.Elapsed
+			t.Verification += a.Elapsed
+			failed = failed || a.TestFailed
+			switch step {
+			case "full":
+				t.FullAttempts++
+				current.FullAttempts++
+			case "recheck":
+				t.Rechecks++
+				current.Rechecks++
+			case "supplement":
+				t.Supplements++
+				current.Supplements++
+			}
+		default:
+			t.Model += a.Elapsed
+			t.ModelAttempts++
+			if current != nil {
+				current.Model += a.Elapsed
+				current.ModelAttempts++
+			}
+		}
+		if a.Outcome != "ok" {
+			number++
+			continue
+		}
+		number = 1
+		switch step {
+		case "plan":
+			step = "code"
+		case "code", "repair":
+			failed = false
+			t.Candidates++
+			t.CandidateFrozen, t.Verdict = a.Ended, nil
+			current.Frozen = *a.Ended
+			t.CandidateTimings = append(t.CandidateTimings, *current)
+			current = &t.CandidateTimings[round]
+			step = "full"
+		case "full":
+			step = "private"
+		case "private", "recheck":
+			if step == "private" {
+				pending = required
+			} else {
+				pending = pending[1:]
+			}
+			step = "review"
+			if len(pending) > 0 {
+				step = "recheck"
+			}
+		case "supplement":
+			required = append(required, round+1)
+			step = "reassess"
+		case "review", "reassess":
+			t.Verdict = a.Ended
+			current.Verdict, current.Decision = a.Ended, a.Decision
+			switch a.Decision {
+			case "PASS":
+				approved = !failed
+				step = ""
+			case "REJECT":
+				step = "repair"
+				round++
+			case "INCONCLUSIVE":
+				if step == "review" {
+					step = "supplement"
+				} else {
+					step = ""
+				}
+			default:
+				return ErrTimeline
+			}
+		}
+	}
+	if t.Delivered != nil && !approved {
+		return ErrTimeline
 	}
 	return nil
 }

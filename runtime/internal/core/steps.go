@@ -89,7 +89,10 @@ func (r *run) task(ctx context.Context, name string, input any, tries int, work 
 				kind = "interrupted"
 			}
 			// Failure detail never enters public status or the coding handoff.
-			if _, saveErr := db.Exec("UPDATE attempts SET ended=?,outcome=?,detail=?,events=? WHERE run=? AND step=? AND number=?", time.Now().UnixMilli(), kind, err.Error()+"\n"+string(result), events, id, name, n); saveErr != nil {
+			detail := err.Error() + "\n" + string(result)
+			if saveErr := mutateAttempts(context.WithoutCancel(ctx), db, id, func(tx *sql.Tx) error {
+				return finishAttempt(tx, id, name, n, kind, &detail, events)
+			}); saveErr != nil {
 				return saveErr
 			}
 			if ctx.Err() != nil {
@@ -98,18 +101,14 @@ func (r *run) task(ctx context.Context, name string, input any, tries int, work 
 			continue
 		}
 		seal = sum()
-		tx, err := db.BeginTx(ctx, nil)
+		err = mutateAttempts(ctx, db, id, func(tx *sql.Tx) error {
+			if err := finishAttempt(tx, id, name, n, "ok", nil, events); err != nil {
+				return err
+			}
+			_, err := tx.Exec("INSERT INTO results(run,position,step,attempt,input,value,seal) VALUES(?,?,?,?,?,?,?)", id, r.cursor, name, n, key, result, seal)
+			return err
+		})
 		if err != nil {
-			return err
-		}
-		defer tx.Rollback()
-		if _, err = tx.Exec("UPDATE attempts SET ended=?,outcome='ok',events=? WHERE run=? AND step=? AND number=?", time.Now().UnixMilli(), events, id, name, n); err != nil {
-			return err
-		}
-		if _, err = tx.Exec("INSERT INTO results(run,position,step,attempt,input,value,seal) VALUES(?,?,?,?,?,?,?)", id, r.cursor, name, n, key, result, seal); err != nil {
-			return err
-		}
-		if err = tx.Commit(); err != nil {
 			return err
 		}
 		r.prev = seal
@@ -119,19 +118,14 @@ func (r *run) task(ctx context.Context, name string, input any, tries int, work 
 }
 
 func startAttempt(ctx context.Context, db *sql.DB, id, name string, n int) error {
-	tx, err := db.BeginTx(ctx, nil)
-	if err != nil {
+	return mutateAttempts(ctx, db, id, func(tx *sql.Tx) error {
+		now := time.Now().UnixMilli()
+		if err := finishRecovery(tx, id, "ok", now); err != nil {
+			return err
+		}
+		_, err := tx.Exec("INSERT INTO attempts(run,step,number,started,outcome) VALUES (?,?,?,?,'running')", id, name, n, now)
 		return err
-	}
-	defer tx.Rollback()
-	now := time.Now().UnixMilli()
-	if err = finishRecovery(tx, id, "ok", now); err != nil {
-		return err
-	}
-	if _, err = tx.Exec("INSERT INTO attempts(run,step,number,started,outcome) VALUES (?,?,?,?,'running')", id, name, n, now); err != nil {
-		return err
-	}
-	return tx.Commit()
+	})
 }
 
 // The adapter rejects malformed JSON and repeated keys. Compare the decoded

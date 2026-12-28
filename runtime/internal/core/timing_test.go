@@ -12,7 +12,13 @@ func TestTimingBoundaries(t *testing.T) {
 		claim, delivered := int64(1030), 1000+ms
 		x := Timing{State: "delivered", Run: &run, Confirmed: 1000, Claimed: &claim, Delivered: &delivered, Observed: 1000000}
 		add := func(step string, number int, outcome string, start, end int64) {
-			x.Attempts = append(x.Attempts, AttemptTime{step, number, Interval{Started: start, Ended: &end, Outcome: outcome}})
+			a := AttemptTime{Step: step, Number: number, Interval: Interval{Started: start, Ended: &end, Outcome: outcome}}
+			if step == "review" {
+				a.Decision = "INCONCLUSIVE"
+			} else if step == "reassess" {
+				a.Decision = "PASS"
+			}
+			x.Attempts = append(x.Attempts, a)
 		}
 		add("plan", 1, "ok", 1030, 1040)
 		add("code", 1, "failed", 1050, 1100)

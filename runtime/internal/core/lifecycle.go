@@ -11,22 +11,20 @@ import (
 // Its window ends before the next new attempt or in the receipt transaction.
 // An interrupted interval ends at detection, not at an invented crash time.
 func (e *Engine) beginRecovery(id string) error {
-	tx, err := e.db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	now := time.Now().UnixMilli()
-	if _, err = tx.Exec("UPDATE attempts SET outcome='interrupted',ended=? WHERE run=? AND outcome='running'", now, id); err != nil {
-		return err
-	}
-	if _, err = tx.Exec("UPDATE resumptions SET outcome='interrupted',finished=? WHERE run=? AND outcome='running'", now, id); err != nil {
-		return err
-	}
-	if _, err = tx.Exec("INSERT INTO resumptions(run,resumed,outcome) VALUES(?,?,'running')", id, now); err != nil {
-		return err
-	}
-	return tx.Commit()
+	return mutateAttempts(context.Background(), e.db, id, func(tx *sql.Tx) error {
+		now := time.Now().UnixMilli()
+		if _, err := tx.Exec("UPDATE attempts SET outcome='interrupted',ended=? WHERE run=? AND outcome='running'", now, id); err != nil {
+			return err
+		}
+		if _, err := tx.Exec("UPDATE resumptions SET outcome='interrupted',finished=? WHERE run=? AND outcome='running'", now, id); err != nil {
+			return err
+		}
+		if _, err := tx.Exec("INSERT INTO resumptions(run,resumed,outcome) VALUES(?,?,'running')", id, now); err != nil {
+			return err
+		}
+		return nil
+	})
+
 }
 
 type executor interface {
@@ -81,6 +79,9 @@ func (e *Engine) block(run, reason string) error {
 		return err
 	}
 	defer tx.Rollback()
+	if _, err = verifyAttempts(tx, run); err != nil {
+		return err
+	}
 	res, err := tx.Exec("UPDATE jobs SET state='blocked',issue=? WHERE run=? AND state='active'", reason, run)
 	if err != nil {
 		return err

@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS resumptions(
  outcome TEXT NOT NULL CHECK(outcome IN ('running','ok','failed','interrupted'))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS open_resumption ON resumptions(run) WHERE outcome='running';
+CREATE TABLE IF NOT EXISTS attempt_heads(
+ run TEXT PRIMARY KEY REFERENCES jobs(run), seal TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS attempts(
  run TEXT NOT NULL, step TEXT NOT NULL, number INTEGER NOT NULL,
  started INTEGER NOT NULL, ended INTEGER, outcome TEXT NOT NULL, detail TEXT,
@@ -227,6 +230,7 @@ func (e *Engine) Status() ([]Status, error) {
 }
 
 type snapshot struct {
+	RepairVersion                    int    `json:"repair_version,omitempty"`
 	Runtime                          string `json:"runtime,omitempty"`
 	Run, Head, Tip, Base, PolicyHash string
 	Policy                           Policy
@@ -257,7 +261,7 @@ func (e *Engine) active() (snapshot, error) {
 	if err != nil {
 		return s, err
 	}
-	if json.Unmarshal(raw, &s) != nil || s.Runtime != e.runtimeID || s.Run != run || s.Contract.ID != id || string(encode(s.Contract)) != string(contract) || s.PolicyHash != policy || s.Confirmed != t || string(encode(e.policy)) != string(encode(s.Policy)) || policy != e.fingerprint {
+	if json.Unmarshal(raw, &s) != nil || s.RepairVersion != 1 || s.Runtime != e.runtimeID || s.Run != run || s.Contract.ID != id || string(encode(s.Contract)) != string(contract) || s.PolicyHash != policy || s.Confirmed != t || string(encode(e.policy)) != string(encode(s.Policy)) || policy != e.fingerprint {
 		return s, errors.New("active run no longer matches approved policy or contract")
 	}
 	return s, nil
@@ -323,7 +327,7 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 		if _, err = rand.Read(nonce); err != nil {
 			return s, err
 		}
-		s = snapshot{Runtime: e.runtimeID, Run: fmt.Sprintf("%x", nonce), Head: head, Tip: tip, Base: tip, PolicyHash: policy, Policy: e.policy, Contract: contract, Confirmed: confirmed, Upstream: upstream}
+		s = snapshot{RepairVersion: 1, Runtime: e.runtimeID, Run: fmt.Sprintf("%x", nonce), Head: head, Tip: tip, Base: tip, PolicyHash: policy, Policy: e.policy, Contract: contract, Confirmed: confirmed, Upstream: upstream}
 		if tip == "" {
 			s.Base = head
 		}
@@ -344,6 +348,9 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 	}
 	if n, _ := result.RowsAffected(); n != 1 {
 		return s, errors.New("lost claim")
+	}
+	if _, err = tx.Exec("INSERT INTO attempt_heads(run,seal) VALUES (?,?)", s.Run, hash([]byte(s.Run))); err != nil {
+		return s, err
 	}
 	return s, tx.Commit()
 }
