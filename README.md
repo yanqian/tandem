@@ -6,6 +6,14 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Milestone 4 — Continuous delivery on one worker
+
+[Queue guide (中文)](docs/M4.md) · [Pilot results (中文)](docs/M4-report.md) · [Independent observations](docs/benchmarks/results/m4-observations.json)
+
+Start one worker and add contracts from another terminal. Run `tandem --project "$repo" queue` to see which feature is active, which are ready, what is waiting on dependencies and how long each has waited. The optional `files` list on a contract narrows the project’s approved write scope through implementation and repair. The next feature starts from the previous verified delivery.
+
+Replay the three-arrival pilot's published numbers offline with `go run ./cmd/queuestats < docs/benchmarks/results/m4-observations.json`. A [fresh live pilot](docs/M4.md#复现) uses the current Codex subscription and a new isolated project.
+
 ## Milestone 3 — Repair after independent rejection
 
 [Repair and recovery (中文)](docs/M3.md) · [Validation report (中文)](docs/M3-report.md) · [Controlled trials](docs/benchmarks/results/m3-d04.json)

@@ -84,7 +84,32 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 	if !identifier.MatchString(id) {
 		return nil, sql.ErrNoRows
 	}
-	_, fingerprint, err := loadPolicy(project, state)
+	return readJournal(ctx, project, state, func(tx *sql.Tx, _ Policy, fingerprint string) (*Timing, error) {
+		t := &Timing{ID: id, Benchmark: "unverified", Attempts: []AttemptTime{}, CandidateTimings: []CandidateTiming{}, Resumptions: []Interval{}}
+		var policy string
+		err := tx.QueryRowContext(ctx, `SELECT j.state,j.run,j.confirmed,j.claimed,r.delivered,j.policy
+ FROM jobs j LEFT JOIN receipts r USING(run) WHERE j.id=?`, id).Scan(&t.State, &t.Run, &t.Confirmed, &t.Claimed, &t.Delivered, &policy)
+		if err != nil {
+			return nil, err
+		}
+		t.Observed = time.Now().UnixMilli()
+		t.PolicyChanged = policy != fingerprint
+		if t.Run != nil {
+			if err = t.readIntervals(ctx, tx); err != nil {
+				return nil, err
+			}
+		}
+		if err = t.calculate(); err != nil {
+			return nil, err
+		}
+		return t, nil
+	})
+}
+
+// A single deferred, read-only WAL transaction gives all report rows the
+// same view without taking the worker lock or initializing missing state.
+func readJournal[T any](ctx context.Context, project, state string, query func(*sql.Tx, Policy, string) (*T, error)) (*T, error) {
+	p, fingerprint, err := loadPolicy(project, state)
 	if err != nil {
 		return nil, err
 	}
@@ -104,21 +129,8 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 		return nil, err
 	}
 	defer tx.Rollback()
-	t := &Timing{ID: id, Benchmark: "unverified", Attempts: []AttemptTime{}, CandidateTimings: []CandidateTiming{}, Resumptions: []Interval{}}
-	var policy string
-	err = tx.QueryRowContext(ctx, `SELECT j.state,j.run,j.confirmed,j.claimed,r.delivered,j.policy
- FROM jobs j LEFT JOIN receipts r USING(run) WHERE j.id=?`, id).Scan(&t.State, &t.Run, &t.Confirmed, &t.Claimed, &t.Delivered, &policy)
+	report, err := query(tx, p, fingerprint)
 	if err != nil {
-		return nil, err
-	}
-	t.Observed = time.Now().UnixMilli()
-	t.PolicyChanged = policy != fingerprint
-	if t.Run != nil {
-		if err = t.readIntervals(ctx, tx); err != nil {
-			return nil, err
-		}
-	}
-	if err = t.calculate(); err != nil {
 		return nil, err
 	}
 	after, err := os.Lstat(path)
@@ -129,7 +141,7 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 	if err != nil || latest != fingerprint {
 		return nil, errors.New("policy changed")
 	}
-	return t, nil
+	return report, nil
 }
 
 func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx) error {

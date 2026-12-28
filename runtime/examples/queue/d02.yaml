@@ -1,0 +1,29 @@
+id: D02
+goal: Sort a fixed product ranking by numeric ID
+interface: |
+  Independent feature in a Go 1.23 package main. routes() http.Handler serves GET /ranking.
+  The service prints its loopback base URL on startup. For this endpoint order is optional. No other parameters are legal.
+  Use net/url.ParseQuery on the raw query with standard Go decoding, including + as space.
+  Use valid UTF-8 after decoding. Malformed queries (including a ParseQuery error), invalid UTF-8,
+  unknown keys, duplicate keys or a missing required parameter must return exactly the 400 below.
+  No state or setup is needed.
+constraints: |
+  Change only ranking.go and add ranking_test.go. Keep other endpoints unchanged.
+  Use the supplied reply and invalid helpers. No new dependencies. Use unique ranking-specific
+  helper and test names. Add compact persistent integration tests with real httptest.NewServer
+  HTTP requests covering positives, boundaries, invalid input, decoded keys and values.
+  Keep your code and tests concise. No comments or prose outside the requested JSON.
+files: [ranking.go, ranking_test.go]
+criteria:
+  - id: A
+    requirement: |
+      The complete dataset is the four IDs 9, 2, 12, 7. With order omitted or exactly asc return 200 {"ids":[2,7,9,12]}.
+  - id: B
+    requirement: |
+      For exactly desc return 200 {"ids":[12,9,7,2]}. For any other explicit order including empty or mixed case return the specified 400. Use numeric order and never mutate shared state.
+  - id: C
+    requirement: |
+      Apply all query rules from the interface. Return 400 {"error":"invalid_query"} on invalid input.
+      Every response from GET /ranking must be application/json (optional charset) and one JSON
+      object with exactly the specified fields. Whitespace and object key order do not matter.
+depends: []

@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [交付模型](architecture.md) · [第一道公开题 D04](benchmarks/D04-pagination.md)
 
-**[M0 最小校准已完成](benchmarks/M0-report.md)**。D04 单次开发实验从驱动自动确认到收据核验用时 146.846 秒，包含一次受控中断与恢复。可复核[评分器校准](benchmarks/D04-calibration.md)、[独立验收](benchmarks/D04-acceptance.md)和[离线计分](benchmarks/metrics.md)。下文的扩展题集、持续追加负载仍是计划。后续单独记录了 [M1 运行时实测](M1-report.md)和 [M2 交付计时与中断恢复](M2-report.md)。[M3 修复实验](M3-report.md)使用预置错误候选，其时间与普通开发样本分开报告。
+**[M0 最小校准已完成](benchmarks/M0-report.md)**。D04 单次开发实验从驱动自动确认到收据核验用时 146.846 秒，包含一次受控中断与恢复。可复核[评分器校准](benchmarks/D04-calibration.md)、[独立验收](benchmarks/D04-acceptance.md)和[离线计分](benchmarks/metrics.md)。[M4](M4-report.md)按连续追加协议试运行了三项简单需求，更大的题集与稳定分位数仍待验证。后续单独记录了 [M1 运行时实测](M1-report.md)和 [M2 交付计时与中断恢复](M2-report.md)。[M3 修复实验](M3-report.md)使用预置错误候选，其时间与普通开发样本分开报告。
 
 ## 先跑一个最小实验
 

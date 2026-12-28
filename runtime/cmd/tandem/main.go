@@ -72,6 +72,7 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	priorityCmd := addCommand("prioritize ID PRIORITY", "Change the priority of a queued contract", 2)
 	priorityCmd.Flags().SetInterspersed(false) // Accept a negative positional PRIORITY.
 	addCommand("status", "List queue, run and delivery status", 0)
+	addCommand("queue", "Show scheduling order, backlog and wait times without verifying receipts", 0)
 	addCommand("timing ID", "Show recorded wall time, without verifying delivery or correctness", 1)
 	worker := addCommand("worker", "Resume or claim work, waiting when idle", 0)
 	worker.Flags().BoolVar(&o.once, "once", false, "process at most one job and exit")
@@ -121,7 +122,19 @@ func (o options) execute(ctx context.Context, command string, args []string) (re
 		if core.Init(project, state, o.model, o.allow) != nil {
 			return nil, diagnostic("cannot initialize project, check existing configuration, permissions, model and allowed Go source and test filenames")
 		}
+		// Initialize the journal here so the very first queue query is read-only.
+		journal, err := core.Open(project, state)
+		if err != nil || journal.Close() != nil {
+			return nil, diagnostic("cannot initialize the project journal")
+		}
 		return ok, nil
+	}
+	if command == "queue" {
+		q, err := core.ReadQueue(ctx, project, state)
+		if err != nil {
+			return nil, diagnostic("cannot read queue, check private state, policy and job history")
+		}
+		return q, nil
 	}
 	if command == "timing" {
 		report, err := core.ReadTiming(ctx, project, state, args[0])

@@ -28,6 +28,7 @@ type Criterion struct {
 	Requirement string `yaml:"requirement" json:"requirement"`
 }
 type Contract struct {
+	Files       []string    `yaml:"files,omitempty" json:"files,omitempty"`
 	ID          string      `yaml:"id" json:"id"`
 	Goal        string      `yaml:"goal" json:"goal"`
 	Interface   string      `yaml:"interface" json:"interface"`
@@ -101,6 +102,11 @@ func LoadContract(path string) (Contract, error) {
 	return c, c.validate()
 }
 func (c Contract) validate() error {
+	if c.Files != nil {
+		if err := validateFiles(c.Files); err != nil {
+			return err
+		}
+	}
 	if !identifier.MatchString(c.ID) || strings.TrimSpace(c.Goal) == "" || strings.TrimSpace(c.Interface) == "" || strings.TrimSpace(c.Constraints) == "" || len(c.Criteria) == 0 || len(c.Criteria) > 24 || len(c.Depends) > 32 {
 		return errors.New("invalid contract: require ID, goal, interface, constraints and 1..24 criteria")
 	}
@@ -121,12 +127,18 @@ func (c Contract) validate() error {
 	return nil
 }
 func (p Policy) validate(project string) error {
-	if p.Project != project || p.Version != 1 || !modelName.MatchString(p.Model) || len(p.Allow) < 2 || len(p.Allow) > 32 {
+	if p.Project != project || p.Version != 1 || !modelName.MatchString(p.Model) {
 		return errors.New("policy must specify this project, version 1, a model and exact permitted Go filenames")
+	}
+	return validateFiles(p.Allow)
+}
+func validateFiles(files []string) error {
+	if len(files) < 2 || len(files) > 32 {
+		return errors.New("require implementation and test files")
 	}
 	seen := map[string]bool{}
 	prod, test := false, false
-	for _, s := range p.Allow {
+	for _, s := range files {
 		k := strings.ToLower(s)
 		if !goName.MatchString(s) || strings.HasPrefix(k, "tandem") || seen[k] {
 			return fmt.Errorf("invalid permitted filename %q", s)

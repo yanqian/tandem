@@ -78,6 +78,9 @@ func TestQueue(t *testing.T) {
 		t.Fatal(err)
 	}
 	invoke(true, initArgs...)
+	if got := invoke(true, "queue"); !strings.Contains(got, `"total":0`) {
+		t.Fatal(got)
+	}
 	invoke(false, initArgs...)
 	invoke(true, "worker", "--once") // The empty queue must return without a model call.
 	invoke(true, "verify")

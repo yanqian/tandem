@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS jobs(
  state TEXT NOT NULL DEFAULT 'queued', run TEXT UNIQUE, snapshot BLOB, claimed INTEGER,
  issue TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS confirmations(id TEXT PRIMARY KEY REFERENCES jobs(id),seal TEXT NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS single_worker ON jobs(state) WHERE state='active';
 CREATE TABLE IF NOT EXISTS resumptions(
  run TEXT NOT NULL REFERENCES jobs(run), resumed INTEGER NOT NULL, finished INTEGER,
@@ -155,6 +156,9 @@ func (e *Engine) Doctor(ctx context.Context) error {
 }
 func (e *Engine) Add(ctx context.Context, c Contract, priority int) error {
 	now := time.Now().UnixMilli()
+	if _, err := c.scope(e.policy); err != nil {
+		return err
+	}
 	if err := c.validate(); err != nil {
 		return err
 	}
@@ -176,6 +180,9 @@ func (e *Engine) Add(ctx context.Context, c Contract, priority int) error {
 		}
 	}
 	if _, err = tx.Exec("INSERT INTO jobs(id,contract,confirmed,priority,policy) VALUES (?,?,?,?,?)", c.ID, encode(c), now, priority, e.fingerprint); err != nil {
+		return err
+	}
+	if _, err = tx.Exec("INSERT INTO confirmations(id,seal) VALUES (?,?)", c.ID, confirmation(c.ID, now, e.fingerprint, encode(c))); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -230,6 +237,7 @@ func (e *Engine) Status() ([]Status, error) {
 }
 
 type snapshot struct {
+	Confirmation                     string `json:"confirmation,omitempty"`
 	RepairVersion                    int    `json:"repair_version,omitempty"`
 	Runtime                          string `json:"runtime,omitempty"`
 	Run, Head, Tip, Base, PolicyHash string
@@ -263,6 +271,12 @@ func (e *Engine) active() (snapshot, error) {
 	}
 	if json.Unmarshal(raw, &s) != nil || s.RepairVersion != 1 || s.Runtime != e.runtimeID || s.Run != run || s.Contract.ID != id || string(encode(s.Contract)) != string(contract) || s.PolicyHash != policy || s.Confirmed != t || string(encode(e.policy)) != string(encode(s.Policy)) || policy != e.fingerprint {
 		return s, errors.New("active run no longer matches approved policy or contract")
+	}
+	if s.Confirmation != confirmation(id, t, policy, contract) || verifyConfirmation(e.db, id, t, policy, contract) != nil {
+		return s, errors.New("active contract changed")
+	}
+	if _, err = s.Contract.scope(s.Policy); err != nil {
+		return s, err
 	}
 	return s, nil
 }
@@ -311,6 +325,12 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 		if json.Unmarshal(raw, &contract) != nil || contract.validate() != nil || id != contract.ID {
 			return s, errors.New("invalid queued contract")
 		}
+		if err := verifyConfirmation(tx, id, confirmed, policy, raw); err != nil {
+			return s, err
+		}
+		if _, err := contract.scope(e.policy); err != nil {
+			return s, err
+		}
 		upstream := map[string]string{}
 		for _, dep := range contract.Depends {
 			if seal := dependencies[dep]; seal != "" {
@@ -327,7 +347,7 @@ func (e *Engine) claim(ctx context.Context) (snapshot, error) {
 		if _, err = rand.Read(nonce); err != nil {
 			return s, err
 		}
-		s = snapshot{RepairVersion: 1, Runtime: e.runtimeID, Run: fmt.Sprintf("%x", nonce), Head: head, Tip: tip, Base: tip, PolicyHash: policy, Policy: e.policy, Contract: contract, Confirmed: confirmed, Upstream: upstream}
+		s = snapshot{Confirmation: confirmation(id, confirmed, policy, raw), RepairVersion: 1, Runtime: e.runtimeID, Run: fmt.Sprintf("%x", nonce), Head: head, Tip: tip, Base: tip, PolicyHash: policy, Policy: e.policy, Contract: contract, Confirmed: confirmed, Upstream: upstream}
 		if tip == "" {
 			s.Base = head
 		}

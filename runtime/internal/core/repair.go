@@ -58,8 +58,12 @@ type counterexample struct {
 func (f finding) project(s snapshot, j judgment, base, files map[string]string) (counterexample, error) {
 	var none counterexample
 	invalid := errors.New("finding not grounded in public contract and candidate")
+	allow, err := s.Contract.scope(s.Policy)
+	if err != nil {
+		return none, err
+	}
 	k := slices.Index(kinds, f.Kind)
-	if k <= 0 || j.Verdict != "REJECT" || !slices.Contains(s.Policy.Allow, f.File) ||
+	if k <= 0 || j.Verdict != "REJECT" || !slices.Contains(allow, f.File) ||
 		files[f.File] == base[f.File] || strings.TrimSpace(f.Source) == "" || strings.ContainsAny(f.Source, "\r\n") {
 		return none, invalid
 	}
@@ -142,7 +146,11 @@ type codingTurn struct {
 }
 
 func (r *run) repair(ctx context.Context, round int, base, files map[string]string, history []codingTurn, issues []counterexample, seen map[string]bool) (map[string]string, proposal, error) {
-	inputs := obj{"base": base, "candidate": files, "allowed": r.s.Policy.Allow, "counterexamples": issues}
+	allow, scopeErr := r.s.Contract.scope(r.s.Policy)
+	if scopeErr != nil {
+		return nil, proposal{}, scopeErr
+	}
+	inputs := obj{"base": base, "candidate": files, "allowed": allow, "counterexamples": issues}
 	if round < maxRepairs {
 		inputs["coding_history"] = history
 		inputs["original_instructions"] = codeInstructions
@@ -154,7 +162,7 @@ func (r *run) repair(ctx context.Context, round int, base, files map[string]stri
 		if err := exact(raw, &p); err != nil {
 			return err
 		}
-		files, err := revised(p, base, files, r.s.Policy.Allow, seen)
+		files, err := revised(p, base, files, allow, seen)
 		if err != nil {
 			return err
 		}

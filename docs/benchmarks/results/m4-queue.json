@@ -1,0 +1,565 @@
+{
+  "version": 1,
+  "workload": "continuous",
+  "difficulty": "Simple",
+  "platform": "Darwin/arm64",
+  "go": "1.26.1",
+  "codex": "0.180.0",
+  "model": "gpt-6-astra",
+  "registry": "M4",
+  "observations_sha256": "5308aaa213cc05f3162b573ffdab9af4939c940362b5ba998de90825bf502c19",
+  "driver_sha256": "6ed27274aeb3c3294c9b45851cfb6f95152a0212fcced037dfef05b2fded8aaf",
+  "queue": [
+    {
+      "observed_ms": 1798438925537,
+      "active": null,
+      "ready": [
+        "D01"
+      ],
+      "delivered": 0,
+      "queued": 1,
+      "waiting": 0,
+      "blocked": 0,
+      "max_queue_ms": 6
+    },
+    {
+      "observed_ms": 1798438927082,
+      "active": "D01",
+      "ready": [],
+      "delivered": 0,
+      "queued": 0,
+      "waiting": 0,
+      "blocked": 0,
+      "max_queue_ms": 0
+    },
+    {
+      "observed_ms": 1798438985557,
+      "active": "D01",
+      "ready": [
+        "D02"
+      ],
+      "delivered": 0,
+      "queued": 1,
+      "waiting": 0,
+      "blocked": 0,
+      "max_queue_ms": 9
+    },
+    {
+      "observed_ms": 1798439018011,
+      "active": null,
+      "ready": [
+        "D02"
+      ],
+      "delivered": 1,
+      "queued": 1,
+      "waiting": 0,
+      "blocked": 0,
+      "max_queue_ms": 32463
+    },
+    {
+      "observed_ms": 1798439018527,
+      "active": "D02",
+      "ready": [],
+      "delivered": 1,
+      "queued": 0,
+      "waiting": 0,
+      "blocked": 0,
+      "max_queue_ms": 0
+    },
+    {
+      "observed_ms": 1798439045557,
+      "active": "D02",
+      "ready": [
+        "D03"
+      ],
+      "delivered": 1,
+      "queued": 1,
+      "waiting": 0,
+      "blocked": 0,
+      "max_queue_ms": 9
+    },
+    {
+      "observed_ms": 1798439249845,
+      "active": null,
+      "ready": [
+        "D03"
+      ],
+      "delivered": 2,
+      "queued": 1,
+      "waiting": 0,
+      "blocked": 0,
+      "max_queue_ms": 204297
+    },
+    {
+      "observed_ms": 1798439250356,
+      "active": "D03",
+      "ready": [],
+      "delivered": 2,
+      "queued": 0,
+      "waiting": 0,
+      "blocked": 0,
+      "max_queue_ms": 0
+    },
+    {
+      "observed_ms": 1798439342185,
+      "active": null,
+      "ready": [],
+      "delivered": 3,
+      "queued": 0,
+      "waiting": 0,
+      "blocked": 0,
+      "max_queue_ms": 0
+    }
+  ],
+  "timing": [
+    {
+      "id": "D01",
+      "state": "delivered",
+      "run": "cbf69eb8827e3dc4f16d9c5efa09de9a",
+      "benchmark": "unverified",
+      "policy_changed": false,
+      "confirmed_ms": 1798438925531,
+      "claimed_ms": 1798438926674,
+      "candidate_frozen_ms": 1798438998790,
+      "verdict_ms": 1798439016783,
+      "delivered_ms": 1798439017728,
+      "observed_ms": 1798439342205,
+      "queue_ms": 1143,
+      "model_ms": 83791,
+      "verification_ms": 6055,
+      "other_ms": 1208,
+      "total_ms": 92197,
+      "under_300s": true,
+      "candidates": 1,
+      "candidate_timings": [
+        {
+          "number": 1,
+          "frozen_ms": 1798438998790,
+          "verdict_ms": 1798439016783,
+          "decision": "PASS",
+          "retries": 0,
+          "model_attempts": 2,
+          "model_ms": 42846,
+          "verification_ms": 6055,
+          "full_attempts": 1,
+          "supplements": 0,
+          "rechecks": 0
+        }
+      ],
+      "model_attempts": 3,
+      "full_attempts": 1,
+      "supplements": 0,
+      "rechecks": 0,
+      "attempts": [
+        {
+          "step": "plan",
+          "number": 1,
+          "started_ms": 1798438926841,
+          "ended_ms": 1798438967786,
+          "elapsed_ms": 40945,
+          "outcome": "ok"
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "started_ms": 1798438967879,
+          "ended_ms": 1798438998790,
+          "elapsed_ms": 30911,
+          "outcome": "ok"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798438998791,
+          "ended_ms": 1798439003456,
+          "elapsed_ms": 4665,
+          "outcome": "ok"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798439003457,
+          "ended_ms": 1798439004847,
+          "elapsed_ms": 1390,
+          "outcome": "ok"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "decision": "PASS",
+          "started_ms": 1798439004848,
+          "ended_ms": 1798439016783,
+          "elapsed_ms": 11935,
+          "outcome": "ok"
+        }
+      ],
+      "resumptions": [],
+      "resumption_ms": 0
+    },
+    {
+      "id": "D02",
+      "state": "delivered",
+      "run": "18f3c953ba198387fa205e043064185f",
+      "benchmark": "unverified",
+      "policy_changed": false,
+      "confirmed_ms": 1798438985548,
+      "claimed_ms": 1798439018120,
+      "candidate_frozen_ms": 1798439087576,
+      "verdict_ms": 1798439247930,
+      "delivered_ms": 1798439249474,
+      "observed_ms": 1798439342218,
+      "queue_ms": 32572,
+      "model_ms": 226101,
+      "verification_ms": 3415,
+      "other_ms": 1838,
+      "total_ms": 263926,
+      "under_300s": true,
+      "candidates": 1,
+      "candidate_timings": [
+        {
+          "number": 1,
+          "frozen_ms": 1798439087576,
+          "verdict_ms": 1798439247930,
+          "decision": "PASS",
+          "retries": 1,
+          "model_attempts": 3,
+          "model_ms": 190217,
+          "verification_ms": 3415,
+          "full_attempts": 1,
+          "supplements": 0,
+          "rechecks": 0
+        }
+      ],
+      "model_attempts": 4,
+      "full_attempts": 1,
+      "supplements": 0,
+      "rechecks": 0,
+      "attempts": [
+        {
+          "step": "plan",
+          "number": 1,
+          "started_ms": 1798439018306,
+          "ended_ms": 1798439054190,
+          "elapsed_ms": 35884,
+          "outcome": "ok"
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "started_ms": 1798439054295,
+          "ended_ms": 1798439087576,
+          "elapsed_ms": 33281,
+          "outcome": "ok"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798439087577,
+          "ended_ms": 1798439089279,
+          "elapsed_ms": 1702,
+          "outcome": "ok"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798439089279,
+          "ended_ms": 1798439090992,
+          "elapsed_ms": 1713,
+          "outcome": "ok"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798439090993,
+          "ended_ms": 1798439237727,
+          "elapsed_ms": 146734,
+          "outcome": "failed"
+        },
+        {
+          "step": "review",
+          "number": 2,
+          "decision": "PASS",
+          "started_ms": 1798439237728,
+          "ended_ms": 1798439247930,
+          "elapsed_ms": 10202,
+          "outcome": "ok"
+        }
+      ],
+      "resumptions": [],
+      "resumption_ms": 0
+    },
+    {
+      "id": "D03",
+      "state": "delivered",
+      "run": "0e5c141c8d8dc4b462a9ae525f59b3f5",
+      "benchmark": "unverified",
+      "policy_changed": false,
+      "confirmed_ms": 1798439045548,
+      "claimed_ms": 1798439250164,
+      "candidate_frozen_ms": 1798439326532,
+      "verdict_ms": 1798439339747,
+      "delivered_ms": 1798439342052,
+      "observed_ms": 1798439342230,
+      "queue_ms": 204616,
+      "model_ms": 86234,
+      "verification_ms": 3043,
+      "other_ms": 2611,
+      "total_ms": 296504,
+      "under_300s": true,
+      "candidates": 1,
+      "candidate_timings": [
+        {
+          "number": 1,
+          "frozen_ms": 1798439326532,
+          "verdict_ms": 1798439339747,
+          "decision": "PASS",
+          "retries": 0,
+          "model_attempts": 2,
+          "model_ms": 41714,
+          "verification_ms": 3043,
+          "full_attempts": 1,
+          "supplements": 0,
+          "rechecks": 0
+        }
+      ],
+      "model_attempts": 3,
+      "full_attempts": 1,
+      "supplements": 0,
+      "rechecks": 0,
+      "attempts": [
+        {
+          "step": "plan",
+          "number": 1,
+          "started_ms": 1798439250356,
+          "ended_ms": 1798439294876,
+          "elapsed_ms": 44520,
+          "outcome": "ok"
+        },
+        {
+          "step": "code",
+          "number": 1,
+          "started_ms": 1798439294987,
+          "ended_ms": 1798439326532,
+          "elapsed_ms": 31545,
+          "outcome": "ok"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798439326534,
+          "ended_ms": 1798439328100,
+          "elapsed_ms": 1566,
+          "outcome": "ok"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798439328100,
+          "ended_ms": 1798439329577,
+          "elapsed_ms": 1477,
+          "outcome": "ok"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "decision": "PASS",
+          "started_ms": 1798439329578,
+          "ended_ms": 1798439339747,
+          "elapsed_ms": 10169,
+          "outcome": "ok"
+        }
+      ],
+      "resumptions": [],
+      "resumption_ms": 0
+    }
+  ],
+  "independent_audit": {
+    "audit": "consistent",
+    "runtime_sha256": "91c7e5c69e7147674307c9aa1d7da22428b0bd037af41f123446e9de9b58dc44",
+    "base": "62975fd2adce27c0dfcf610b5e9d2f7d208ba499",
+    "tip": "4499bf54fc61c73ea7479f3a5f81100f66024ac6",
+    "receipts": 3,
+    "confirmed": 3,
+    "distinct_provider_sessions": 9,
+    "jobs": [
+      {
+        "id": "D01",
+        "scope": [
+          "username.go",
+          "username_test.go"
+        ],
+        "base": "62975fd2adce27c0dfcf610b5e9d2f7d208ba499",
+        "revision": "8b3850ddb2ddd3f14e53903d298f96ac94c8309b",
+        "candidate_hashes": [
+          "5b445ad82dc9bbfd482b484739d64f161a4819ddc1d257ef707b713ace100c90"
+        ],
+        "coding_input_verified": true,
+        "checks_per_candidate": true,
+        "receipts": 1,
+        "attempts_bound": true,
+        "seals_recomputed": 5,
+        "inputs_reconstructed": 5,
+        "distinct_provider_sessions": 3
+      },
+      {
+        "id": "D02",
+        "scope": [
+          "ranking.go",
+          "ranking_test.go"
+        ],
+        "base": "8b3850ddb2ddd3f14e53903d298f96ac94c8309b",
+        "revision": "009a6b795526f4ab38ec6933a1285882c2ee6c76",
+        "candidate_hashes": [
+          "57d5ab61ac2b6b8614ae67c9b531f8a27c70faebd10a6d224d621aa02da9b974"
+        ],
+        "coding_input_verified": true,
+        "checks_per_candidate": true,
+        "receipts": 1,
+        "attempts_bound": true,
+        "seals_recomputed": 5,
+        "inputs_reconstructed": 5,
+        "distinct_provider_sessions": 3
+      },
+      {
+        "id": "D03",
+        "scope": [
+          "quantity.go",
+          "quantity_test.go"
+        ],
+        "base": "009a6b795526f4ab38ec6933a1285882c2ee6c76",
+        "revision": "4499bf54fc61c73ea7479f3a5f81100f66024ac6",
+        "candidate_hashes": [
+          "f8e0f12993e8f59f81067bdb52ac688b923f4b48a872175062f2de062b78e930"
+        ],
+        "coding_input_verified": true,
+        "checks_per_candidate": true,
+        "receipts": 1,
+        "attempts_bound": true,
+        "seals_recomputed": 5,
+        "inputs_reconstructed": 5,
+        "distinct_provider_sessions": 3
+      }
+    ],
+    "inputs_reconstructed": 15,
+    "seals_recomputed": 15,
+    "attempts_bound": 16,
+    "duplicate_successful_steps": 0,
+    "confirmation_seals_checked": 3
+  },
+  "post_delivery": {
+    "baseline": "62975fd2adce27c0dfcf610b5e9d2f7d208ba499",
+    "checks_per_commit": 111,
+    "correct": 3,
+    "inconclusive": 0,
+    "manifest_sha256": "972a497d686700dcfb84a4bd7f3a30b87b21cf2fbfe200afd95094235e1da369",
+    "receipts_verified": true,
+    "rejected": 0,
+    "rows": [
+      {
+        "binary_sha256": "e62b7508bf86028dba5a341a31d9e5f82e4b4d6f496136684e73429513b526ef",
+        "by_domain": {
+          "D01": {
+            "matched": 44,
+            "mode": "active",
+            "total": 44
+          },
+          "D02": {
+            "matched": 20,
+            "mode": "pending",
+            "total": 20
+          },
+          "D03": {
+            "matched": 46,
+            "mode": "pending",
+            "total": 46
+          },
+          "health": {
+            "matched": 1,
+            "mode": "active",
+            "total": 1
+          }
+        },
+        "id": "D01",
+        "matched": 111,
+        "observation_sha256": "9e3c97f3b44b8796e8c9957201c4185752a69f2ba13cb1e861962d560ed3c71e",
+        "parent": "62975fd2adce27c0dfcf610b5e9d2f7d208ba499",
+        "revision": "8b3850ddb2ddd3f14e53903d298f96ac94c8309b",
+        "state": "delivered",
+        "total": 111,
+        "verdict": "PASS"
+      },
+      {
+        "binary_sha256": "1515989955be460789f361c71a0f84b7436b038bc726c5a87c9059900f8e698e",
+        "by_domain": {
+          "D01": {
+            "matched": 44,
+            "mode": "active",
+            "total": 44
+          },
+          "D02": {
+            "matched": 20,
+            "mode": "active",
+            "total": 20
+          },
+          "D03": {
+            "matched": 46,
+            "mode": "pending",
+            "total": 46
+          },
+          "health": {
+            "matched": 1,
+            "mode": "active",
+            "total": 1
+          }
+        },
+        "id": "D02",
+        "matched": 111,
+        "observation_sha256": "4c78c010b9ff8a49d6125357d37769dea5a578b1fa9e0a5405e804b67ab46cf0",
+        "parent": "8b3850ddb2ddd3f14e53903d298f96ac94c8309b",
+        "revision": "009a6b795526f4ab38ec6933a1285882c2ee6c76",
+        "state": "delivered",
+        "total": 111,
+        "verdict": "PASS"
+      },
+      {
+        "binary_sha256": "3008e9331af770ba0c61ddc70a1c208c2cb5f400dd64ad0d5d635c4db1cb4868",
+        "by_domain": {
+          "D01": {
+            "matched": 44,
+            "mode": "active",
+            "total": 44
+          },
+          "D02": {
+            "matched": 20,
+            "mode": "active",
+            "total": 20
+          },
+          "D03": {
+            "matched": 46,
+            "mode": "active",
+            "total": 46
+          },
+          "health": {
+            "matched": 1,
+            "mode": "active",
+            "total": 1
+          }
+        },
+        "id": "D03",
+        "matched": 111,
+        "observation_sha256": "9772d976e9cfa39323ad8c6ce93cace3a1ccdf30ce6dae435e7e5fa95327c576",
+        "parent": "009a6b795526f4ab38ec6933a1285882c2ee6c76",
+        "revision": "4499bf54fc61c73ea7479f3a5f81100f66024ac6",
+        "state": "delivered",
+        "total": 111,
+        "verdict": "PASS"
+      }
+    ],
+    "scorer_sha256": "b3e48d736b32063f7ee37e3a201a1ff5823b93344bbd6d15b29c2ad3a69fe470",
+    "suite_sha256": "5151dbbc50f9b0a3bcbd1c262c7c4ae4ce92d2974a090b75e975ab6f106bfd9d",
+    "tip": "4499bf54fc61c73ea7479f3a5f81100f66024ac6",
+    "tool_sha256": "91c7e5c69e7147674307c9aa1d7da22428b0bd037af41f123446e9de9b58dc44",
+    "verdict": "PASS",
+    "version": 1
+  }
+}

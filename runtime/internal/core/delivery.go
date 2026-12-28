@@ -107,6 +107,14 @@ func (e *Engine) checkBound(ctx context.Context, s snapshot, b binding) error {
 	if b.Snapshot != hash(encode(s)) || b.Run != s.Run || b.Git.Base != s.Base {
 		return errors.New("wrong delivery binding")
 	}
+	if s.Confirmation != "" {
+		raw := encode(s.Contract)
+		if s.Confirmation != confirmation(s.Contract.ID, s.Confirmed, s.PolicyHash, raw) || verifyConfirmation(e.db, s.Contract.ID, s.Confirmed, s.PolicyHash, raw) != nil {
+			return errors.New("delivery confirmation mismatch")
+		}
+	} else if s.Contract.Files != nil {
+		return errors.New("scoped contract lacks confirmation")
+	}
 	r := run{e: e, s: s, readonly: true}
 	files, err := r.pipeline(ctx)
 	if err != nil {

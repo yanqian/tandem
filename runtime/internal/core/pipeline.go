@@ -273,9 +273,13 @@ func proposalSchema() obj {
 // Replay builds each request from its real predecessors. A read-only replay
 // cannot invoke a role or launch a test, even on missing or corrupt evidence.
 func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
+	allow, err := r.s.Contract.scope(r.s.Policy)
+	if err != nil {
+		return nil, err
+	}
 	r.prev = hash(encode(r.s))
 	var private string
-	err := r.role(ctx, "plan", rules+`You are the independent acceptance planner. Only the public contract is available. Derive blind scenarios before implementation. Return a standalone black-box Go _test.go file in package main. The only way to access the running service is os.Getenv("TANDEM_ORIGIN") (explicitly permitted). It is an http://127.0.0.1:port base URL without trailing slash. Use net/http to make actual requests. Your private test runs in an independent module, never reference any project symbol, routes(), httptest server, or other files. Define exactly one top-level TestTandemProbe(t *testing.T). Inside it use t.Run("ID", func(t *testing.T){...}) once for EACH exact criterion ID. Verify all contract behaviors including boundaries, negative cases, ordering and integration. Use independent expected values, never rely on private implementation helpers. Use local helper closures or names prefixed tandemPrivate to avoid collisions.`, obj{}, schema(obj{"probe": str}), func(raw []byte) error {
+	err = r.role(ctx, "plan", rules+`You are the independent acceptance planner. Only the public contract is available. Derive blind scenarios before implementation. Return a standalone black-box Go _test.go file in package main. The only way to access the running service is os.Getenv("TANDEM_ORIGIN") (explicitly permitted). It is an http://127.0.0.1:port base URL without trailing slash. Use net/http to make actual requests. Your private test runs in an independent module, never reference any project symbol, routes(), httptest server, or other files. Define exactly one top-level TestTandemProbe(t *testing.T). Inside it use t.Run("ID", func(t *testing.T){...}) once for EACH exact criterion ID. Verify all contract behaviors including boundaries, negative cases, ordering and integration. Use independent expected values, never rely on private implementation helpers. Use local helper closures or names prefixed tandemPrivate to avoid collisions.`, obj{}, schema(obj{"probe": str}), func(raw []byte) error {
 		var p plan
 		if err := exact(raw, &p); err != nil {
 			return err
@@ -303,14 +307,14 @@ func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
 	var files map[string]string
 	var first proposal
 	// No other task output or prior conversation is included here.
-	err = r.role(ctx, "code", codeInstructions, obj{"base": base, "allowed": r.s.Policy.Allow}, proposalSchema(), func(raw []byte) error {
+	err = r.role(ctx, "code", codeInstructions, obj{"base": base, "allowed": allow}, proposalSchema(), func(raw []byte) error {
 		var p proposal
 		if err := exact(raw, &p); err != nil {
 			return err
 		}
 		var err error
 		first = p
-		files, err = candidate(p, base, r.s.Policy.Allow)
+		files, err = candidate(p, base, allow)
 		return err
 	})
 	if err != nil {
