@@ -194,22 +194,29 @@ func (j judgment) validate(c Contract) error {
 	return nil
 }
 
-func (r *run) check(ctx context.Context, name string, files map[string]string, probe string) (string, error) {
+func (r *run) check(ctx context.Context, name string, files map[string]string, probe string, primary bool) (string, error) {
 	var output string
-	err := r.task(ctx, name, obj{"candidate": hash(encode(files)), "probe": hash([]byte(probe)), "runner": "go-v1"}, 1,
-		func(ctx context.Context) ([]byte, []byte, error) {
-			log, err := r.e.tests.Run(ctx, files, probe)
-			if errors.Is(err, gocheck.ErrTestFailure) && strings.HasSuffix(log, "\nFAIL\n") {
-				return []byte(negative + log), nil, nil
-			}
-			if strings.HasPrefix(log, negative) || !strings.HasSuffix(log, "PASS\n") && err == nil {
-				return []byte(log), nil, errors.New("invalid runner transcript")
-			}
-			return []byte(log), nil, err
-		}, func(raw []byte) error {
-			output = string(raw)
-			return validateCheck(raw, name, r.s.Contract)
-		})
+	input := obj{"candidate": hash(encode(files)), "probe": hash([]byte(probe)), "runner": "go-v1"}
+	work := func(ctx context.Context) ([]byte, []byte, error) {
+		log, err := r.e.tests.Run(ctx, files, probe)
+		if errors.Is(err, gocheck.ErrTestFailure) && strings.HasSuffix(log, "\nFAIL\n") {
+			return []byte(negative + log), nil, nil
+		}
+		if strings.HasPrefix(log, negative) || !strings.HasSuffix(log, "PASS\n") && err == nil {
+			return []byte(log), nil, errors.New("invalid runner transcript")
+		}
+		return []byte(log), nil, err
+	}
+	validate := func(raw []byte) error {
+		output = string(raw)
+		return validateCheck(raw, name, r.s.Contract)
+	}
+	var err error
+	if primary && r.s.ObligationVersion == 1 && r.s.Policy.CLI == "" {
+		err = r.collect(ctx, name, input, work, validate)
+	} else {
+		err = r.task(ctx, name, input, 1, work, validate)
+	}
 	if err == nil && r.regression != nil {
 		r.captureRegression(name, probe, output)
 	}
@@ -252,6 +259,11 @@ func (r *run) review(ctx context.Context, name string, materials obj) (judgment,
 	if r.importFix != nil {
 		fields["import_review"] = schema(obj{"decision": obj{"type": "string", "enum": []string{"PASS", "INCONCLUSIVE"}}, "evidence": str})
 	}
+	if r.s.ObligationVersion == 1 {
+		engineering := r.s.Contract.obligations()
+		materials["engineering_constraints"] = engineering
+		fields["finding"] = groundedFindingSchema(r.s.Contract, engineering)
+	}
 	shape := schema(fields)
 	instruction := reviewRequirements + ` Verdict is REJECT if any component rejects, else INCONCLUSIVE if any unclear, else PASS. Give a concise reason.`
 	if r.s.RepairVersion == 1 {
@@ -265,6 +277,9 @@ func (r *run) review(ctx context.Context, name string, materials obj) (judgment,
 		if corrected {
 			instruction += amendmentReview
 		}
+	}
+	if r.s.ObligationVersion == 1 {
+		instruction += obligationInstructions
 	}
 	if r.importFix != nil {
 		materials["probe_import_repair"] = *r.importFix
@@ -337,6 +352,9 @@ func (r *run) plan(ctx context.Context) (string, error) {
 // Replay builds each request from its real predecessors. A read-only replay
 // cannot invoke a role or launch a test, even on missing or corrupt evidence.
 func (r *run) pipeline(ctx context.Context) (map[string]string, error) {
+	if r.s.ObligationVersion != 1 && (!r.readonly || r.s.ObligationVersion != 0 || r.s.Contract.Engineering != nil) {
+		return nil, errors.New("unknown obligation protocol")
+	}
 	if (r.s.PreflightVersion != 0 || !r.readonly) && r.s.PreflightVersion != 1 {
 		return nil, errors.New("private compilation protocol missing or unsupported")
 	}

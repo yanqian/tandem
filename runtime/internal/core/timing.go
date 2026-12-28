@@ -80,8 +80,9 @@ type Interval struct {
 	Outcome string `json:"outcome"`
 }
 type AttemptTime struct {
-	Step   string `json:"step"`
-	Number int    `json:"number"`
+	collectorMissing bool
+	Step             string `json:"step"`
+	Number           int    `json:"number"`
 	// An ok attempt can record a failed assertion or a negative verdict.
 	TestFailed bool   `json:"test_failed,omitempty"`
 	Decision   string `json:"decision,omitempty"`
@@ -111,6 +112,8 @@ func ReadTiming(ctx context.Context, project, state, id string) (*Timing, error)
 		var s snapshot
 		if t.Run != nil || raw != nil {
 			if json.Unmarshal(raw, &s) != nil ||
+				(s.ObligationVersion != 0 && s.ObligationVersion != 1) ||
+				(s.ObligationVersion == 0 && s.Contract.Engineering != nil) ||
 				s.ReviewVersion != 0 && (s.ReviewVersion != 1 || s.RepairVersion != 1) ||
 				s.PreflightVersion != 0 && (s.PreflightVersion != 1 || s.ReviewVersion != 1) {
 				return nil, ErrTimeline
@@ -169,7 +172,8 @@ func readJournal[T any](ctx context.Context, project, state string, query func(*
 }
 
 func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx, s snapshot) error {
-	rows, err := tx.QueryContext(ctx, `SELECT a.step,a.number,a.started,a.ended,a.outcome,r.value
+	rows, err := tx.QueryContext(ctx, `SELECT a.step,a.number,a.started,a.ended,a.outcome,r.value,
+ CASE WHEN a.outcome='failed' AND (a.step='private' OR a.step LIKE 'private.%') THEN a.detail END
  FROM attempts a LEFT JOIN results r
  ON a.run=r.run AND a.step=r.step AND a.number=r.attempt
  AND a.step NOT IN ('plan','code') AND a.step NOT LIKE 'repair.%'
@@ -180,17 +184,32 @@ func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx, s snapshot) erro
 	defer rows.Close()
 	var amended bool
 	var criterion string
+	var absent []string
 	for rows.Next() {
 		var a AttemptTime
-		var raw []byte
-		if err = rows.Scan(&a.Step, &a.Number, &a.Started, &a.Ended, &a.Outcome, &raw); err != nil {
+		var raw, detail []byte
+		if err = rows.Scan(&a.Step, &a.Number, &a.Started, &a.Ended, &a.Outcome, &raw, &detail); err != nil {
 			return err
 		}
 		// Carry only fixed labels, counters and the check failure bit across
 		// the reporting boundary, never source or model explanations.
+		kind, _, _ := strings.Cut(a.Step, ".")
+		if len(detail) > 0 && s.ObligationVersion == 1 && s.Policy.CLI == "" {
+			var f privateFailure
+			if json.Unmarshal(detail, &f) == nil && f.Class == collectorMissing && len(f.Output) == 0 {
+				a.collectorMissing = true
+				absent = append(absent, hash(detail))
+			}
+		}
 		if a.Outcome == "ok" {
-			kind, _, _ := strings.Cut(a.Step, ".")
 			switch kind {
+			case "collection":
+				step := "private" + strings.TrimPrefix(a.Step, "collection")
+				expected := collectionDecision{step, "INCONCLUSIVE", collectorMissing, absent}
+				if len(absent) != 2 || string(raw) != string(encode(expected)) {
+					return ErrTimeline
+				}
+				a.Decision = expected.Verdict
 			case "preflight":
 				if !t.preflightRequired || len(raw) == 0 {
 					return ErrTimeline
@@ -205,6 +224,9 @@ func (t *Timing) readIntervals(ctx context.Context, tx *sql.Tx, s snapshot) erro
 			case "full", "private", "corrected", "supplement", "recheck":
 				if len(raw) == 0 || t.derivedReview && validateCheck(raw, a.Step, s.Contract) != nil {
 					return ErrTimeline
+				}
+				if kind == "full" {
+					absent = nil
 				}
 				if kind == "corrected" {
 					amended = true
@@ -389,6 +411,7 @@ func (t *Timing) measureAttempts(end int64) error {
 	// A confirmed correction can replace only this candidate's private
 	// observation. Full and supplementary failures survive until a new freeze.
 	var failed, privateFailed, approved, diagnosed bool
+	missing := 0
 	afterPrivate := func() string {
 		if len(pending) != 0 {
 			return "recheck"
@@ -432,7 +455,7 @@ func (t *Timing) measureAttempts(end int64) error {
 			}
 			t.ProbePreflight += a.Elapsed
 			t.Verification += a.Elapsed
-		case "full", "private", "corrected", "supplement", "recheck":
+		case "full", "private", "corrected", "supplement", "recheck", "collection":
 			current.Verification += a.Elapsed
 			t.Verification += a.Elapsed
 			switch step {
@@ -455,6 +478,17 @@ func (t *Timing) measureAttempts(end int64) error {
 			}
 		}
 		if a.Outcome != "ok" {
+			if step == "private" && !failed && a.Outcome == "failed" {
+				if !a.collectorMissing {
+					missing = -1
+				} else if missing >= 0 {
+					missing++
+				}
+				if missing == 2 {
+					step, number = "collection", 1
+					continue
+				}
+			}
 			number++
 			continue
 		}
@@ -475,7 +509,15 @@ func (t *Timing) measureAttempts(end int64) error {
 			t.CandidateTimings = append(t.CandidateTimings, *current)
 			current = &t.CandidateTimings[round]
 			step = "full"
+		case "collection":
+			if a.Decision != "INCONCLUSIVE" {
+				return ErrTimeline
+			}
+			t.Verdict = a.Ended
+			current.Verdict, current.Decision = a.Ended, a.Decision
+			step = ""
 		case "full":
+			missing = 0
 			failed = a.TestFailed
 			step = "private"
 		case "private":

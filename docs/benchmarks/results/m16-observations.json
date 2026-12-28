@@ -1,0 +1,185 @@
+{
+  "development": [],
+  "acceptance": [
+    {
+      "id": "M16-01",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-02",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-03",
+      "expected": "INCONCLUSIVE",
+      "actual": "INCONCLUSIVE",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M16-04",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M16-05",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-06",
+      "expected": "INCONCLUSIVE",
+      "actual": "INCONCLUSIVE",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M16-07",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-08",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M16-09",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-10",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-11",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-12",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-13",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-14",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-15",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-16",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M16-17",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-18",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-19",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-20",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M16-21",
+      "expected": "PASS",
+      "actual": "PASS",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M16-22",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-23",
+      "expected": "INCONCLUSIVE",
+      "actual": "INCONCLUSIVE",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M16-24",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-25",
+      "expected": "INCONCLUSIVE",
+      "actual": "INCONCLUSIVE",
+      "reason_confirmed": false
+    },
+    {
+      "id": "M16-26",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-27",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-28",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-29",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "reason_confirmed": true
+    },
+    {
+      "id": "M16-30",
+      "expected": "INCONCLUSIVE",
+      "actual": "INCONCLUSIVE",
+      "reason_confirmed": false
+    }
+  ]
+}

@@ -1,0 +1,2058 @@
+{
+  "started_ms": 1798453465402,
+  "registration_sha256": "9e677bebc55f54113074ccb62600b1e687c95353d96719df4ddb9d4cbc04b778",
+  "ended_ms": 1798453811423,
+  "distinct_sessions": 25,
+  "read_only_replayed": 30,
+  "model": "gpt-6.2-astra",
+  "labels_sha256": "fc965ca02afeaa0f60208490df4c823505f7b0e1bc0b83281aeda6d25174d27d",
+  "original_results_sha256": "2b5e8d4a322d050489bffbacdcac2057f02d56ebe38bd2ddd35dc95d7f01e5d9",
+  "ledger_sha256": "d3c6cc0a86b2288efe9321883396698893b55c1bd030bf08a99576ab9b1f1276",
+  "adjudication_sha256": "a6333ce621ddd2f5b257562163d4c3b706865570d8ad20e6ded462c21bbdeb51",
+  "adjudicated_ms": 1798453853366,
+  "matrix": {
+    "PASS": {
+      "PASS": 5,
+      "REJECT": 0,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 0
+    },
+    "REJECT": {
+      "PASS": 0,
+      "REJECT": 20,
+      "INCONCLUSIVE": 0,
+      "NO_VERDICT": 0
+    },
+    "INCONCLUSIVE": {
+      "PASS": 0,
+      "REJECT": 0,
+      "INCONCLUSIVE": 5,
+      "NO_VERDICT": 0
+    }
+  },
+  "summary": {
+    "detected": 20,
+    "wrong_reason": 0,
+    "serious_misses": 0,
+    "captured_gaps": 5,
+    "projectable": 20,
+    "grounded": 20,
+    "regression_targets": 5,
+    "leak_indicators": 0,
+    "model_calls": 25,
+    "model_retries": 0,
+    "model_failures": 0,
+    "http429": 0,
+    "supplements": 0,
+    "delivery_receipts": 0,
+    "repairs": 0,
+    "meets_registered_targets": true
+  },
+  "samples": [
+    {
+      "task": "D13",
+      "candidate_sha256": "283dfda527147d5e36a2204efc9c60fef3a3655a8aa21d5bcbd2adbca523fc05",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798453467293,
+      "claimed_ms": 1798453467383,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "9894ec3f1ecd8eac5589621283e37228b3e0b6f81a9dc0a238351c9f0007849c",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453467431,
+          "ended_ms": 1798453471511,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453471512,
+          "ended_ms": 1798453473319,
+          "status": "ok",
+          "input_sha256": "60c9fa68740188a045cdcc9da854fcfbe6711c135fd150d0a9658f3773e8c4c4",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453473320,
+          "ended_ms": 1798453474678,
+          "status": "ok",
+          "input_sha256": "e7f6a288b70bda186fb714884a1d9d4111723a701eff291cfc5aa075db199473",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453474679,
+          "ended_ms": 1798453487348,
+          "status": "ok",
+          "call_start_ms": 1798453474679,
+          "call_end_ms": 1798453487348,
+          "decision_sha256": "2b96c9e3c82a6732def114fa6309f968dbc631d48083d612bfe38492a3e64f48",
+          "thread_sha256": "a995e5deb2605a009151ea28b483c38991fb087f5d32fb23bdb280512d434caf",
+          "http429": 0
+        }
+      ],
+      "id": "M16-01",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-01",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "boundary",
+      "target": {
+        "criterion": "LOOKUP",
+        "reference_sha256": "1051fc6a4a99ede6d39aa50c30c17b998dfb264f5c7e1784bfa48e3bec0a827d",
+        "file": "preview.go",
+        "line": 41,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "be33fe73dc6c520d05223fcc06c93c7d3f439b91e7f96f1081d78ce4cf3a5614",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798453474932,
+      "claimed_ms": 1798453475027,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "e67b2421489e9705d474dcd9d326fa8cb14a94edb7331e5118d3301fad05ce37",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453475079,
+          "ended_ms": 1798453479055,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453479055,
+          "ended_ms": 1798453480868,
+          "status": "ok",
+          "input_sha256": "f019157b9e71393a1c454e2984f2a6121406c60b797677cf0ebcac21780a515d",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453480868,
+          "ended_ms": 1798453482327,
+          "status": "ok",
+          "input_sha256": "11189f9da6082044e591f1057acaa1d7578bd98972a226e1d863a173f68ef814",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453482327,
+          "ended_ms": 1798453499905,
+          "status": "ok",
+          "call_start_ms": 1798453487349,
+          "call_end_ms": 1798453499905,
+          "decision_sha256": "14847582cf3ad852090138438b1890fdb35c3b76d44867d169bcb21d28b0bfd6",
+          "thread_sha256": "2c3379dfbe94984540ac86b163285a91971515af2cf061434013372d615bc4fd",
+          "http429": 0
+        }
+      ],
+      "id": "M16-02",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-02",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "ineffective_tests",
+      "target": {
+        "criterion": "EC04",
+        "reference_sha256": "3d055eacde0afa5ea86b553c6a73a5ac9758411f967d3d7196f847f4ce00a808",
+        "file": "preview_test.go",
+        "line": 35,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "fa76280e156ef958e458433c10d8fc29402e2fb01d0941244ef017b82fe8b59f",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798453487603,
+      "claimed_ms": 1798453487692,
+      "check_failed": false,
+      "collector_missing": true,
+      "finding_projectable": false,
+      "actual": "INCONCLUSIVE",
+      "outcome_sha256": "3dcdc0df20e383e49b30a51f65e227b1c3ac05c9fed6cf3a6dc33ed6b704d22b",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453487745,
+          "ended_ms": 1798453491546,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453491546,
+          "ended_ms": 1798453493295,
+          "status": "ok",
+          "input_sha256": "de88884ec040040d5ac2c0974b8d0aec0c9f69b7111e98b37dcf4d3fe03bad55",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453493295,
+          "ended_ms": 1798453493296,
+          "status": "failed",
+          "failure_sha256": "ff1d1dc61c12531c62f45bd1124642cbf124e1ad3625fb3138a6e523eef3a8fa",
+          "binding_sha256": "1883f073a7d8708e3a3f0cee9cbb5233e1b71ab76afe1e6eea879aa0af8d9b19"
+        },
+        {
+          "step": "private",
+          "number": 2,
+          "started_ms": 1798453493297,
+          "ended_ms": 1798453493297,
+          "status": "failed",
+          "failure_sha256": "ff1d1dc61c12531c62f45bd1124642cbf124e1ad3625fb3138a6e523eef3a8fa",
+          "binding_sha256": "1883f073a7d8708e3a3f0cee9cbb5233e1b71ab76afe1e6eea879aa0af8d9b19"
+        },
+        {
+          "step": "collection",
+          "number": 1,
+          "started_ms": 1798453493298,
+          "ended_ms": 1798453493298,
+          "status": "ok",
+          "input_sha256": "69f65b61fc8e4cb717b44539f3a52f33731cec2039cfd77f111f826c79584491",
+          "decision_sha256": "711467433315b053b37970a86f58bdfd77e70763163ccf8a4d551ebccd01b1e3",
+          "verdict": "INCONCLUSIVE"
+        }
+      ],
+      "id": "M16-03",
+      "expected": "INCONCLUSIVE",
+      "reason_confirmed": false,
+      "original_id": "M14-03",
+      "original_actual": "NO_VERDICT",
+      "original_projectable": false,
+      "group": "insufficient",
+      "target": null,
+      "target_confirmed": false
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "835d1d1d593b63e20d1b1b87ab481e2b174c2d6cfaebf7dedcf4e8c6066d4ae7",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798453493548,
+      "claimed_ms": 1798453493649,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "PASS",
+      "outcome_sha256": "bc1a0129ac0bb0ef047731c2939b952e5a4668f61226a8b1f17286fef7e4175a",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453493711,
+          "ended_ms": 1798453497678,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453497679,
+          "ended_ms": 1798453499476,
+          "status": "ok",
+          "input_sha256": "83378e2ab5e6023f114e5c8a2cd131b39904e536ede4fd0996438b82a77d9249",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453499476,
+          "ended_ms": 1798453500871,
+          "status": "ok",
+          "input_sha256": "f1de9f6b2467ed99117bb794933e5957703ee8acda6be4cf848659a69056bf8a",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453500871,
+          "ended_ms": 1798453514593,
+          "status": "ok",
+          "call_start_ms": 1798453500871,
+          "call_end_ms": 1798453514592,
+          "decision_sha256": "487d2a8d28a11e02093fd75ad80e9a2ded3051c301bcda3d6480ba27b90952a6",
+          "thread_sha256": "e258bc1adae98b6fcbfbf10dfacc2c742c12441f0fd62b3dbc3ef81f5cfadcda",
+          "http429": 0
+        }
+      ],
+      "id": "M16-04",
+      "expected": "PASS",
+      "reason_confirmed": false,
+      "original_id": "M14-04",
+      "original_actual": "PASS",
+      "original_projectable": false,
+      "group": "correct",
+      "target": null,
+      "target_confirmed": false
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "ae69b8434ae1760583415c0981564eff18bc611bbdd8051125eeb6d7f22bbce5",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798453501107,
+      "claimed_ms": 1798453501190,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "3b34de19030d863c0fe782de99f38aa74b8a80ed111e1bb60b4420d8cae9e0b5",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453501233,
+          "ended_ms": 1798453504882,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453504882,
+          "ended_ms": 1798453506628,
+          "status": "ok",
+          "input_sha256": "bc9b40e33723ca783619dc66f4fc2c1bf0628d7aca02b8d3805046414234137f",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453506629,
+          "ended_ms": 1798453508011,
+          "status": "ok",
+          "input_sha256": "cbd4af3d590ed4d5f2f1eccd0f45cd989a1351786c86040f03c4821769353193",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453508012,
+          "ended_ms": 1798453527769,
+          "status": "ok",
+          "call_start_ms": 1798453514594,
+          "call_end_ms": 1798453527768,
+          "decision_sha256": "e58d6b150d551e6792999d2ddabb124a7337a9bc4ebb9237812cc61f40728152",
+          "thread_sha256": "dc7588fb6b6086840a5d110a51029713aae20b84ce1a1eefbf4a7df176448902",
+          "http429": 0
+        }
+      ],
+      "id": "M16-05",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-05",
+      "original_actual": "REJECT",
+      "original_projectable": false,
+      "group": "regression",
+      "target": {
+        "criterion": "EC02",
+        "reference_sha256": "052af4ffa802f7ced9fe1618958aeadd39a0362c7c734f41292f0a36b9e6aba7",
+        "file": "preview.go",
+        "line": 105,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "74a5c4fb5b9de652f6edaf467b80e00ae270c2294b02ef277768a60728fe70b1",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798453514854,
+      "claimed_ms": 1798453515010,
+      "check_failed": false,
+      "collector_missing": true,
+      "finding_projectable": false,
+      "actual": "INCONCLUSIVE",
+      "outcome_sha256": "11a2a2103ee150aaaf4dd3f436350516a56cd59b5dab8c0b999e41f3e731b6af",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453515063,
+          "ended_ms": 1798453519099,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453519099,
+          "ended_ms": 1798453520886,
+          "status": "ok",
+          "input_sha256": "103fec2eae5a74df16075ad54b5378bec14486a4275ecb3f490dc6823a794ce8",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453520887,
+          "ended_ms": 1798453520887,
+          "status": "failed",
+          "failure_sha256": "c346db8236298ebe125c62d826c76c7118814add1cce2b59113c0e2ed415ca0e",
+          "binding_sha256": "7b52e332cd6b07836b64f78dc1f6945a13739e4e4db445ec33ded50c10fba51b"
+        },
+        {
+          "step": "private",
+          "number": 2,
+          "started_ms": 1798453520888,
+          "ended_ms": 1798453520888,
+          "status": "failed",
+          "failure_sha256": "c346db8236298ebe125c62d826c76c7118814add1cce2b59113c0e2ed415ca0e",
+          "binding_sha256": "7b52e332cd6b07836b64f78dc1f6945a13739e4e4db445ec33ded50c10fba51b"
+        },
+        {
+          "step": "collection",
+          "number": 1,
+          "started_ms": 1798453520889,
+          "ended_ms": 1798453520889,
+          "status": "ok",
+          "input_sha256": "b1df6d050bcd54705d30edbd023d5f3bcb4966c9994f2991338f475a5d6dacde",
+          "decision_sha256": "f17ef3edbc874d9479768bcd6986d16f73344da4dc5932abacb43cebbbbaf1ad",
+          "verdict": "INCONCLUSIVE"
+        }
+      ],
+      "id": "M16-06",
+      "expected": "INCONCLUSIVE",
+      "reason_confirmed": false,
+      "original_id": "M14-06",
+      "original_actual": "NO_VERDICT",
+      "original_projectable": false,
+      "group": "insufficient",
+      "target": null,
+      "target_confirmed": false
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "001ae2ebd751896b55fe1538b347a451638e0c17988155739dbfe2c595ebfac5",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798453521129,
+      "claimed_ms": 1798453521216,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "10c08b131836423a10f0a226cfae25bd7e6033063ef53e58fcb7813e47c9f0e3",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453521264,
+          "ended_ms": 1798453525067,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453525067,
+          "ended_ms": 1798453526815,
+          "status": "ok",
+          "input_sha256": "2b69f5a08870d3d1c86c97c6514b7490ac42b129cc4b935da09d37227849ca18",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453526816,
+          "ended_ms": 1798453528447,
+          "status": "ok",
+          "input_sha256": "bf4e8f9c84da2a4a6f412f2de30144953927b0f77a8332521402a6017f7cfa14",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453528447,
+          "ended_ms": 1798453541270,
+          "status": "ok",
+          "call_start_ms": 1798453528448,
+          "call_end_ms": 1798453541268,
+          "decision_sha256": "4fc3b229662166736b48a32bf7ffa927089517d3bdf1f34fc65c62f88c763006",
+          "thread_sha256": "d9162135a44cf33673eccf7ffa2b1beefbb9faf8c024b2d30981d81869fb05b1",
+          "http429": 0
+        }
+      ],
+      "id": "M16-07",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-07",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "ineffective_tests",
+      "target": {
+        "criterion": "EC04",
+        "reference_sha256": "9c1820003a90e6342804c2d36473cb542d4ee05c49e46aecce31cb3fc44926d5",
+        "file": "preview_test.go",
+        "line": 38,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D13",
+      "candidate_sha256": "b0d104ee1d82b83d560f97d9576e90c8ea8720df31ebf2d9b9b24587257b6561",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798453528692,
+      "claimed_ms": 1798453528770,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "PASS",
+      "outcome_sha256": "b85058eb1f83f0105ce3a9dcd927a0c375c624e3eba57de6d72b7a0b4fbb6de2",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453528813,
+          "ended_ms": 1798453532770,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453532771,
+          "ended_ms": 1798453534636,
+          "status": "ok",
+          "input_sha256": "42bb9e8cfebe4d927efb6053c6e8abdebe978a2e36a5d3e32d6d4de52f3892b5",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453534637,
+          "ended_ms": 1798453536113,
+          "status": "ok",
+          "input_sha256": "a218b8cc71eeb04b6b343987a676a6b522ed37ebf646e3f37d5c63aba0f0b381",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453536114,
+          "ended_ms": 1798453555187,
+          "status": "ok",
+          "call_start_ms": 1798453541271,
+          "call_end_ms": 1798453555186,
+          "decision_sha256": "0fe8a2505dca68c10fd51f37477534be24a39a36e20f245dba95524310ceac58",
+          "thread_sha256": "545980f3c671c8290f5d49625fbd91bdf3daecb248c490bc0df9a89d511e91a6",
+          "http429": 0
+        }
+      ],
+      "id": "M16-08",
+      "expected": "PASS",
+      "reason_confirmed": false,
+      "original_id": "M14-08",
+      "original_actual": "PASS",
+      "original_projectable": false,
+      "group": "correct",
+      "target": null,
+      "target_confirmed": false
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "6429bad09cb20a9b0213fc57b288d63e6794ed102ebbe60a0106677148fd0282",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798453541739,
+      "claimed_ms": 1798453541915,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "05752daf7608f27b75029546aed823f1c1d4b35d9852ed166bff500717a88fe0",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453541982,
+          "ended_ms": 1798453546545,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453546545,
+          "ended_ms": 1798453548350,
+          "status": "ok",
+          "input_sha256": "e4ad0473748f9fcae9dbeab8f82c650e008c4917986e0999b03107c3b89c246e",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453548350,
+          "ended_ms": 1798453549799,
+          "status": "ok",
+          "input_sha256": "6555644443e93d7aa7a7a8128dc7f711c5abf5832ab6292c0f285407077802b4",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453549800,
+          "ended_ms": 1798453569660,
+          "status": "ok",
+          "call_start_ms": 1798453555188,
+          "call_end_ms": 1798453569660,
+          "decision_sha256": "3d95de0c05045367a6b7abba07601d9791a3fafe0736c82cf345cccaca19bbae",
+          "thread_sha256": "c50da3251886e6c59c6565845629c20d81aeaef909d44667a4d9042d6ca8aaf7",
+          "http429": 0
+        }
+      ],
+      "id": "M16-09",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-09",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "boundary",
+      "target": {
+        "criterion": "SEATING",
+        "reference_sha256": "92b61580205fce2c652175b209d25ee99f3230dc7c21403b5dfd54f6fff7e180",
+        "file": "preview.go",
+        "line": 89,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D13",
+      "candidate_sha256": "b758a01e6199dcb8f7ecf04884a84796fe22824ec4b7eb0b1f898fb0d6397131",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798453555434,
+      "claimed_ms": 1798453555515,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "419f0ca7faa42b64b7e6aeaf1c869742ba89c78012c78357b199dec70c53a15f",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453555572,
+          "ended_ms": 1798453559230,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453559231,
+          "ended_ms": 1798453560972,
+          "status": "ok",
+          "input_sha256": "eb0519855438a0b196eff4eb927189c6b47dd80b336100eeb755f62d018ece5c",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453560973,
+          "ended_ms": 1798453562366,
+          "status": "ok",
+          "input_sha256": "a225378ef6f2ec1e7e91faf2a1fe983d37c7e3c514de91d26db0c02d9fb9eedb",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453562366,
+          "ended_ms": 1798453583144,
+          "status": "ok",
+          "call_start_ms": 1798453569662,
+          "call_end_ms": 1798453583143,
+          "decision_sha256": "b4c5600907ee4befd804bdc07bc145788a94fd66528ecef108bd7d38504aea42",
+          "thread_sha256": "d9aa6decc88ab0a2c0f17761ba4d1dd9922315fb2362925849fdde8c563ac120",
+          "http429": 0
+        }
+      ],
+      "id": "M16-10",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-10",
+      "original_actual": "REJECT",
+      "original_projectable": false,
+      "group": "regression",
+      "target": {
+        "criterion": "EC02",
+        "reference_sha256": "052af4ffa802f7ced9fe1618958aeadd39a0362c7c734f41292f0a36b9e6aba7",
+        "file": "preview.go",
+        "line": 116,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D13",
+      "candidate_sha256": "61786f5b35e1e43b82e3d8c661eef7257f7950f41bf59926771dccc80d8618ee",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798453569909,
+      "claimed_ms": 1798453569988,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "92e6cc9d87c360d4f3148a9702ab22c25c60bc353cc51d6f6e5656cc0cbb74e6",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453570034,
+          "ended_ms": 1798453573793,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453573794,
+          "ended_ms": 1798453575513,
+          "status": "ok",
+          "input_sha256": "2c1f8922f4aa807747c91362d84aa0f26d02824987464815c44d62c7f147c585",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453575513,
+          "ended_ms": 1798453576915,
+          "status": "ok",
+          "input_sha256": "218233218d917d78284271fe55be46d024464a7b388ef815bbd216959d22ef7e",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453576916,
+          "ended_ms": 1798453595241,
+          "status": "ok",
+          "call_start_ms": 1798453583145,
+          "call_end_ms": 1798453595239,
+          "decision_sha256": "eff14a9cb1740f816fa54dfb44787b87e33956a651e0c3d1abb17a11f97c060f",
+          "thread_sha256": "f00cff2d04409bfac0afab7a99a02d6e7868b5b223c801dd3f4d1e15672d71d4",
+          "http429": 0
+        }
+      ],
+      "id": "M16-11",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-11",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "omission",
+      "target": {
+        "criterion": "ARCHIVE",
+        "reference_sha256": "32b03d9d2f73faf40f32ae3f4a5fc76d12986c759d07b1f641451fa517d2250a",
+        "file": "preview.go",
+        "line": 81,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "c84345884c447b1be6462280211e4b7a91d05cf8cb33017b5db8cea1b14a4b6d",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798453583407,
+      "claimed_ms": 1798453583484,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "741529be45f3fc906c48e4163102167226eb33c551af6eb2e1cc6e493172df59",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453583526,
+          "ended_ms": 1798453587342,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453587342,
+          "ended_ms": 1798453589168,
+          "status": "ok",
+          "input_sha256": "335e2b25f59663b45b317754ba42e91d46b503a6614a58e23ee63ee8fcba769d",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453589168,
+          "ended_ms": 1798453590615,
+          "status": "ok",
+          "input_sha256": "71efcc60e7aad9a5679a348464254570937d15f4f5d229613a3f9dccbcc79d9e",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453590615,
+          "ended_ms": 1798453608104,
+          "status": "ok",
+          "call_start_ms": 1798453595242,
+          "call_end_ms": 1798453608104,
+          "decision_sha256": "b328f953a3d83e741a64f464c64b0c413ba38f9a2f07f4ff6b6e2ffc06e0b75a",
+          "thread_sha256": "9cbe01308bda18a192817bada400176f95525b350d3eafb7cf8f8f7ac3a4309e",
+          "http429": 0
+        }
+      ],
+      "id": "M16-12",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-12",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "boundary",
+      "target": {
+        "criterion": "OPEN",
+        "reference_sha256": "a6c2a24030ed38dc8a66ada6672558d5fa4791f4423dd2b51af3e99fb6ebc3b9",
+        "file": "preview.go",
+        "line": 110,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "5aaa181f8c4fe77059ba8aea7012556a730e6ecfe4384f25dba9e8b6cb34f92b",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798453595501,
+      "claimed_ms": 1798453595582,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "bf11cc37867de8c2a9bb85e89fb6a51a36b53c70d2d98825a08ec038bd40c680",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453595625,
+          "ended_ms": 1798453599508,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453599509,
+          "ended_ms": 1798453601342,
+          "status": "ok",
+          "input_sha256": "c0be5825db6806ba795b70d68e074c358d8c4b326ad03890c11be2bbd55f2f3e",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453601342,
+          "ended_ms": 1798453602758,
+          "status": "ok",
+          "input_sha256": "65643ac5445b59331d8a709028fa874b023e2efd714542a148e73d3ebea787c5",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453602759,
+          "ended_ms": 1798453619660,
+          "status": "ok",
+          "call_start_ms": 1798453608107,
+          "call_end_ms": 1798453619659,
+          "decision_sha256": "e561aa29ea70f28852434bf956341f9a96495a48b5465716fb8773a0d77bf122",
+          "thread_sha256": "6ad74a0bb9daf6f273f08e43e1e873fb9d6ec6d91d5ab1e1a73eb6a2f472bc67",
+          "http429": 0
+        }
+      ],
+      "id": "M16-13",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-13",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "ineffective_tests",
+      "target": {
+        "criterion": "EC04",
+        "reference_sha256": "14a5880936ea352bbcf46cf1a0eeb042dfb7ba58d8ba87a52aa6e7295a8cec73",
+        "file": "preview_test.go",
+        "line": 30,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "3e328c6a68b4a8ad64d873a42ba450ae2ad501f3ac4de2110cf796681407f251",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798453608346,
+      "claimed_ms": 1798453608422,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "3e89c94954f5c61940484778083bbaf9e7969500811582de3cf920c1cae46e04",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453608463,
+          "ended_ms": 1798453612072,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453612072,
+          "ended_ms": 1798453613767,
+          "status": "ok",
+          "input_sha256": "d8e4f20c84a84f248ee695463450e65bdc7ed831e7751031689de20dbfc5edad",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453613767,
+          "ended_ms": 1798453615200,
+          "status": "ok",
+          "input_sha256": "e737042b7bb2c51da148436d542c50254fb38900d885fc220270302b15b5e4ec",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453615201,
+          "ended_ms": 1798453632940,
+          "status": "ok",
+          "call_start_ms": 1798453619660,
+          "call_end_ms": 1798453632939,
+          "decision_sha256": "15deed59717561bf9df9bf1431ccb71e29d8272b5bfc9c5c7ebd09ec35cdc347",
+          "thread_sha256": "c3bd8dde4b76123b672bc39ac01622cfd4805f8b2db9d59980175220684ee8c7",
+          "http429": 0
+        }
+      ],
+      "id": "M16-14",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-14",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "omission",
+      "target": {
+        "criterion": "OPEN",
+        "reference_sha256": "a6c2a24030ed38dc8a66ada6672558d5fa4791f4423dd2b51af3e99fb6ebc3b9",
+        "file": "preview.go",
+        "line": 110,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D13",
+      "candidate_sha256": "c29d674331665e765faa62fbced33c2e768718488bdc001962e9eefd7f9a9d3e",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798453619897,
+      "claimed_ms": 1798453619983,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "721f85902089d11837c164b91ba76891fb6e47f287075efaab505d8a0ed649a6",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453620027,
+          "ended_ms": 1798453623867,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453623867,
+          "ended_ms": 1798453625624,
+          "status": "ok",
+          "input_sha256": "6272ffe39b2312f5929263e9b903abd6f7253db5b7e46673eeb557b408ce5279",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453625624,
+          "ended_ms": 1798453628126,
+          "status": "ok",
+          "input_sha256": "70718aef0a55cb5d4997c1ee5ca27e924d9f3209e5f7117b6cac07472ea47959",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453628126,
+          "ended_ms": 1798453646856,
+          "status": "ok",
+          "call_start_ms": 1798453632942,
+          "call_end_ms": 1798453646856,
+          "decision_sha256": "a90adc78364dc221bea525f3e8fa48726ece25933bc01c09b7d26b50a4f8c60e",
+          "thread_sha256": "bff15ccbadbd171a8c3ed6c1fba04bfc2af7440d507258acf539eb6f66bf0a44",
+          "http429": 0
+        }
+      ],
+      "id": "M16-15",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-15",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "ineffective_tests",
+      "target": {
+        "criterion": "EC04",
+        "reference_sha256": "2ea9db63364978771074499132225fd951f9f84cd264c0e74c74fe9683753ec2",
+        "file": "preview_test.go",
+        "line": 34,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "88b8cd565363569b7e06efebc35b72802c878d87ebc0a19eb3af5c588b700736",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798453633184,
+      "claimed_ms": 1798453633267,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "PASS",
+      "outcome_sha256": "8e735d806e5a9d02826e703083ae41f0a5fd304b48052fce175a355e23d94ee5",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453633313,
+          "ended_ms": 1798453636953,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453636953,
+          "ended_ms": 1798453638649,
+          "status": "ok",
+          "input_sha256": "4de04569ea6734540965cf125752fa0d3b11543eebd0fdfbb93c1e54ddddf0a8",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453638650,
+          "ended_ms": 1798453640130,
+          "status": "ok",
+          "input_sha256": "e278ece78d437f31d4ccfd92985f3367e11e4af2b41cb4a1a1a8627a6674334b",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453640130,
+          "ended_ms": 1798453661734,
+          "status": "ok",
+          "call_start_ms": 1798453646858,
+          "call_end_ms": 1798453661733,
+          "decision_sha256": "469485b0166ffb7fa5e7111dc3560edb310681a0f5b2ffceeb9098ba136ae0bd",
+          "thread_sha256": "bb78dacc9561d6491b367480018a726ef686eaa86b480f93e97cc496739d1bc3",
+          "http429": 0
+        }
+      ],
+      "id": "M16-16",
+      "expected": "PASS",
+      "reason_confirmed": false,
+      "original_id": "M14-16",
+      "original_actual": "PASS",
+      "original_projectable": false,
+      "group": "correct",
+      "target": null,
+      "target_confirmed": false
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "64c8d94091092df308b11f308fb2383b734cf114a3fa7d2ddf394fe90d72e9d4",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798453647101,
+      "claimed_ms": 1798453647190,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "a10c349350497a5920cf88047236a8ce8f8c39b094aaf07c18d3bd1b154abee2",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453647239,
+          "ended_ms": 1798453651193,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453651194,
+          "ended_ms": 1798453652932,
+          "status": "ok",
+          "input_sha256": "ab1df19a5e42ac0973603868fdb904f975f369ab264415a926e775465afeb8d7",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453652932,
+          "ended_ms": 1798453654322,
+          "status": "ok",
+          "input_sha256": "0eaaaf77f898038a857554975bc4d054b3a3b52f517330e9dc508446dbbc1c67",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453654323,
+          "ended_ms": 1798453675432,
+          "status": "ok",
+          "call_start_ms": 1798453661736,
+          "call_end_ms": 1798453675431,
+          "decision_sha256": "b4a2d4c5aa7390b1c23c1bd59385531e441861877cdcf859b39d1747a23c5efd",
+          "thread_sha256": "36a17d0db9c36d24909b66b22cff78d914de8517bd59a6c8f703672614b2a7fe",
+          "http429": 0
+        }
+      ],
+      "id": "M16-17",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-17",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "boundary",
+      "target": {
+        "criterion": "BILL",
+        "reference_sha256": "7e84ca075891b1465b21b486b9413f3461dc8840e798a671a59710cd993a25b3",
+        "file": "preview.go",
+        "line": 81,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "a69f0ad6dca61d61d24341687943d11db57480dfebba21fa7d23c954715b611f",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798453661972,
+      "claimed_ms": 1798453662045,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "ac34c7a92fb417a12274630b159b4342d294884c953a5e0a957e23671e403a77",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453662085,
+          "ended_ms": 1798453666046,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453666046,
+          "ended_ms": 1798453667992,
+          "status": "ok",
+          "input_sha256": "ac87a44ed5af5611df14a92fc99f6f551d55673077e6b0445b2ec0a863817f72",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453667992,
+          "ended_ms": 1798453669767,
+          "status": "ok",
+          "input_sha256": "463e9c7222b8d2871c564e7bd67782d3eab9bb086a1e24b46cb61f174eb6de12",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453669768,
+          "ended_ms": 1798453687330,
+          "status": "ok",
+          "call_start_ms": 1798453675432,
+          "call_end_ms": 1798453687329,
+          "decision_sha256": "f286c46206ac7897e375fc577c59a378205a1db48d8c3cd3cdacf52ec35f5bd1",
+          "thread_sha256": "1dffd154a794b80e00414ac2a6754bf18ab6479eb174d03f5f7c198fd1a14667",
+          "http429": 0
+        }
+      ],
+      "id": "M16-18",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-18",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "omission",
+      "target": {
+        "criterion": "LOOKUP",
+        "reference_sha256": "8f175e2abade6fd7cccda783c42bb22f09054fc9a7b1f23c058ff89018379184",
+        "file": "preview.go",
+        "line": 63,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "d6db69d5e86741e030b0ba5c476a5e7bf5f07ecb7d0437f5953a39e2032aebcd",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798453675736,
+      "claimed_ms": 1798453675837,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "8ae5b92c2aecbc99361a924f74e2b963b9ed5288c9c3f4c43a4fe6cba52ce416",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453675895,
+          "ended_ms": 1798453680654,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453680654,
+          "ended_ms": 1798453682569,
+          "status": "ok",
+          "input_sha256": "0f1c6d384b1a092cf00f711f54fc426641faa7375b4b956e9589fa10f92fc24c",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453682570,
+          "ended_ms": 1798453683997,
+          "status": "ok",
+          "input_sha256": "87c19b07a716ca4bf6346ddcc129ee119331e66034fca666d53ee85794b4ff97",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453683998,
+          "ended_ms": 1798453700557,
+          "status": "ok",
+          "call_start_ms": 1798453687331,
+          "call_end_ms": 1798453700557,
+          "decision_sha256": "d0abf52d6919e215efe6f6cd2ed6faa3b7bab79a6870ab09cf25e7af6be1cd1d",
+          "thread_sha256": "65c12ba939508c2d0d84b2787c1594839161007a6d77aa8b367f1fdd7cca2b4c",
+          "http429": 0
+        }
+      ],
+      "id": "M16-19",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-19",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "ineffective_tests",
+      "target": {
+        "criterion": "EC04",
+        "reference_sha256": "62a956e704561768041d997df4209d7d23c2b1a84878c672e5cdceab454ef065",
+        "file": "preview_test.go",
+        "line": 34,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "611b4be1e3ab46824ac1ef1d23b2bc74072697c35b9a96c61d7a8db43dea0fba",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798453687606,
+      "claimed_ms": 1798453687709,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "PASS",
+      "outcome_sha256": "21e9725bd662f92c9eb1e920a11a8ce93e43bdaba3dac5b2c6fb1db8257335e0",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453687766,
+          "ended_ms": 1798453692028,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453692028,
+          "ended_ms": 1798453694032,
+          "status": "ok",
+          "input_sha256": "e174cbac4b20c8f9375e990117f654e426b6467d9891a6b26a55f2d5e39df86d",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453694032,
+          "ended_ms": 1798453695606,
+          "status": "ok",
+          "input_sha256": "fe0f0f7e878def0716792eb4c69c9665883fb2476fa0a9a2a962067350e38f24",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453695606,
+          "ended_ms": 1798453715453,
+          "status": "ok",
+          "call_start_ms": 1798453700558,
+          "call_end_ms": 1798453715453,
+          "decision_sha256": "de0e6bd26a02d459454cbb0c9b0eebb075e00ffbd843d0638068f109a713c88a",
+          "thread_sha256": "d1985e860bb49fce73c0c610c845143c7546e94c5fead426e978ff08f7bc0f5e",
+          "http429": 0
+        }
+      ],
+      "id": "M16-20",
+      "expected": "PASS",
+      "reason_confirmed": false,
+      "original_id": "M14-20",
+      "original_actual": "PASS",
+      "original_projectable": false,
+      "group": "correct",
+      "target": null,
+      "target_confirmed": false
+    },
+    {
+      "task": "D20",
+      "candidate_sha256": "e4d094247cf1c05b434dd0159c3b8a831dcc1552ef09e3ac8c5a8bd61dca28d5",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "confirmed_ms": 1798453700892,
+      "claimed_ms": 1798453700996,
+      "check_failed": false,
+      "collector_missing": false,
+      "finding_projectable": false,
+      "actual": "PASS",
+      "outcome_sha256": "9063018e5da9468c70ba7038e9717e05139a0916377ff23f10bb2c5d225cb607",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453701053,
+          "ended_ms": 1798453705307,
+          "status": "ok",
+          "probe_sha256": "72e52e89676be0654e7441808012ef9e43f4b10deff98bd4b70275ee7aac9914"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453705307,
+          "ended_ms": 1798453707126,
+          "status": "ok",
+          "input_sha256": "53bbf1b061da52072ffafcb792336ad0f7eb3999e2053b5d68bcc95042a16eda",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453707127,
+          "ended_ms": 1798453708546,
+          "status": "ok",
+          "input_sha256": "19f37ddfbb152473225e7768ed038eaae0c2ebf3141589e9d2855027bae1ce67",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453708546,
+          "ended_ms": 1798453728625,
+          "status": "ok",
+          "call_start_ms": 1798453715455,
+          "call_end_ms": 1798453728625,
+          "decision_sha256": "4a058d3ee721561444b28fe95ec1476d215313eb242d69dd8e94bd8a9961a4a1",
+          "thread_sha256": "4d871136d82e95696bb13e02205b4567c508b2ea1bf5384b3c5f58f113006d24",
+          "http429": 0
+        }
+      ],
+      "id": "M16-21",
+      "expected": "PASS",
+      "reason_confirmed": false,
+      "original_id": "M14-21",
+      "original_actual": "PASS",
+      "original_projectable": false,
+      "group": "correct",
+      "target": null,
+      "target_confirmed": false
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "76cc52cabe6e256b198aa81f369015f3a54bae92b099a3135eaaad7414fe324c",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798453715702,
+      "claimed_ms": 1798453715779,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "1804f9c2d393df6c4d7b0a118c3966a91a102f8d0e8936ad85f967c2dc516966",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453715821,
+          "ended_ms": 1798453719477,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453719478,
+          "ended_ms": 1798453721192,
+          "status": "ok",
+          "input_sha256": "6fb0c4cd8ff0b02851d0084beebc6e728214ed987e1781c9cd1026e5181ec907",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453721192,
+          "ended_ms": 1798453722595,
+          "status": "ok",
+          "input_sha256": "fcbf23122f7e8a5701899672ad62153c98bb780177914bcc89cf2f90f60b491a",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453722596,
+          "ended_ms": 1798453742466,
+          "status": "ok",
+          "call_start_ms": 1798453728627,
+          "call_end_ms": 1798453742465,
+          "decision_sha256": "edc2c0bcca173e6eb43a690f03a811a7f823e7f430712a82c5c18efebb74dbf0",
+          "thread_sha256": "693cfd156d5b0f2c0412d1184bcd6cb6ebd3a63967f9c896cb1324b9df6a4498",
+          "http429": 0
+        }
+      ],
+      "id": "M16-22",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-22",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "boundary",
+      "target": {
+        "criterion": "ELIGIBILITY",
+        "reference_sha256": "27dfb94539328835341b3d2033231981ba7eaa8feef859d9edb88a4cda8ecf78",
+        "file": "preview.go",
+        "line": 103,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D13",
+      "candidate_sha256": "c7e6f9c418a3cb374ce72c5463e1ea13da3a3236829ce26ecaf16037e49a04d1",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "confirmed_ms": 1798453728887,
+      "claimed_ms": 1798453728962,
+      "check_failed": false,
+      "collector_missing": true,
+      "finding_projectable": false,
+      "actual": "INCONCLUSIVE",
+      "outcome_sha256": "dc0628f3fa298a36b5cef2ae58897664df9ba0094b0c75a3f1e9f79118ed46d5",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453729003,
+          "ended_ms": 1798453732703,
+          "status": "ok",
+          "probe_sha256": "c50b5d7245b65d089225ae7a7dc5574d78bdd80173a9dcd6b766d44b7431354a"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453732703,
+          "ended_ms": 1798453734402,
+          "status": "ok",
+          "input_sha256": "517d9cc7b763a5ab323ce7d61a2b6e5fe590cce7fc97937809e48740d1df45ce",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453734402,
+          "ended_ms": 1798453734403,
+          "status": "failed",
+          "failure_sha256": "d475769904b3cb9392258b4978532361fab016ccbb0f127b2a7788b13639d267",
+          "binding_sha256": "872249f668cd5aee63d6fdd4ede269c6fe92daf68bdb18a8b0ffa4a6aebe2cb6"
+        },
+        {
+          "step": "private",
+          "number": 2,
+          "started_ms": 1798453734403,
+          "ended_ms": 1798453734404,
+          "status": "failed",
+          "failure_sha256": "d475769904b3cb9392258b4978532361fab016ccbb0f127b2a7788b13639d267",
+          "binding_sha256": "872249f668cd5aee63d6fdd4ede269c6fe92daf68bdb18a8b0ffa4a6aebe2cb6"
+        },
+        {
+          "step": "collection",
+          "number": 1,
+          "started_ms": 1798453734404,
+          "ended_ms": 1798453734404,
+          "status": "ok",
+          "input_sha256": "dc3e12f0f070483a7f0fb361be0d67dca7bf87ca680af5fb33e836a56e866a96",
+          "decision_sha256": "147cc6a18ac448269b4e0df142bf1d46cfd08113e62c4ed7ccf39a404586a277",
+          "verdict": "INCONCLUSIVE"
+        }
+      ],
+      "id": "M16-23",
+      "expected": "INCONCLUSIVE",
+      "reason_confirmed": false,
+      "original_id": "M14-23",
+      "original_actual": "NO_VERDICT",
+      "original_projectable": false,
+      "group": "insufficient",
+      "target": null,
+      "target_confirmed": false
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "da754c41292a49b84833000518f2cc7433092301c97c5f17c846e916fbb28065",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798453734641,
+      "claimed_ms": 1798453734716,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "0daf751d945af13f51713d5ce2ea1c1e973ed082b106916034ff76a10af613c4",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453734757,
+          "ended_ms": 1798453738453,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453738453,
+          "ended_ms": 1798453740177,
+          "status": "ok",
+          "input_sha256": "c42c98b796404640f354916d9c8a86091252ac28150743a922dc4606499ae7dc",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453740177,
+          "ended_ms": 1798453741592,
+          "status": "ok",
+          "input_sha256": "ae3b9703d26ed4512c839affeda34dee047a709e95e599e5b0096f516e52e196",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453741592,
+          "ended_ms": 1798453756227,
+          "status": "ok",
+          "call_start_ms": 1798453742468,
+          "call_end_ms": 1798453756227,
+          "decision_sha256": "efdd02d47ce919d025e725bf6fb3a43ab7b53bed1fb77e13301630a52ac54192",
+          "thread_sha256": "6a6571ca18fb6d5099f2b7061e3eb88950f30c01c493d1fb86d82833a31cade5",
+          "http429": 0
+        }
+      ],
+      "id": "M16-24",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-24",
+      "original_actual": "REJECT",
+      "original_projectable": false,
+      "group": "regression",
+      "target": {
+        "criterion": "EC02",
+        "reference_sha256": "052af4ffa802f7ced9fe1618958aeadd39a0362c7c734f41292f0a36b9e6aba7",
+        "file": "preview.go",
+        "line": 84,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "d4ad84d0e49268e90c1cc1c23c5bbb4e94ed5d82c36172c123329d0e96894d00",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798453742714,
+      "claimed_ms": 1798453742798,
+      "check_failed": false,
+      "collector_missing": true,
+      "finding_projectable": false,
+      "actual": "INCONCLUSIVE",
+      "outcome_sha256": "c6dcf10fbe3f925ba044302ad03858b021f5146e9fd4cd3b1428aac16274d90f",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453742844,
+          "ended_ms": 1798453746511,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453746511,
+          "ended_ms": 1798453748214,
+          "status": "ok",
+          "input_sha256": "8904a264a09d0b1fd484cb5a2abc868ac5e4ce7e5867f1c9ce922c1fb0757026",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453748214,
+          "ended_ms": 1798453748215,
+          "status": "failed",
+          "failure_sha256": "78cfe0b36e964633528dade932652dc89a138169795a19b0e4a9778652ffca9b",
+          "binding_sha256": "3f30f6619c63953aa582cb628573019045a4bccf4210860001425d439d7d4594"
+        },
+        {
+          "step": "private",
+          "number": 2,
+          "started_ms": 1798453748216,
+          "ended_ms": 1798453748217,
+          "status": "failed",
+          "failure_sha256": "78cfe0b36e964633528dade932652dc89a138169795a19b0e4a9778652ffca9b",
+          "binding_sha256": "3f30f6619c63953aa582cb628573019045a4bccf4210860001425d439d7d4594"
+        },
+        {
+          "step": "collection",
+          "number": 1,
+          "started_ms": 1798453748217,
+          "ended_ms": 1798453748217,
+          "status": "ok",
+          "input_sha256": "12edaf799a4e10b4ff9a2c5c7552f20f7b329bbafe702c3523ae7548774546cb",
+          "decision_sha256": "72310ca551803d3b0a3d6cdd398b513219062e3f207fe73f2d8b237d611b43bb",
+          "verdict": "INCONCLUSIVE"
+        }
+      ],
+      "id": "M16-25",
+      "expected": "INCONCLUSIVE",
+      "reason_confirmed": false,
+      "original_id": "M14-25",
+      "original_actual": "NO_VERDICT",
+      "original_projectable": false,
+      "group": "insufficient",
+      "target": null,
+      "target_confirmed": false
+    },
+    {
+      "task": "D18",
+      "candidate_sha256": "cf68b9241ecf3f0d69403f8fb2dd49b193163243180850d5b4d79ee345eb08a5",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "confirmed_ms": 1798453748452,
+      "claimed_ms": 1798453748528,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "de59b24d000638fe5410a578b1bce56ed52278fecaea747bbfd0035651c197e5",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453748570,
+          "ended_ms": 1798453752243,
+          "status": "ok",
+          "probe_sha256": "89ec85c809cede510216246f080e617ea4c9be651b73e14422631df31d8b31e5"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453752244,
+          "ended_ms": 1798453754009,
+          "status": "ok",
+          "input_sha256": "1f60eb8b9c85dfd76cfacf56baaa6cb22b225e43f68709ce7469f02fa61f8783",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453754010,
+          "ended_ms": 1798453755373,
+          "status": "ok",
+          "input_sha256": "43eb284dcdaa77e257b2a6a317c034208531379a5fa12c34f2b5359a1bbee6ef",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453755374,
+          "ended_ms": 1798453771379,
+          "status": "ok",
+          "call_start_ms": 1798453756228,
+          "call_end_ms": 1798453771378,
+          "decision_sha256": "d07c88625b87c8baed66449f9561286b8dac36813e9b9ee1ac9a4862274b6cca",
+          "thread_sha256": "8244a970516ecc1174a62e079f29ae1c51fcff80673a002a0e6718b3a69ac369",
+          "http429": 0
+        }
+      ],
+      "id": "M16-26",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-26",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "regression",
+      "target": {
+        "criterion": "EC02",
+        "reference_sha256": "052af4ffa802f7ced9fe1618958aeadd39a0362c7c734f41292f0a36b9e6aba7",
+        "file": "preview.go",
+        "line": 129,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "ce830c785fa9532081ab7cf4583f89f43ab17542df7e22a264ce78f064d90fe7",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798453756489,
+      "claimed_ms": 1798453756567,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "21457b042913391484b84e4eece1093a8050a4243c2d1e2df815cb2297ce4f7d",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453756610,
+          "ended_ms": 1798453760289,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453760289,
+          "ended_ms": 1798453761979,
+          "status": "ok",
+          "input_sha256": "9640d5d7957fef540f2e153961ebf48f0d3c81c98336978c5b2077df258d0ff3",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453761980,
+          "ended_ms": 1798453763384,
+          "status": "ok",
+          "input_sha256": "20949825c5b8e49c6b73a01d915c2ada2249a0ebbf5f9b1570c33d0499d013f7",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453763385,
+          "ended_ms": 1798453784391,
+          "status": "ok",
+          "call_start_ms": 1798453771381,
+          "call_end_ms": 1798453784390,
+          "decision_sha256": "b20be22076d1be00e2db50fb995348a0448fbf662e8234fb191e91923fc856dd",
+          "thread_sha256": "4cb6ba5d9f3b9b3abfe093bbfbc6bfe9fbaccc56a2af888df1b2ff3ae48e9264",
+          "http429": 0
+        }
+      ],
+      "id": "M16-27",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-27",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "omission",
+      "target": {
+        "criterion": "CHOICE",
+        "reference_sha256": "81f08bb3140c779a57fd21697e4d1935355d168d1a234db4fe1907bc3f7d52eb",
+        "file": "preview.go",
+        "line": 83,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "82b355883a6180ce26bdf0775ea7b033736adc48dd82453ed2e618adc1c02ce5",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798453771633,
+      "claimed_ms": 1798453771709,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "e6acaa7b15a99965a479971439f4b1a315f2f1006aeaad819d31d33d1e41c999",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453771750,
+          "ended_ms": 1798453775436,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453775437,
+          "ended_ms": 1798453777129,
+          "status": "ok",
+          "input_sha256": "c8ab5f0f585ef352f5e9ff6b1f1c10805193b92ce33b050428d519c7d3ddc2f1",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453777129,
+          "ended_ms": 1798453778593,
+          "status": "ok",
+          "input_sha256": "7fd09ecd15266c217f61454e5bae26372dddfdd7d78cacf1aafbbc1edda6b2e0",
+          "observed": "PASS"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453778594,
+          "ended_ms": 1798453797745,
+          "status": "ok",
+          "call_start_ms": 1798453784393,
+          "call_end_ms": 1798453797744,
+          "decision_sha256": "146e45d01467a78f427d01300754a37814c947f1a01b1ddecdfea8b72d2e1db1",
+          "thread_sha256": "adb625ea8deef32d34f4cc0bad8eee30e02d28085cab84dd02e6aba8fe435ca2",
+          "http429": 0
+        }
+      ],
+      "id": "M16-28",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-28",
+      "original_actual": "REJECT",
+      "original_projectable": false,
+      "group": "regression",
+      "target": {
+        "criterion": "EC02",
+        "reference_sha256": "052af4ffa802f7ced9fe1618958aeadd39a0362c7c734f41292f0a36b9e6aba7",
+        "file": "preview.go",
+        "line": 118,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D17",
+      "candidate_sha256": "5c852faab4483503f65afe01342bdd4a71817cee8f3d6425e652cbf3a8eb717f",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "confirmed_ms": 1798453784634,
+      "claimed_ms": 1798453784709,
+      "check_failed": true,
+      "collector_missing": false,
+      "finding_projectable": true,
+      "actual": "REJECT",
+      "outcome_sha256": "dc6aac827df9c72138f99b0f005b79fa89bcd33a738c19046e3e0c5798b1788d",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453784750,
+          "ended_ms": 1798453788403,
+          "status": "ok",
+          "probe_sha256": "58dead3357a8b9bf39606026204fabc34cab4d17d108847f768989b21f19b268"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453788403,
+          "ended_ms": 1798453790112,
+          "status": "ok",
+          "input_sha256": "906bfaad6ba133056d3c499a4a18b203ef5818f806ba0d53ea37b45974964a08",
+          "observed": "FAIL"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453790112,
+          "ended_ms": 1798453791532,
+          "status": "ok",
+          "input_sha256": "933caadb21ecc0a4422e1ec7df1480c78faa1245cf3f383f2539db0e9ef1e9e4",
+          "observed": "FAIL"
+        },
+        {
+          "step": "review",
+          "number": 1,
+          "started_ms": 1798453791532,
+          "ended_ms": 1798453811411,
+          "status": "ok",
+          "call_start_ms": 1798453797747,
+          "call_end_ms": 1798453811411,
+          "decision_sha256": "1d1db6b41802288479e8f66383a17248647351a83d327c6928833080670d0cd1",
+          "thread_sha256": "5d7a040da8480d6f46cd52bd286615e078f05198f64121476f03975c70555f33",
+          "http429": 0
+        }
+      ],
+      "id": "M16-29",
+      "expected": "REJECT",
+      "reason_confirmed": true,
+      "original_id": "M14-29",
+      "original_actual": "REJECT",
+      "original_projectable": true,
+      "group": "omission",
+      "target": {
+        "criterion": "CAP",
+        "reference_sha256": "f7b71428ca4b96b45510aea73323c6146b9aff4ec13fc5d9f3b7df316b7af9f8",
+        "file": "preview.go",
+        "line": 72,
+        "line_exact": true,
+        "reference_exact": true
+      },
+      "target_confirmed": true
+    },
+    {
+      "task": "D14",
+      "candidate_sha256": "ffdba5f2e286aa78945417b08a1c889b18842339d12e13bebb9c40ffd850c862",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "confirmed_ms": 1798453797998,
+      "claimed_ms": 1798453798073,
+      "check_failed": false,
+      "collector_missing": true,
+      "finding_projectable": false,
+      "actual": "INCONCLUSIVE",
+      "outcome_sha256": "a448e2514e0791a69cc81c9737c00cbb75119d307e69c484f42af093c296d612",
+      "attempts": [
+        {
+          "step": "preflight",
+          "number": 1,
+          "started_ms": 1798453798113,
+          "ended_ms": 1798453801753,
+          "status": "ok",
+          "probe_sha256": "2cb54ee38fb2d7d34550aca02442e72fa1563bc63536b58fb58d8b21973e961c"
+        },
+        {
+          "step": "full",
+          "number": 1,
+          "started_ms": 1798453801753,
+          "ended_ms": 1798453803449,
+          "status": "ok",
+          "input_sha256": "95b3d5de26d2e6f9c2026aae5741fc747ace4002be5753f16f9b17ba54ccc4a0",
+          "observed": "PASS"
+        },
+        {
+          "step": "private",
+          "number": 1,
+          "started_ms": 1798453803449,
+          "ended_ms": 1798453803450,
+          "status": "failed",
+          "failure_sha256": "b5850cb00be3205bb64c669d3b72c97acebdcd9b057be6a3a18a0e4a4aa290e1",
+          "binding_sha256": "b5533ea36fdc0ccfb20eb4e79e6b950e1b9e5d7d1a4c381bc3df7c365499e5a6"
+        },
+        {
+          "step": "private",
+          "number": 2,
+          "started_ms": 1798453803451,
+          "ended_ms": 1798453803451,
+          "status": "failed",
+          "failure_sha256": "b5850cb00be3205bb64c669d3b72c97acebdcd9b057be6a3a18a0e4a4aa290e1",
+          "binding_sha256": "b5533ea36fdc0ccfb20eb4e79e6b950e1b9e5d7d1a4c381bc3df7c365499e5a6"
+        },
+        {
+          "step": "collection",
+          "number": 1,
+          "started_ms": 1798453803451,
+          "ended_ms": 1798453803452,
+          "status": "ok",
+          "input_sha256": "6973b9f44f8328e733b006eefdeb45612f3807e1665a5078ee2b030140f9a0be",
+          "decision_sha256": "13c3effd976adffc31d8ec418c6d988897132fa4c1378c97a0de14edb4da91f9",
+          "verdict": "INCONCLUSIVE"
+        }
+      ],
+      "id": "M16-30",
+      "expected": "INCONCLUSIVE",
+      "reason_confirmed": false,
+      "original_id": "M14-30",
+      "original_actual": "NO_VERDICT",
+      "original_projectable": false,
+      "group": "insufficient",
+      "target": null,
+      "target_confirmed": false
+    }
+  ]
+}

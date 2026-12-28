@@ -74,6 +74,15 @@ func (f finding) project(s snapshot, j judgment, base, files map[string]string) 
 			break
 		}
 	}
+	var engineering bool
+	if s.ObligationVersion == 1 && criterion.ID == "" {
+		for _, c := range s.Contract.obligations() {
+			if c.ID == f.Criterion {
+				criterion, engineering = c, true
+				break
+			}
+		}
+	}
 	if criterion.ID == "" {
 		return none, invalid
 	}
@@ -90,16 +99,27 @@ func (f finding) project(s snapshot, j judgment, base, files map[string]string) 
 			return none, invalid
 		}
 	default:
-		if test || !rejected && j.Code != "REJECT" {
+		if test || !rejected && j.Code != "REJECT" || s.ObligationVersion == 1 && !engineering && !rejected {
 			return none, invalid
 		}
 	}
+	lineNumber := 0
 	for i, line := range strings.Split(files[f.File], "\n") {
-		if strings.TrimSpace(line) == strings.TrimSpace(f.Source) {
-			return counterexample{criterion.ID, criterion.Requirement, kinds[k], f.File, i + 1}, nil
+		if strings.TrimSpace(line) != strings.TrimSpace(f.Source) {
+			continue
+		}
+		if lineNumber != 0 {
+			return none, invalid
+		}
+		lineNumber = i + 1
+		if s.ObligationVersion == 0 {
+			break // Reproduce the original first-match behavior for historical receipts.
 		}
 	}
-	return none, invalid
+	if lineNumber == 0 || s.ObligationVersion == 1 && !test && !matchesRoute(s.Contract, base, files, f.File, lineNumber, criterion.ID) {
+		return none, invalid
+	}
+	return counterexample{criterion.ID, criterion.Requirement, kinds[k], f.File, lineNumber}, nil
 }
 
 // Each model returns only replacements relative to the last candidate.
@@ -188,10 +208,11 @@ type extraProbe struct {
 }
 
 type assessment struct {
-	amendment  *probeAmendment
-	decision   judgment
-	supplement string
-	failed     bool
+	collectionGap bool
+	amendment     *probeAmendment
+	decision      judgment
+	supplement    string
+	failed        bool
 }
 
 func (r *run) assess(ctx context.Context, round int, base, files map[string]string, private string, extras []extraProbe, earlier []obj) (assessment, error) {
@@ -201,7 +222,7 @@ func (r *run) assess(ctx context.Context, round int, base, files map[string]stri
 func (r *run) assessCandidate(ctx context.Context, round int, base, files map[string]string, private string, extras []extraProbe, earlier []obj, prior *probeAmendment) (assessment, error) {
 	var result assessment
 	check := func(name, probe string) (string, error) {
-		log, err := r.check(ctx, name, files, probe)
+		log, err := r.check(ctx, name, files, probe, !result.failed && name == stepName("private", round))
 		if strings.HasPrefix(log, negative) {
 			result.failed = true
 			log = strings.TrimPrefix(log, negative)
@@ -218,6 +239,11 @@ func (r *run) assessCandidate(ctx context.Context, round int, base, files map[st
 		private = prior.Revised
 	}
 	observed, err := check(stepName("private", round), private)
+	if err == errCollectionGap {
+		result.collectionGap = true
+		result.decision = judgment{Verdict: "INCONCLUSIVE", Rationale: collectionIssue}
+		return result, nil
+	}
 	if err != nil {
 		return result, err
 	}
@@ -321,6 +347,9 @@ func (r *run) converge(ctx context.Context, base, files map[string]string, first
 				return nil, rejection{"independent rejection without a confirmed repair target"}
 			}
 		default:
+			if a.collectionGap {
+				return nil, rejection{collectionIssue}
+			}
 			return nil, rejection{"independent verdict: INCONCLUSIVE"}
 		}
 		issue, err := j.Finding.project(r.s, j, base, files)

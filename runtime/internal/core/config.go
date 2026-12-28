@@ -31,6 +31,7 @@ type Criterion struct {
 	Requirement string `yaml:"requirement" json:"requirement"`
 }
 type Contract struct {
+	Engineering []Criterion `yaml:"-" json:"engineering,omitempty"`
 	Files       []string    `yaml:"files,omitempty" json:"files,omitempty"`
 	ID          string      `yaml:"id" json:"id"`
 	Goal        string      `yaml:"goal" json:"goal"`
@@ -100,11 +101,14 @@ func noAliases(n *yaml.Node, policy bool) error {
 func LoadContract(path string) (Contract, error) {
 	var c Contract
 	if _, err := readYAML(path, &c); err != nil {
-		return c, err
+		return loadStructuredContract(path)
 	}
 	return c, c.validate()
 }
 func (c Contract) validate() error {
+	if err := c.checkEngineering(); err != nil {
+		return err
+	}
 	if c.Files != nil {
 		if err := validateFiles(c.Files); err != nil {
 			return err

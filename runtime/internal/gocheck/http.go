@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -71,6 +72,35 @@ func (r Runner) CompileProbe(ctx context.Context, probe string) (string, error) 
 	return log.data.String(), err
 }
 
+// Tag the one failure that proves the HTTP collector never reached a
+// candidate. Preserve os.IsNotExist for callers inspecting the original
+// filesystem error. Missing files inside a present root are not eligible.
+const missingRootOp = "open HTTP collector input"
+
+func CollectorUnavailable(err error) bool {
+	p, ok := err.(*os.PathError)
+	return ok && p.Op == missingRootOp && p.Err == syscall.ENOENT
+}
+
+// CheckCollectorRoot performs only an existence check. A retry may use
+// this operation without touching a candidate in an unverified checkout.
+func CheckCollectorRoot(project string) error {
+	if !filepath.IsAbs(project) {
+		return errors.New("absolute HTTP collector input required")
+	}
+	info, err := os.Lstat(project)
+	if os.IsNotExist(err) {
+		return &os.PathError{Op: missingRootOp, Path: project, Err: syscall.ENOENT}
+	}
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return errors.New("HTTP collector input must be a directory")
+	}
+	return nil
+}
+
 // RunHTTP never links private code with the candidate. Only the selected
 // service port is reachable from the private test process.
 func (r Runner) RunHTTP(ctx context.Context, files map[string]string, probe string) (string, error) {
@@ -94,6 +124,12 @@ func (r Runner) RunHTTP(ctx context.Context, files map[string]string, probe stri
 	}
 	defer os.RemoveAll(service)
 	if _, err := r.stage(service, files); err != nil {
+		if p, ok := err.(*os.PathError); ok && p.Op == "stat" && p.Path == filepath.Join(r.Project, "go.mod") &&
+			p.Err == syscall.ENOENT && ctx.Err() == nil {
+			if rootErr := CheckCollectorRoot(r.Project); CollectorUnavailable(rootErr) {
+				return "", rootErr
+			}
+		}
 		return "", err
 	}
 	var log output

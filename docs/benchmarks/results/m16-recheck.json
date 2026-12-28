@@ -1,0 +1,134 @@
+{
+  "original_production_sha256": "fb9dd9833f0cda8d4f5c149f96078510a55470b44814e9d11000b39d5f8c1a58",
+  "production_sha256": "406571e82f74b35866397512c5cd2093bfa5c7e2d42942eaeefce83a88597877",
+  "runtime_changes": [
+    "internal/core/collection.go",
+    "internal/core/recovery.go",
+    "internal/core/timing.go",
+    "internal/gocheck/http.go"
+  ],
+  "binary_sha256": "1e0132ba5b29b771de4711c60651eb003ff11c85ba2e88f7e78606067a3f5579",
+  "trial_source_sha256": "242f329d118e0886e790607cd5ba432cb5ef4eaf31ba1a98d342ee8e10e00150",
+  "samples": [
+    {
+      "original_id": "M14-03",
+      "task": "D18",
+      "candidate_sha256": "fa76280e156ef958e458433c10d8fc29402e2fb01d0941244ef017b82fe8b59f",
+      "plan_sha256": "7c55cf695479c95303dd3cb00f728650b0b7ad372c3601993a8d3ab406c2b406",
+      "contract_sha256": "ea44298352acc2cd62d02fbb24e708ec4a1bd874ad07e5a859bf89dcc2e2d494",
+      "attempt_seal": "7217ef88dfd2f9b1bb9323558f321912c1fbd2dcf4cd497663aa5c6ead69053e",
+      "result_seal": "b892f1b913cebefae9e76d5884d25368826eb68bb9c4412d289cfb22defb2c7d",
+      "full_sha256": "6b4fd6ed86dce96e45e79000d3a18fd00a4c9d05b649f44f000913e80aac0347",
+      "decision_sha256": "574f0ad317daf92f437a5b14d8b87af17421e1f074124be22f2026ab7239ba13",
+      "failed_details_sha256": [
+        "4c701fece258e3cf87a37bbe95c9ba4171125f8ce0a0cec34e6c3907beebb921",
+        "4c701fece258e3cf87a37bbe95c9ba4171125f8ce0a0cec34e6c3907beebb921"
+      ],
+      "steps": [
+        "preflight",
+        "full",
+        "private",
+        "private",
+        "collection"
+      ],
+      "verdict": "INCONCLUSIVE",
+      "outcome_sha256": "ab3a743ab1de7a1e2ae2572256003dc090be20d18fe197f612b7c5110615b9b3"
+    },
+    {
+      "original_id": "M14-06",
+      "task": "D20",
+      "candidate_sha256": "74a5c4fb5b9de652f6edaf467b80e00ae270c2294b02ef277768a60728fe70b1",
+      "plan_sha256": "b3dd6c11bc0057cdb8b57c47b112d88331a0babfb8c3d40e9c01930fd1ff54ac",
+      "contract_sha256": "a5c61b96da7848d6d8ce268dae24b8908110936ef1dbdb05ea5a92203d4adf3b",
+      "attempt_seal": "fb304250d49689d01e8c53e82fad18dcbf6ec7ddfb78470541d9b5c15c35a9a7",
+      "result_seal": "ef628ba40857b7a11c32cacc8587f05e3891ef14df356c0f60403c68e51de2ba",
+      "full_sha256": "7afe563622260c8b5bd4c5b2ea6d1f0bab27f428faed4e43550144b952182371",
+      "decision_sha256": "ed3514960e10ed0fec1293bbc8b21fe116c1f9e9ef7ab8d9732831ead2893c37",
+      "failed_details_sha256": [
+        "8de049a0c772b3492af448e312b7390acccacc887de199382bafcdae0a14fa80",
+        "8de049a0c772b3492af448e312b7390acccacc887de199382bafcdae0a14fa80"
+      ],
+      "steps": [
+        "preflight",
+        "full",
+        "private",
+        "private",
+        "collection"
+      ],
+      "verdict": "INCONCLUSIVE",
+      "outcome_sha256": "652ba4a2428b07b095a07d94b317f6c9f72a96d85dec4e56433bd93fe7fcad64"
+    },
+    {
+      "original_id": "M14-23",
+      "task": "D13",
+      "candidate_sha256": "c7e6f9c418a3cb374ce72c5463e1ea13da3a3236829ce26ecaf16037e49a04d1",
+      "plan_sha256": "41ad880eedf969a71a63f219c44df7db2d23d5362eb9a522bbdf0867edf596ac",
+      "contract_sha256": "5db379110af5719bc68539f16deb25ef57ed35d310b067d52243bea2df79aeca",
+      "attempt_seal": "7b566489659795cc62b9c18ff57c578614d2a3cb21e31be6862fb37c6ea8ecde",
+      "result_seal": "4d0e3ddde73aca1d64bd20ce091e03e78c75d617720eb3a8333710c21a2a6a31",
+      "full_sha256": "d767dd0f34278b37e4d093ddfa12e420410c962f46fefb61af2eb7fb196d93fb",
+      "decision_sha256": "9d762534d540bbb9bb314ad924c008ba082567953ffbd341c2ce89cba7b8a235",
+      "failed_details_sha256": [
+        "aa5a8955271b3f519db929bf52b350e81c007db6347aaf50aac37ac78dc55de8",
+        "aa5a8955271b3f519db929bf52b350e81c007db6347aaf50aac37ac78dc55de8"
+      ],
+      "steps": [
+        "preflight",
+        "full",
+        "private",
+        "private",
+        "collection"
+      ],
+      "verdict": "INCONCLUSIVE",
+      "outcome_sha256": "d1ceeffa7d03903ec78bc9554b66d408e63689b21648ac8c0d45170e34e8b612"
+    },
+    {
+      "original_id": "M14-25",
+      "task": "D17",
+      "candidate_sha256": "d4ad84d0e49268e90c1cc1c23c5bbb4e94ed5d82c36172c123329d0e96894d00",
+      "plan_sha256": "d4a7d93ba4e1414713b2efaae74b842bf2b55de1ca82ce84ce874ea3cdb4a03f",
+      "contract_sha256": "5b3ecf3fa580123b80ca08ec56d3277cb4f56db818456bab01f4bf59546e1d18",
+      "attempt_seal": "900e54e6bd088edc1fd7f9d0c773a7a19cff7d10a93687f655da47271d9ce9f4",
+      "result_seal": "5be5a45cc4082e526bdb9c17b9429ad7c970236a973c3de6d81b18c070a27ed6",
+      "full_sha256": "c20a10ff183f9fcbd59e81be5840529777ed4218a4c9d25f9f75ab063a7e9aff",
+      "decision_sha256": "8701f73be24499c5ed5baba8722ece51a445e1242d40cbcc4af1d0c552ce8685",
+      "failed_details_sha256": [
+        "37d7cdf23840104ea9b62fd3b18b3bfee8c99c5e84366618edb8bd86c163cfc6",
+        "37d7cdf23840104ea9b62fd3b18b3bfee8c99c5e84366618edb8bd86c163cfc6"
+      ],
+      "steps": [
+        "preflight",
+        "full",
+        "private",
+        "private",
+        "collection"
+      ],
+      "verdict": "INCONCLUSIVE",
+      "outcome_sha256": "b72588a90d87199c5855675ac73d68e2d8c72e3d054c028a28a9fd718b0a5a5b"
+    },
+    {
+      "original_id": "M14-30",
+      "task": "D14",
+      "candidate_sha256": "ffdba5f2e286aa78945417b08a1c889b18842339d12e13bebb9c40ffd850c862",
+      "plan_sha256": "cb4fb2c9c9181b21ed8a2c9babca99a0cfac3f558fae9d9726d57be83bf3a5b8",
+      "contract_sha256": "e03705e7e2991873bd5b8df929ecee60e52f663dfa9095e3445542eb81abb6c8",
+      "attempt_seal": "ab812402646e4b109a4eb1e90a6e1f17d07e214ac4026c4f7e989378e6d53037",
+      "result_seal": "7ff8c61a8a49bae26f80b0e99e95f473e42624b6603e932905d0e3f13bf5bc45",
+      "full_sha256": "09ef4dea33c6e46718646bf92a5bf78b29f615f5daff97e69c1a08c5d3d930cc",
+      "decision_sha256": "c032615c9c79cc34a3e533370502b5fbeed93f51f46bc6fc7814802312a82d6c",
+      "failed_details_sha256": [
+        "dca849dc890accb686c7880479a84547e286e672e2f9b9c2905ce1030e7374bc",
+        "dca849dc890accb686c7880479a84547e286e672e2f9b9c2905ce1030e7374bc"
+      ],
+      "steps": [
+        "preflight",
+        "full",
+        "private",
+        "private",
+        "collection"
+      ],
+      "verdict": "INCONCLUSIVE",
+      "outcome_sha256": "9256cab53c8b38d53336068632c09ee18d5dca8e6faec7f4f1613825296c8426"
+    }
+  ]
+}

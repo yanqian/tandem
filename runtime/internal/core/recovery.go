@@ -6,9 +6,11 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"strings"
 	"time"
 
 	"tandem.local/runtime/internal/codex"
+	"tandem.local/runtime/internal/gocheck"
 )
 
 // Authorizations are not model calls or check attempts. They have their own
@@ -119,6 +121,9 @@ func failureClass(step string, validation bool, err error, result, events []byte
 	// Never grant a second correction or reinterpret an incomplete transcript.
 	if step == "preflight" {
 		return "private_compilation"
+	}
+	if !validation && len(result) == 0 && gocheck.CollectorUnavailable(err) {
+		return collectorMissing
 	}
 	if !validation && errors.Is(err, context.DeadlineExceeded) && !failedCheck(result) && !bytes.Contains(result, []byte("FAIL")) {
 		return "check_timeout"
@@ -279,6 +284,8 @@ func (e *Engine) recoverRun(ctx context.Context, id, action string) (Recovery, e
 			out.Class = "repair_budget_exhausted"
 		case "independent rejection without a confirmed repair target", "unverified repair target":
 			out.Class = "independent_rejection"
+		case collectionIssue:
+			out.Class = collectorMissing
 		case "independent verdict: INCONCLUSIVE", "unusable supplementary probe":
 			out.Class = "inconclusive"
 		default:
@@ -299,7 +306,7 @@ func (e *Engine) recoverRun(ctx context.Context, id, action string) (Recovery, e
 		}
 		out.Class = f.Class
 		out.Action = recoveryAction(last.Step, f.Class)
-		if out.Action == "" && f.Class != "private_compilation" && f.Class != "check_incomplete" {
+		if out.Action == "" && f.Class != "private_compilation" && f.Class != "check_incomplete" && f.Class != collectorMissing {
 			return zero, errRecovery
 		}
 		if r.grants[last.Step] != nil {
@@ -447,6 +454,10 @@ func (e *Engine) inspectStopped(ctx context.Context, id string) (Recovery, error
 		if n := len(t.Attempts); n != 0 {
 			last := t.Attempts[n-1]
 			if last.Outcome != "ok" {
+				if last.collectorMissing && out.Step == "collection"+strings.TrimPrefix(last.Step, "private") {
+					out.Class = "decision_pending"
+					return out, nil
+				}
 				if last.Step != out.Step {
 					return zero, errRecovery
 				}

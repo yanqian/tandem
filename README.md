@@ -6,6 +6,14 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Milestone 16 — Missing evidence and repair instructions
+
+When the HTTP collector loses its input directory before observing a candidate, Tandem retries that check once. A second confirmed absence blocks delivery with a recorded `INCONCLUSIVE`. An assertion failure still requires evidence review. A missing reviewer response still counts as no verdict.
+
+Public engineering constraints can carry stable IDs. A rejection can now point directly to a violated preservation rule, even when all the new feature's acceptance criteria pass. Repair requests contain public requirements and a verified source location. Hidden probes and reviewer explanations stay private.
+
+[Contract format and recovery](docs/M16.md) · [M14 sample rerun](docs/M16-report.md) · [Repair trial](docs/M16-repair.md)
+
 ## Milestones 10–15 — From a request to a verified delivery
 
 [Roadmap (中文)](docs/roadmap.md) · [Architecture](docs/architecture.md)
