@@ -1,0 +1,13 @@
+id: Hex
+goal: Encode and decode UTF-8 input bytes with a composable CLI.
+interface: |
+  [sequence] With one argument encode, read all stdin bytes and emit lowercase hexadecimal without newline. With one argument decode, read all stdin and emit the decoded bytes without a newline. Accept uppercase and lowercase hexadecimal digits. Empty input is valid. No trimming. With no args print exactly hex-tool v1 followed by a newline as before, ignoring stdin.
+  Each success exits 0 with empty stderr. For invalid hex, unknown command or extra arguments exit 2, empty stdout and stderr exactly invalid followed by one newline.
+constraints: Use the standard library only. No state, files or network. Keep main.go and add roundtrip_test.go with regression tests that run without spawning a subprocess.
+criteria:
+  - id: Roundtrip
+    requirement: Check exact intermediate hex and round trip encode then decode for empty, multiline and Unicode text.
+  - id: Reverse
+    requirement: Decode mixed case then encode back to canonical lowercase. Preserve every byte.
+  - id: Errors
+    requirement: Reject odd, nonhex and whitespace inputs with no partial result. Reject unknown and extra arguments. Preserve the no-argument banner.

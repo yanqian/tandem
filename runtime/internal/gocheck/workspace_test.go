@@ -74,6 +74,27 @@ func TestTandemProbe(t *testing.T){
 	if log, err := w.Run(ctx, files, private); err != nil || !strings.Contains(log, "--- PASS: TestTandemProbe/Read") {
 		t.Fatal(log, err)
 	}
+	linked := `package main
+import("testing";"strings";"net/http";"os";"encoding/json")
+func TestTandemProbe(t *testing.T){
+ t.Run("Read",func(t *testing.T){
+  r,err:=http.Post(os.Getenv("TANDEM_ORIGIN")+"/sequence","application/json",strings.NewReader("{\"steps\":[{\"args\":[\"@input\"],\"input\":\"abc\"},{\"args\":[\"/unreadable\"],\"from\":1},{\"args\":[\"@input\"],\"from\":1}]}"))
+  if err!=nil{t.Fatal(err)}
+  defer r.Body.Close()
+  var got []struct{Exit int; Stdout,Stderr string}
+  if r.StatusCode!=200 || json.NewDecoder(r.Body).Decode(&got)!=nil || len(got)!=3 {t.Fatal("invalid sequence")}
+  for i,v:=range got{if v.Stderr!="" || i==1 && (v.Exit!=7 || v.Stdout!="") || i!=1 && (v.Exit!=0 || v.Stdout!="abc"){t.Fatal("wrong step")}}
+ })
+}`
+	if log, err := w.Run(ctx, files, linked); err != nil || !HasSequence(log) {
+		t.Fatal(log, err)
+	}
+	if log, err := w.Run(ctx, files, strings.Replace(linked, `v.Exit!=7`, `v.Exit!=0`, 1)); err != ErrTestFailure || !HasSequence(log) {
+		t.Fatal("missed intermediate failure", log, err)
+	}
+	if _, err := w.Run(ctx, files, strings.ReplaceAll(linked, `\"from\":1`, `\"from\":9`)); err == nil || err == ErrTestFailure {
+		t.Fatal("invalid bridge request classified as product result")
+	}
 	w.Target = "check"
 	if _, err = w.Run(ctx, files, ""); err == nil {
 		t.Fatal("empty Make target replaced Full")

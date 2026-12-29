@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -86,11 +87,36 @@ func (w Workspace) runCLIProbe(ctx context.Context, bin, probe string, log *outp
 	if err != nil {
 		return "", err
 	}
-	var calls, completed atomic.Int32
+	var calls, completed, steps atomic.Int32
+	var mu sync.Mutex
+	var evidence strings.Builder
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	server := http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 6 * time.Second, Handler: http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
-		n := calls.Add(1)
+	server := http.Server{BaseContext: func(net.Listener) context.Context { return ctx }, ReadTimeout: 5 * time.Second, WriteTimeout: 6 * time.Second, Handler: http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		if r.URL.Path == "/sequence" && r.Method == "POST" {
+			var q sequence
+			dec := json.NewDecoder(http.MaxBytesReader(rw, r.Body, 128<<10))
+			dec.DisallowUnknownFields()
+			if dec.Decode(&q) != nil || dec.Decode(new(any)) != io.EOF || !q.valid() || steps.Add(int32(len(q.Steps))) > 64 {
+				http.Error(rw, "invalid sequence", 400)
+				return
+			}
+			results, seal, err := q.run(r.Context(), w, bin)
+			if err != nil {
+				http.Error(rw, "sequence failed", 500)
+				return
+			}
+			rw.Header().Set("Content-Type", "application/json")
+			if json.NewEncoder(rw).Encode(results) == nil {
+				mu.Lock()
+				evidence.WriteString(seal)
+				mu.Unlock()
+				completed.Add(1)
+			}
+			return
+		}
+		n := steps.Add(1)
 		var in invocation
 		dec := json.NewDecoder(http.MaxBytesReader(rw, r.Body, 128<<10))
 		dec.DisallowUnknownFields()
@@ -121,5 +147,7 @@ func (w Workspace) runCLIProbe(ctx context.Context, bin, probe string, log *outp
 	if calls.Load() == 0 || calls.Load() != completed.Load() {
 		return transcript, errors.New("incomplete CLI observations")
 	}
-	return transcript, err
+	mu.Lock()
+	defer mu.Unlock()
+	return evidence.String() + transcript, err
 }

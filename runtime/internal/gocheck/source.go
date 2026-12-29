@@ -290,3 +290,14 @@ func verify(output string, tests map[string]bool) error {
 	}
 	return nil
 }
+
+// ValidateFlat reuses the HTTP staging rules without executing the checkout.
+func ValidateFlat(project string, files map[string]string) error {
+	dir, err := os.MkdirTemp("", "tandem-preview-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	_, err = (Runner{Project: project}).stage(dir, files)
+	return err
+}

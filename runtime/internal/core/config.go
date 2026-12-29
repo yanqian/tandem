@@ -160,7 +160,7 @@ func (p Policy) validate(project string) error {
 			}
 		}
 	} else {
-		if !projectPath.MatchString(p.CLI) || !commitName.MatchString(p.Baseline) || (p.Target != "" && !targetName.MatchString(p.Target)) {
+		if (!projectPath.MatchString(p.CLI) && !(p.CLI == "." && p.Target == "")) || !commitName.MatchString(p.Baseline) || (p.Target != "" && !targetName.MatchString(p.Target)) {
 			return errors.New("invalid project execution policy")
 		}
 		for _, s := range p.Allow {
@@ -278,4 +278,16 @@ func loadPolicy(project, state string) (Policy, string, error) {
 		return p, "", err
 	}
 	return p, hash(b), p.validate(project)
+}
+
+// ValidateEnrollment checks a proposed standard Go policy without creating state.
+func ValidateEnrollment(project, head, model, entry string, allow []string, files map[string]string) error {
+	p := Policy{Version: 1, Project: project, Model: model, CLI: entry, Allow: allow}
+	if entry != "" {
+		p.Baseline = head
+		if err := ValidateWorkspace(files, entry, "", allow, false); err != nil {
+			return err
+		}
+	}
+	return p.validate(project)
 }

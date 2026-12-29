@@ -32,6 +32,8 @@ func (d diagnostic) Error() string { return string(d) }
 const invalidArguments diagnostic = "invalid arguments, see tandem --help"
 
 type options struct {
+	confirm, expectedHead, onboardModel                                string
+	httpMode                                                           bool
 	project, model, entry, target                                      string
 	selfHost, localEdits, preserveDiagnostics, replace, retry, regOnce bool
 	allow                                                              []string
@@ -68,6 +70,13 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		root.AddCommand(cmd)
 		return cmd
 	}
+	onboard := addCommand("onboard", "Discover Go commands, preview scope and confirm enrollment", 0)
+	onboard.Flags().StringVar(&o.entry, "cli", "", "selected Go command directory")
+	onboard.Flags().BoolVar(&o.httpMode, "http", false, "select a flat Go HTTP service")
+	onboard.Flags().StringArrayVar(&o.allow, "allow", nil, "exact source or fresh test path (repeat)")
+	onboard.Flags().StringVar(&o.confirm, "confirm", "", "apply a reviewed preview digest")
+	onboard.Flags().StringVar(&o.onboardModel, "model", "gpt-6.2-astra", "Codex subscription model")
+	onboard.Flags().BoolVar(&o.localEdits, "local-edits", false, "use digest-bound local edits")
 	initCmd := addCommand("init", "Create private project configuration", 0)
 	initCmd.Flags().BoolVar(&o.localEdits, "local-edits", false, "use digest-bound local edits for existing Go files")
 	initCmd.Flags().BoolVar(&o.preserveDiagnostics, "preserve-diagnostics", false, "protect existing Tandem main.go diagnostic returns during self-hosting")
@@ -145,10 +154,13 @@ func (o options) execute(ctx context.Context, command string, args []string) (re
 		return nil, diagnostic("cannot resolve project and private state directories")
 	}
 	ok := map[string]bool{"ok": true}
+	if command == "onboard" {
+		return o.onboard(ctx, project, state)
+	}
 	if command == "init" {
 		repo := gitstore.Repo{Dir: project, Workspace: o.entry != ""}
 		head, e := repo.Head(ctx)
-		if e != nil {
+		if e != nil || o.expectedHead != "" && head != o.expectedHead {
 			return nil, diagnostic("expected a clean, supported Git checkout with a committed Go module")
 		}
 		files, e := repo.Files(ctx, head)

@@ -132,6 +132,7 @@ prepend=""
 relay=""
 extra=""
 goroot="/dev/null"
+stdsrc="/dev/null"
 toolparents=""
 exe=$1
 if [ -f "$WORK/trusted" ]; then
@@ -139,6 +140,11 @@ if [ -f "$WORK/trusted" ]; then
     unset TANDEM_FIXTURE_RELAY
     export PATH="${TOOL%/*}:/usr/bin:/bin"
     exec "$@"
+  fi
+  # HTTP onboarding checks standard-library import directories with Stat.
+  # Only expose directory metadata for this toolchain, never source contents.
+  if [ "$dir" = "$SRC/runtime/cmd/tandem" ]; then
+    stdsrc=${TOOL%/bin/go}/src
   fi
   if [ "$dir" = "$SRC/runtime/internal/core" ]; then
     if [ -z "${TANDEM_SHARDED:-}" ]; then
@@ -171,12 +177,13 @@ fi
 printf 'isolated %s\n' "$(pwd -P)" >> "$WORK/checks"
 tmp=$(/usr/bin/mktemp -d "$WORK/scratch.XXXXXXXX")
 exec /usr/bin/env -i PATH="${prepend}/usr/bin:/bin$extra" HOME="$tmp" TMPDIR="$tmp" GOMAXPROCS=3 TANDEM_FIXTURE_RELAY="$relay" \
- /usr/bin/sandbox-exec -D "WORK=$WORK" -D "TOOLROOT=$goroot" -D "SRC=$SRC" -D "EXE=$exe" -D "SCRATCH=$tmp" -p '
+ /usr/bin/sandbox-exec -D "WORK=$WORK" -D "TOOLROOT=$goroot" -D "STDSRC=$stdsrc" -D "SRC=$SRC" -D "EXE=$exe" -D "SCRATCH=$tmp" -p '
 (version 1)
 (allow default)
 (deny network* file-write* process-exec)
 (deny file-read* (subpath "/Users") (subpath "/Volumes") (subpath "/private") (subpath "/opt") (subpath "/usr/local"))
 (allow file-read-metadata (literal "/private") (literal "/private/tmp") (literal (param "WORK")) '"$toolparents"')
+(allow file-read-metadata (subpath (param "STDSRC")))
 (allow file-read* (subpath (param "TOOLROOT")))
 (allow file-read* (literal "/private/var/select/developer_dir") (subpath (param "SRC")) (literal (param "EXE")))
 (allow file-read* file-write* (subpath (param "SCRATCH")) (literal "/dev/null"))

@@ -64,9 +64,23 @@ func TestHostIsolationControl(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(state, "marker"), []byte("secret"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	w := Workspace{Runner: Runner{Project: repo, State: state}, Entry: hostEntry, Target: "check", SelfHost: true, Base: head, Allow: []string{name}}
+	cliName := hostEntry + "/isolation_cli_test.go"
+	if _, ok := files[cliName]; ok {
+		t.Fatal("CLI control path occupied")
+	}
+	files[cliName] = `package main
+import("testing";"os";"runtime";"path/filepath";"strings")
+func TestCLIIsolationControl(t *testing.T){
+ src:=filepath.Join(runtime.GOROOT(),"src","testing")
+ if _,err:=os.Stat(src);err!=nil{t.Fatal("standard library metadata unavailable",err)}
+ if strings.HasPrefix(src,"/Users/") || strings.HasPrefix(src,"/private/"){
+  if _,err:=os.ReadFile(filepath.Join(src,"testing.go"));err==nil{t.Fatal("private toolchain source visible")}
+ }
+ if _,err:=os.ReadFile("` + filepath.Join(state, "marker") + `");err==nil{t.Fatal("private state visible")}
+}`
+	w := Workspace{Runner: Runner{Project: repo, State: state}, Entry: hostEntry, Target: "check", SelfHost: true, Base: head, Allow: []string{name, cliName}}
 	log, err := w.Run(ctx, files, "")
-	if err != nil || !strings.Contains(log, "--- PASS: TestHostIsolationControl") {
+	if err != nil || !strings.Contains(log, "--- PASS: TestHostIsolationControl") || !strings.Contains(log, "--- PASS: TestCLIIsolationControl") {
 		t.Fatal(err, log)
 	}
 }

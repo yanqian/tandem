@@ -235,6 +235,9 @@ func validateCheck(raw []byte, name string, c Contract) error {
 		return errors.New("missing successful test transcript")
 	}
 	if name == "private" || strings.HasPrefix(name, "private.") || name == "corrected" || strings.HasPrefix(name, "corrected.") {
+		if c.sequenceRequired() && !gocheck.HasSequence(strings.TrimPrefix(output, negative)) {
+			return errors.New("missing linked CLI execution")
+		}
 		for _, ac := range c.Criteria {
 			marker := "TestTandemProbe/" + ac.ID
 			if !strings.Contains(output, "=== RUN   "+marker+"\n") || !(strings.Contains(output, "--- PASS: "+marker+" ") || failure && strings.Contains(output, "--- FAIL: "+marker+" ")) {
@@ -280,6 +283,9 @@ func (r *run) review(ctx context.Context, name string, materials obj) (judgment,
 		instruction = componentReview
 		if r.s.Policy.CLI != "" {
 			instruction = cliAudit
+			if r.s.Contract.sequenceRequired() {
+				instruction += sequenceGuide
+			}
 		}
 		if corrected {
 			instruction += amendmentReview
@@ -343,6 +349,9 @@ func (r *run) plan(ctx context.Context) (string, error) {
 	}
 	if r.s.Policy.CLI != "" {
 		instructions = cliPlan
+		if r.s.Contract.sequenceRequired() {
+			instructions += sequenceGuide
+		}
 		if r.s.usesSelfReview() {
 			instructions += hostProbeGuidance
 			if r.s.SelfReviewVersion == 2 {

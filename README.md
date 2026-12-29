@@ -6,6 +6,12 @@ Tandem is a local-first software engineering harness for implementing and indepe
 
 **[M0 calibration complete](docs/benchmarks/M0-report.md)** · One isolated D04 development trial reached a verified local commit and receipt in **146.846 seconds**, including an interrupted delivery and recovery. All 63 external checks matched on the delivered commit. This single, prewarmed fixture cannot establish P90 or accuracy on new work.
 
+## Getting started with an existing Go project
+
+Run `tandem --project "$repo" onboard` to discover Go modules and commands without executing the project. Choose the entry point and exact editable files, preview the policy and confirm its digest. See [Go onboarding](docs/M17.md) for the complete workflow and supported checkout formats.
+
+For a CLI feature that passes results between commands, start the contract interface with `[sequence]`. The verifier can feed one isolated command’s stdout into the next. See [multi-step verification](docs/M18.md) and the [hex example](runtime/examples/hex.yaml).
+
 ## Milestones 22–25 — Faster full checks and local edits
 
 Self-hosting runs the core suite in separate sandboxes and checks each group against the Go test inventory. New projects can use `init --local-edits` to bind changes to the current file digest and exact source snippets. A repair uses the last checked candidate. Independent planning, durable tests, Full and final review still apply. The optional `--preserve-diagnostics` guard protects existing CLI diagnostic returns during self-hosting.
